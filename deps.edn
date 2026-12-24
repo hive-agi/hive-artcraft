@@ -1,10 +1,10 @@
 {:paths ["src" "resources"]
- :deps {org.clojure/clojure {:mvn/version "1.12.6"}
+ :deps {org.clojure/clojure {:mvn/version "1.12.8"}
         org.clojure/data.json {:mvn/version "2.5.2"}
         io.github.hive-agi/hive-addon {:mvn/version "1.1.16"}
         io.github.hive-agi/hive-help {:mvn/version "0.2.3"}
         io.github.hive-agi/hive-dsl {:mvn/version "0.8.4"}
-        metosin/malli {:mvn/version "0.20.2"}
+        metosin/malli {:mvn/version "0.20.4"}
         io.github.hive-agi/hive-schemas {:mvn/version "0.2.6"}
         io.github.hive-agi/hive-photocraft {:mvn/version "0.1.5"}
         io.github.hive-agi/hive-vectorcraft {:mvn/version "0.1.5"}}
