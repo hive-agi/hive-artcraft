@@ -1,19 +1,23 @@
-{:reference-revision "271e479c53723b1b294c866d5cb2f27604601b29",
+{:reference-revision "1955e5635f37405e001a086eb00f06762d3296a7",
  :engine
  [{:id "view.select_tool",
    :label "Select",
    :needs "Document",
-   :icon "mouse-pointer-2",
-   :in-text true}
+   :icon "mouse_pointer_2",
+   :in-text true,
+   :shortcut
+   "Some(Shortcut { command: false, shift: false, mac_ctrl: false, key: \"V\" })"}
   {:id "view.hand_tool",
    :label "Hand",
    :needs "Document",
    :icon "hand",
-   :in-text true}
+   :in-text true,
+   :shortcut
+   "Some(Shortcut { command: false, shift: false, mac_ctrl: false, key: \"H\" })"}
   {:id "file.open",
    :label "Open…",
    :needs "Nothing",
-   :icon "folder-open",
+   :icon "folder_open",
    :in-text true,
    :menu "File",
    :shortcut "Some(Shortcut::cmd(\"O\"))"}
@@ -143,21 +147,21 @@
   {:id "file.close",
    :label "Close file",
    :needs "Document",
-   :icon "x",
+   :icon "close",
    :in-text true,
    :menu "File",
    :shortcut "Some(Shortcut::cmd(\"W\"))"}
   {:id "file.close_all",
    :label "Close all",
    :needs "Document",
-   :icon "x",
+   :icon "close",
    :in-text true,
    :menu "File",
    :shortcut "Some(Shortcut::cmd_shift(\"W\"))"}
   {:id "file.revert",
    :label "Revert",
    :needs "Undo",
-   :icon "rotate-ccw",
+   :icon "rotate_ccw",
    :in-text true,
    :menu "File"}
   {:id "print.dialog",
@@ -183,14 +187,14 @@
   {:id "edit.undo",
    :label "Undo",
    :needs "Undo",
-   :icon "undo-2",
+   :icon "undo",
    :in-text false,
    :menu "Edit",
    :shortcut "Some(Shortcut::cmd(\"Z\"))"}
   {:id "edit.redo",
    :label "Redo",
    :needs "Redo",
-   :icon "redo-2",
+   :icon "redo",
    :in-text false,
    :menu "Edit",
    :shortcut "Some(Shortcut::cmd_shift(\"Z\"))"}
@@ -235,12 +239,12 @@
   {:id "view.continuous",
    :label "Continuous scrolling",
    :needs "Document",
-   :icon "arrow-up-down",
+   :icon "swap_vertical",
    :in-text true}
   {:id "view.page_gaps",
    :label "Show gaps between pages",
    :needs "Document",
-   :icon "arrow-up-down",
+   :icon "swap_vertical",
    :in-text true}
   {:id "view.layout.cover",
    :label "Show cover page in two-page view",
@@ -250,12 +254,12 @@
   {:id "view.fit_width_scrolling",
    :label "Fit to width scrolling",
    :needs "Document",
-   :icon "arrow-left-right",
+   :icon "swap_horizontal",
    :in-text true}
   {:id "view.fit_one_page",
    :label "Fit one full page",
    :needs "Document",
-   :icon "maximize-2",
+   :icon "maximize_2",
    :in-text true}
   {:id "view.fit_visible",
    :label "Fit visible",
@@ -266,9 +270,75 @@
   {:id "view.marquee_zoom",
    :label "Marquee zoom",
    :needs "Document",
-   :icon "zoom-in",
+   :icon "zoom_in",
    :in-text true,
    :menu "View"}
+  {:id "view.zoom.in",
+   :label "Zoom in",
+   :needs "Document",
+   :icon "zoom_in",
+   :in-text true,
+   :shortcut "Some(Shortcut::cmd(\"+\"))"}
+  {:id "view.zoom.out",
+   :label "Zoom out",
+   :needs "Document",
+   :icon "zoom_out",
+   :in-text true,
+   :shortcut "Some(Shortcut::cmd(\"−\"))"}
+  {:id "view.zoom.page_level",
+   :label "Zoom to page level",
+   :needs "Document",
+   :icon "maximize_2",
+   :in-text true,
+   :shortcut "Some(Shortcut::cmd(\"0\"))"}
+  {:id "view.zoom.actual_size",
+   :label "Actual size",
+   :needs "Document",
+   :icon "scan",
+   :in-text true,
+   :shortcut "Some(Shortcut::cmd(\"1\"))"}
+  {:id "view.zoom.fit_width",
+   :label "Fit to width",
+   :needs "Document",
+   :icon "move-horizontal",
+   :in-text true,
+   :shortcut "Some(Shortcut::cmd(\"2\"))"}
+  {:id "view.rotate.cw",
+   :label "Rotate view clockwise",
+   :needs "Document",
+   :icon "rotate_cw",
+   :in-text true,
+   :shortcut "Some(Shortcut::cmd_shift(\"+\"))"}
+  {:id "view.rotate.ccw",
+   :label "Rotate view counterclockwise",
+   :needs "Document",
+   :icon "rotate_ccw",
+   :in-text true,
+   :shortcut "Some(Shortcut::cmd_shift(\"−\"))"}
+  {:id "view.first_page",
+   :label "First page",
+   :needs "Document",
+   :icon "chevrons_left",
+   :in-text true,
+   :shortcut "Some(Shortcut::cmd_shift(\"Up\"))"}
+  {:id "view.last_page",
+   :label "Last page",
+   :needs "Document",
+   :icon "chevrons_right",
+   :in-text true,
+   :shortcut "Some(Shortcut::cmd_shift(\"Down\"))"}
+  {:id "view.next_page",
+   :label "Next page",
+   :needs "Document",
+   :icon "chevron_down",
+   :in-text true,
+   :shortcut "Some(Shortcut::cmd(\"Right\"))"}
+  {:id "view.previous_page",
+   :label "Previous page",
+   :needs "Document",
+   :icon "chevron_up",
+   :in-text true,
+   :shortcut "Some(Shortcut::cmd(\"Left\"))"}
   {:id "edit.copy",
    :label "Copy",
    :needs "Copying",
@@ -324,7 +394,7 @@
   {:id "view.next_tab",
    :label "Next tab",
    :needs "Nothing",
-   :icon "chevron-right",
+   :icon "chevron_right",
    :in-text true,
    :menu "View",
    :shortcut
@@ -332,7 +402,7 @@
   {:id "view.previous_tab",
    :label "Previous tab",
    :needs "Nothing",
-   :icon "chevron-left",
+   :icon "chevron_left",
    :in-text true,
    :menu "View",
    :shortcut
@@ -340,13 +410,13 @@
   {:id "view.previous_view",
    :label "Previous view",
    :needs "Document",
-   :icon "chevron-left",
+   :icon "chevron_left",
    :in-text true,
    :shortcut "Some(Shortcut::cmd(\"[\"))"}
   {:id "view.next_view",
    :label "Next view",
    :needs "Document",
-   :icon "chevron-right",
+   :icon "chevron_right",
    :in-text true,
    :shortcut "Some(Shortcut::cmd(\"]\"))"}
   {:id "view.focus_page_input",
@@ -356,6 +426,13 @@
    :in-text true,
    :menu "View",
    :shortcut "Some(Shortcut::cmd_shift(\"N\"))"}
+  {:id "view.rulers",
+   :label "Rulers",
+   :needs "Document",
+   :icon "ruler",
+   :in-text true,
+   :menu "View",
+   :shortcut "Some(Shortcut::cmd(\"R\"))"}
   {:id "ui.dock.reset",
    :label "Reset side panels",
    :needs "Nothing",
@@ -407,12 +484,12 @@
   {:id "comment.underline",
    :label "Underline text",
    :needs "Annotate",
-   :icon "underline",
+   :icon "text_underline",
    :in-text true}
   {:id "comment.strikeout",
    :label "Strikethrough text",
    :needs "Annotate",
-   :icon "strikethrough",
+   :icon "text_strikethrough",
    :in-text true}
   {:id "comment.squiggly",
    :label "Squiggly underline text",
@@ -422,7 +499,7 @@
   {:id "comment.freehand_highlight",
    :label "Freehand-Highlight",
    :needs "Annotate",
-   :icon "highlighter",
+   :icon "freehand-highlighter",
    :in-text true}
   {:id "comment.ink",
    :label "Draw freehand",
@@ -524,7 +601,7 @@
   {:id "comment.hide_all",
    :label "Hide all comments",
    :needs "Document",
-   :icon "eye-off",
+   :icon "eye_off",
    :in-text true}
   {:id "comment.summarize",
    :label "Summarize comments",
@@ -604,7 +681,7 @@
   {:id "form.calculation_order",
    :label "Calculation order",
    :needs "Document",
-   :icon "list-ordered",
+   :icon "list_numbered",
    :in-text true}
   {:id "edit.text",
    :label "Add text",
@@ -619,7 +696,7 @@
   {:id "edit.link",
    :label "Add or edit links",
    :needs "Modification",
-   :icon "link-2",
+   :icon "link",
    :in-text true}
   {:id "edit.attach",
    :label "Attach a file…",
@@ -630,7 +707,7 @@
   {:id "edit.links_from_urls",
    :label "Create links from URLs",
    :needs "Modification",
-   :icon "link-2",
+   :icon "link",
    :in-text true}
   {:id "edit.remove_links",
    :label "Remove all links",
@@ -650,7 +727,7 @@
   {:id "redact.mark",
    :label "Redact text and images",
    :needs "Modification",
-   :icon "rectangle-horizontal",
+   :icon "rectangle",
    :in-text true}
   {:id "redact.pages",
    :label "Redact pages…",
@@ -680,7 +757,7 @@
   {:id "protect.remove_hidden",
    :label "Remove hidden information…",
    :needs "Modification",
-   :icon "eye-off",
+   :icon "eye_off",
    :in-text true}
   {:id "redact.sanitize",
    :label "Sanitize document…",
@@ -700,7 +777,7 @@
   {:id "form.add.text_table",
    :label "Add text field table",
    :needs "Modification",
-   :icon "grid-3x3",
+   :icon "grid",
    :in-text true}
   {:id "form.add.checkbox",
    :label "Add a checkbox",
@@ -715,7 +792,7 @@
   {:id "form.add.combo",
    :label "Add a drop-down list",
    :needs "Modification",
-   :icon "chevron-down",
+   :icon "chevron_down",
    :in-text true}
   {:id "form.add.list",
    :label "Add a list box",
@@ -781,12 +858,12 @@
   {:id "sign.fill.cross",
    :label "Fill & Sign: cross",
    :needs "Annotate",
-   :icon "x",
+   :icon "close",
    :in-text true}
   {:id "sign.fill.dot",
    :label "Fill & Sign: dot",
    :needs "Annotate",
-   :icon "circle-dot",
+   :icon "target",
    :in-text true}
   {:id "sign.fill.line",
    :label "Fill & Sign: line",
@@ -816,12 +893,12 @@
   {:id "sign.fill.signature.remove",
    :label "Fill & Sign: remove saved signature",
    :needs "Nothing",
-   :icon "x",
+   :icon "close",
    :in-text true}
   {:id "sign.fill.initials.remove",
    :label "Fill & Sign: remove saved initials",
    :needs "Nothing",
-   :icon "x",
+   :icon "close",
    :in-text true}
   {:id "sign.fill.initials.change",
    :label "Fill & Sign: change initials",
@@ -846,6 +923,11 @@
    :icon "settings-2",
    :in-text true,
    :menu "File"}
+  {:id "optimize.audit",
+   :label "Audit space usage…",
+   :needs "Document",
+   :icon "gauge",
+   :in-text true}
   {:id "export.text",
    :label "Export to text…",
    :needs "Copying",
@@ -1019,13 +1101,13 @@
   {:id "protect.remove",
    :label "Remove security",
    :needs "ProtectedSecurity",
-   :icon "lock-open",
+   :icon "lock_open",
    :in-text true,
    :menu "File"}
   {:id "protect.unlock",
    :label "Enter permissions password…",
    :needs "Unlock",
-   :icon "lock-open",
+   :icon "lock_open",
    :in-text true}
   {:id "protect.properties",
    :label "Security properties…",
@@ -1036,7 +1118,7 @@
   {:id "page.organize",
    :label "Organize pages",
    :needs "Document",
-   :icon "layout-grid",
+   :icon "layout_grid",
    :in-text true,
    :menu "Pages"}
   {:id "bookmark.add",
@@ -1061,13 +1143,13 @@
   {:id "page.rotate",
    :label "Rotate pages clockwise",
    :needs "Assembly",
-   :icon "rotate-cw",
+   :icon "rotate_cw",
    :in-text true,
    :menu "Pages"}
   {:id "page.rotate_ccw",
    :label "Rotate pages counterclockwise",
    :needs "Assembly",
-   :icon "rotate-ccw",
+   :icon "rotate_ccw",
    :in-text true,
    :menu "Pages"}
   {:id "page.delete",
@@ -1079,13 +1161,13 @@
   {:id "page.insert_blank",
    :label "Insert blank page",
    :needs "Assembly",
-   :icon "file-plus",
+   :icon "new_file",
    :in-text true,
    :menu "Pages"}
   {:id "page.rotate_dialog",
    :label "Rotate pages…",
    :needs "Assembly",
-   :icon "rotate-cw",
+   :icon "rotate_cw",
    :in-text true,
    :menu "Pages"}
   {:id "page.duplicate",
@@ -1097,7 +1179,7 @@
   {:id "page.reverse",
    :label "Reverse pages",
    :needs "Assembly",
-   :icon "arrow-up-down",
+   :icon "swap_vertical",
    :in-text true,
    :menu "Pages"}
   {:id "page.crop",
@@ -1195,7 +1277,7 @@
   {:id "help.website",
    :label "ArtCraft website",
    :needs "Nothing",
-   :icon "external-link",
+   :icon "open",
    :in-text true,
    :menu "Help"}
   {:id "help.check_updates",
@@ -1266,7 +1348,7 @@
   {:name "doc_open",
    :title "Open a PDF",
    :description
-   "Open a PDF file and return its document id, page count and whether it can be edited. A path that ends in open parameters, as help systems pass them (`manual.pdf#page=12`, `#nameddest=Intro` or `#Intro`), opens the file and reports its destination as link_open does; a path that names a file opens as it is.",
+   "Open a PDF file and return its document id, page count and whether it can be edited. A path that ends in open parameters, as help systems pass them (`manual.pdf#page=12`, `#nameddest=Intro` or `#Intro`), opens the file and reports its destination as link_open does; a path that names a file opens as it is. `warnings` lists the errors of the form's scripts on open, including the messages that they were stopped or turned off.",
    :read-only false,
    :destructive false,
    :source "crates/automation/src/tools.rs",
@@ -1564,7 +1646,7 @@
   {:name "doc_import_data",
    :title "Import comments or form data",
    :description
-   "Import comments and/or field values from an XFDF, FDF, XML, CSV or tab-delimited text file (detected from its content), or the comments of another PDF, each onto the page with the same number (comments on pages past this document's last page are left out). Comments with the same name are replaced; values go through the form's formats and validation. For an XFA form, an XDP, datasets or data XML file replaces the form's data: a laid-out form is laid out again from it (rows included) and its calculations run. Undoable.",
+   "Import comments and/or field values from an XFDF, FDF, XML, CSV or tab-delimited text file (detected from its content), or the comments of another PDF, each onto the page with the same number (comments on pages past this document's last page are left out). Comments with the same name are replaced; values go through the form's formats and validation. For an XFA form, an XDP, datasets or data XML file replaces the form's data: a laid-out form is laid out again from it (rows included) and its calculations run. Undoable. The result lists in `import_repairs` what this import left out (values the form refused, comments taken without their appearance); the import fails instead only when the form refuses every value and no comment is taken.",
    :read-only false,
    :destructive false,
    :source "crates/automation/src/tools.rs"}
@@ -1601,6 +1683,13 @@
    :description
    "A printer driver's own job options (CUPS: from its PPD), such as the paper tray, paper type or finishing: key, label, group, default and choices. Pass chosen values to doc_print as options. Empty on Windows, where the driver's preferences window holds them.",
    :read-only true,
+   :destructive false,
+   :source "crates/automation/src/tools.rs"}
+  {:name "doc_print",
+   :title "Print",
+   :description
+   "Print with Acrobat's Print dialog options, or save the print-ready PDF. pages: a range such as \"1-3, 6, 9-\" (page labels allowed, \"(n)\" for the nth page whatever its label, unless a page is labelled exactly \"(n)\", since labels are looked up first; default all); subset odd/even (by page number, as Acrobat counts them: pages 2, 7-10 with even prints 2, 8 and 10, not every second page of the range); reverse. layout: fit (default), actual, shrink, custom (scale %), multiple (per_sheet 2/4/6/9/16, which turns the sheet to suit the grid, or a custom grid of cols across by rows down, each 1-99, on the sheet as oriented (auto prints portrait); order, border, auto_rotate; cut-stack order arranges single-sided sheets for cutting into piles and stacking left to right, top to bottom, keeping sheet order within each pile; duplex must be off), booklet (booklet_subset both/front/back, binding left/right; a booklet sets two-sided itself, as Acrobat does: both flips on the short edge, front or back prints one-sided), poster (scale %, overlap pt, cut_marks). marks (Acrobat's Marks and Bleeds, with a one-page-a-sheet layout: fit, actual, shrink or custom): a list of all, trim, bleed, registration, color_bars and page_info (document name, page n of N, date), drawn around each page on the printed copy only, in registration colour except the colour bars, at marks_weight points (0.1 to 4, default 0.25); the page is widened for them, so fit shrinks it to make room, and marks the document already has print once; not with as_image, color_management app or area. orientation auto/portrait/landscape; comments_forms document / document-and-markups (default) / document-and-stamps / form-fields-only; paper Letter/Legal/Tabloid, ARCH A/B/C/D/E1/E, ANSI C/D/E, A0/A1/A2/A3/A4/A5/A6, US #10 Envelope, a driver paper name from printer_papers, or dimensions \"<w>x<h>\"; when printer is given and paper is omitted, uses the printer's default paper if available; use layout actual for 100% in the print-ready PDF; printer drivers may still substitute paper or scale. Then path (save) or printer (a name or \"default\") with copies, collate, duplex off/long-edge/short-edge, grayscale, and options (driver options from printer_options, CUPS). color_management app (Acrobat's Color Handling, the app managing colours) prints the pages as images converted into color_profile with rendering_intent and black_point_compensation; turn the driver's own colour management off for that job, or the printer converts them again. Any caller-supplied `media` option is replaced by the paper the document was laid out on.",
+   :read-only false,
    :destructive false,
    :source "crates/automation/src/tools.rs"}
   {:name "content_list",
@@ -1910,6 +1999,28 @@
    :destructive false,
    :source "crates/automation/src/tools.rs",
    :command "page.duplicate"}
+  {:name "page_templates",
+   :title "List page templates",
+   :description
+   "The document's page templates (ISO 32000-2 §7.7.4: the name dictionary's /Templates, pages kept out of the document, then /Pages, named visible pages): each name, and whether it is hidden. A form's JavaScript adds pages from them (Template.spawn) or shows them (Template.hidden = false).",
+   :read-only true,
+   :destructive false,
+   :source "crates/automation/src/tools.rs"}
+  {:name "page_template_spawn",
+   :title "Add a page from a template",
+   :description
+   "Insert a copy of page template `name` so it becomes page `at` (default: after the last page), as JavaScript's Template.spawn does. With rename (the default, as in Acrobat) the copy's fields are its own, named P<at-1>.<name>.<field>; with rename false they are more widgets of the template's fields and share their values. Undoable.",
+   :read-only false,
+   :destructive false,
+   :source "crates/automation/src/tools.rs"}
+  {:name "page_template_set_hidden",
+   :title "Show or hide a page template",
+   :description
+   "Show page template `name` (hidden false: its own page goes at the end of the document, with its fields) or hide it again (hidden true: the page leaves the document and is kept as a template), as JavaScript's Template.hidden does. Undoable.",
+   :read-only false,
+   :destructive false,
+   :source "crates/automation/src/tools.rs",
+   :command "page.boxes"}
   {:name "doc_watermark",
    :title "Add watermark",
    :description
@@ -1968,7 +2079,7 @@
   {:name "accessibility_autotag_apply",
    :title "Automatically tag text-only PDF",
    :description
-   "Write marked content, a Document structure element, paragraph tags and a parent tree for every text object in an untagged, text-only PDF. Refuses graphics, images, annotations, forms, existing tags and malformed streams before changing anything. Review all resulting roles; this does not certify accessibility. Undoable.",
+   "Write marked content, a Document structure element, heading and paragraph tags and a parent tree for every text object in an untagged, text-only PDF. Text repeating at the top or bottom of most pages (running headers, footers and page numbers) is marked as pagination artifacts instead and listed in running_text. Refuses graphics, images, annotations, forms, existing tags and malformed streams before changing anything. Review all resulting roles; this does not certify accessibility. Undoable.",
    :read-only false,
    :destructive false,
    :source "crates/automation/src/tools.rs"}
@@ -2050,7 +2161,7 @@
   {:name "accessibility_set_alt",
    :title "Set alternate text",
    :description
-   "Set a figure's alternate text (alt; empty or omitted clears it), or mark it decorative (decorative: true: its content becomes an artifact and the figure leaves the tags). figure is a number from accessibility_figures. Returns the figures. Undoable.",
+   "Set a figure's alternate text (alt; empty or omitted clears it), or mark it decorative (decorative: true: its content becomes an artifact and the figure leaves the tags). Decorative actions reject form streams, annotation or object references, other-page or invalid content references, and tags with structure children before changing the document. figure is a number from accessibility_figures. Returns the figures. Undoable.",
    :read-only false,
    :destructive false,
    :source "crates/automation/src/tools.rs",
@@ -2081,7 +2192,7 @@
   {:name "accessibility_mark_tag_artifact",
    :title "Mark tag content as artifact",
    :description
-   "Mark a reachable leaf structure tag's direct marked content as an artifact and remove the tag from the reading structure. Use object and generation from accessibility_tags. Tags with child structure elements, no direct marked content, content not found on its page, or content that a damaged or undecodable content stream may hide or change are rejected. Undoable.",
+   "Mark a reachable leaf structure tag's direct marked content as an artifact and remove the tag from the reading structure. Use object and generation from accessibility_tags. Form streams, annotation or object references, other-page or invalid content references, and structure children are rejected before changing the document. Tags with no direct marked content, content not found on its page, or content that a damaged or undecodable content stream may hide or change are also rejected. Undoable.",
    :read-only false,
    :destructive false,
    :source "crates/automation/src/tools.rs"}
@@ -2538,20 +2649,14 @@
    :destructive false,
    :source "crates/automation/src/tools.rs"}],
  :control
- ["ui.click"
-  "ui.command"
+ ["ui.command"
   "ui.commands"
   "ui.dock.reset"
-  "ui.drag"
-  "ui.focus"
   "ui.inspect"
-  "ui.key"
-  "ui.move"
   "ui.open"
   "ui.panel"
   "ui.quit"
   "ui.resize"
   "ui.screenshot"
   "ui.set"
-  "ui.state"
-  "ui.type"]}
+  "ui.state"]}
