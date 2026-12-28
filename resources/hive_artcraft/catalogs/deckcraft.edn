@@ -1,9 +1,9 @@
-{:reference-revision "497582406d51498c5da4cf7e96d89e45e5bf968b",
+{:reference-revision "fc21937dcc043c6bff4f3e393521539db1ef3edc",
  :engine
  [{:id "animation.add",
    :label "Add Animation",
    :params
-   "{effect, class?, option?, path?: [[x,y],…] or OOXML string, closed?: bool, start?: onClick|withPrevious|afterPrevious, duration?: ms, delay?: ms, ids?} → {count, path?}",
+   "{effect, class?, option?, path?: [[x,y],…] or OOXML string, closed?: bool, start?: onClick|withPrevious|afterPrevious, duration?: ms, delay?: ms, smoothStart?: number (0–1), smoothEnd?: number (0–1), bounceEnd?: number (0–1), ids?} → {count, path?}",
    :source "crates/engine/src/cmd/animation.rs"}
   {:id "animation.clear",
    :label "Remove All Animations",
@@ -28,7 +28,7 @@
    :source "crates/engine/src/cmd/animation.rs"}
   {:id "animation.painter",
    :label "Animation Painter",
-   :params "{sticky?: bool, id?}",
+   :params "{sticky?: bool, on?: bool, id?}",
    :source "crates/engine/src/cmd/animation.rs"}
   {:id "animation.painterApply",
    :label "Apply Animation",
@@ -46,7 +46,7 @@
   {:id "animation.timing",
    :label "Timing",
    :params
-   "{index? (else selected shapes), start?: onClick|withPrevious|afterPrevious, duration?: ms, delay?: ms, repeat?: n, rewind?: bool, trigger?: shape id | null}",
+   "{index? (else selected shapes), start?: onClick|withPrevious|afterPrevious, duration?: ms, delay?: ms, repeat?: n, rewind?: bool, trigger?: shape id | null, smoothStart?: number (0–1), smoothEnd?: number (0–1), bounceEnd?: number (0–1)}",
    :source "crates/engine/src/cmd/animation.rs"}
   {:id "arrange.align",
    :label "Align",
@@ -173,7 +173,7 @@
   {:id "design.colors",
    :label "Colors",
    :params
-   "{} opens Create New Theme Colors | {name} | {colors: {dk1|lt1|dk2|lt2|accent1..6|hlink|folHlink: #RRGGBB}}",
+   "{} opens Create New Theme Colors | {name} | {opened: true} | {colors: {dk1|lt1|dk2|lt2|accent1..6|hlink|folHlink: #RRGGBB}}",
    :source "crates/engine/src/cmd/design.rs"}
   {:id "design.effects",
    :label "Effects",
@@ -181,7 +181,8 @@
    :source "crates/engine/src/cmd/design.rs"}
   {:id "design.fonts",
    :label "Fonts",
-   :params "{} opens Create New Theme Fonts | {name} | {major, minor}",
+   :params
+   "{} opens Create New Theme Fonts | {name} | {opened: true} | {major, minor}",
    :source "crates/engine/src/cmd/design.rs"}
   {:id "design.headerFooter",
    :label "Header and Footer…",
@@ -203,12 +204,12 @@
    :source "crates/engine/src/cmd/design.rs"}
   {:id "design.theme",
    :label "Themes",
-   :params "{name} (see design.themes)",
+   :params "{name} (see design.themes) | {opened: true}",
    :source "crates/engine/src/cmd/design.rs"}
   {:id "design.themes",
    :label "Theme Gallery",
    :params
-   "{} → themes, colour schemes, font schemes and effect schemes",
+   "{} → built-in themes and schemes, and opened colour and font schemes for the current master, if any",
    :source "crates/engine/src/cmd/design.rs"}
   {:id "design.variant",
    :label "Variants",
@@ -291,12 +292,17 @@
   {:id "file.export",
    :label "Export…",
    :params
-   "{path, format?: png|jpeg|pptx|deckcraft|outline|rtf|pdf|gif (else by path), slide?: index, all?: bool, scale?: px per pt, layout?: slides|notes|handouts (pdf), perPage?: 1|2|3|4|6|9, paper?: letter|a4|legal|a3 (pdf), orientation?: portrait|landscape (pdf), dpi?, slides?: [index]|range (\"1-3,5\"), includeHidden?, textLayer?, frame?, transparentBackground?: bool (png: leave the slide background out), width?: px 16-3840|small|medium|large|extraLarge (gif), secondsPerSlide?: 0.1-600 (gif; 5), loop?: bool (gif; true: forever)} → {path, bytes} or {files} (png, jpeg); gif adds frames, width, height, secondsPerSlide",
+   "{path, format?: png|jpeg|pptx|deckcraft|outline|txt|rtf|pdf|gif (else by path), slide?: index, all?: bool, scale?: px per pt, layout?: slides|notes|handouts (pdf), perPage?: 1|2|3|4|6|9, paper?: letter|a4|legal|a3 (pdf), orientation?: portrait|landscape (pdf), dpi?, slides?: [index]|range (\"1-3,5\"), includeHidden?, textLayer?, frame?, transparentBackground?: bool (png: leave the slide background out), width?: px 16-3840|small|medium|large|extraLarge (gif), secondsPerSlide?: 0.1-600 (gif; 5), loop?: bool (gif; true: forever)} → {path, bytes} or {files} (png, jpeg; files carry the format's extension when path has none); gif adds frames, width, height, secondsPerSlide",
    :source "crates/engine/src/cmd/file.rs"}
   {:id "file.info",
    :label "Info",
    :params
    "{} → {title, path, format, dirty, slides, hiddenSlides, sections, bytes?, properties}",
+   :source "crates/engine/src/cmd/file.rs"}
+  {:id "file.list",
+   :label "List Documents",
+   :params
+   "{} → {documents: [{index, title, path?, dirty, active}]} (path is null when the document has no file)",
    :source "crates/engine/src/cmd/file.rs"}
   {:id "file.new",
    :label "New Presentation",
@@ -343,15 +349,16 @@
    :source "crates/engine/src/cmd/file.rs"}
   {:id "file.save",
    :label "Save",
-   :params "{path?, format?: deckcraft|pptx}",
+   :params "{path?, format?: deckcraft|pptx|potx|ppsx}",
    :source "crates/engine/src/cmd/file.rs"}
   {:id "file.saveAs",
    :label "Save As…",
-   :params "{path, format?}",
+   :params "{path, format?: deckcraft|pptx|potx|ppsx}",
    :source "crates/engine/src/cmd/file.rs"}
   {:id "file.saveBytes",
    :label "Save to Data",
-   :params "{format?: deckcraft|pptx} → {data: base64}",
+   :params
+   "{format?: deckcraft|pptx|potx|ppsx|outline|txt|rtf|pdf|gif} → {data: base64}",
    :source "crates/engine/src/cmd/file.rs"}
   {:id "file.saveTemplate",
    :label "Save as Template…",
@@ -440,7 +447,8 @@
    :source "crates/engine/src/cmd/format.rs"}
   {:id "format.font",
    :label "Font",
-   :params "{family}",
+   :params
+   "{family, eastAsia?: family, complexScript?: family} — `family` is the Latin typeface (`a:latin`); the other two set the East Asian (`a:ea`) and complex-script (`a:cs`) typefaces, which are left alone when not given",
    :source "crates/engine/src/cmd/format.rs"}
   {:id "format.fontDialog",
    :label "Font…",
@@ -483,7 +491,8 @@
    :source "crates/engine/src/cmd/format.rs"}
   {:id "format.margins",
    :label "Text Box Margins",
-   :params "{left?: pt, top?: pt, right?: pt, bottom?: pt}",
+   :params
+   "{left?: pt, top?: pt, right?: pt, bottom?: pt} (at least one key)",
    :source "crates/engine/src/cmd/format.rs"}
   {:id "format.numbering",
    :label "Numbering",
@@ -496,16 +505,17 @@
    :source "crates/engine/src/cmd/format.rs"}
   {:id "format.painter",
    :label "Format Painter",
-   :params "{sticky?: bool}",
+   :params "{sticky?: bool, on?: bool}",
    :source "crates/engine/src/cmd/format.rs"}
   {:id "format.painterApply",
    :label "Paste Formatting",
-   :params "{ids?}",
+   :params
+   "{ids?, slide?: zero-based index (requires ids; defaults to current slide)}",
    :source "crates/engine/src/cmd/format.rs"}
   {:id "format.paragraph",
    :label "Paragraph…",
    :params
-   "{align?, indentLeft?: pt, indentFirst?: pt (negative = hanging), spaceBefore?: pt, spaceAfter?: pt, lineSpacing?: lines}",
+   "{align?, indentLeft?: pt, indentFirst?: pt (negative = hanging), spaceBefore?: pt, spaceAfter?: pt, lineSpacing?: lines, lineSpacingPt?: pt} (at least one key)",
    :source "crates/engine/src/cmd/format.rs"}
   {:id "format.paragraphDialog",
    :label "Paragraph…",
@@ -600,6 +610,11 @@
    :label "Move Guide",
    :params "{index, pos: pt}",
    :source "crates/engine/src/cmd/arrange.rs"}
+  {:id "guide.set",
+   :label "Set Guides",
+   :params
+   "{guides: [{vertical: bool, pos: pt}]} replaces all guides in one undo step",
+   :source "crates/engine/src/cmd/arrange.rs"}
   {:id "handout.placeholders",
    :label "Handout Placeholders",
    :params
@@ -659,7 +674,7 @@
   {:id "insert.smartArt",
    :label "Diagram",
    :params
-   "{kind: list|process|cycle|hierarchy|pyramid|matrix, items?: [text] (leading tabs = sub-points), nodes?: [{text, level}]} → {id}",
+   "{kind: list|process|cycle|hierarchy|pyramid|matrix, items?: [text] (leading tabs = sub-points), nodes?: [{text, level}]} → {id, ids: the generated shapes}",
    :source "crates/engine/src/cmd/insert.rs"}
   {:id "insert.symbol",
    :label "Symbol",
@@ -757,7 +772,7 @@
   {:id "picture.adjust",
    :label "Corrections",
    :params
-   "{brightness?: -1..1, contrast?: -1..1, saturation?: 0..4, grayscale?: bool, transparency?: 0..1, reset?: bool, ids?}",
+   "{brightness?: -1..1, contrast?: -1..1, saturation?: 0..4, grayscale?: bool, transparency?: 0..1, reset?: bool, ids?} (at least one key)",
    :source "crates/engine/src/cmd/shape.rs"}
   {:id "picture.artisticEffect",
    :label "Artistic Effects",
@@ -918,7 +933,7 @@
    :source "crates/engine/src/cmd/shape.rs"}
   {:id "shape.altText",
    :label "Alt Text",
-   :params "{text, decorative?: bool, ids?}",
+   :params "{text?: string, decorative?: bool, ids?}",
    :source "crates/engine/src/cmd/shape.rs"}
   {:id "shape.change",
    :label "Change Shape",
@@ -932,7 +947,7 @@
   {:id "shape.connect",
    :label "Connect Shapes",
    :params
-   "{from: shape id, to: shape id, fromSite?, toSite?: site index (default: the closest pair), id?: existing line to glue (else a new connector), preset?: straightConnector1|bentConnector3|curvedConnector3} → {id}",
+   "{from: shape id, to: shape id, fromSite?, toSite?: site index (default: with neither given, the sites facing each other along the dominant direction between the shapes, a tie to the lower index; with one given, the closest site of the other shape; a box has 0 top, 1 left, 2 bottom, 3 right; shape.sites lists them), id?: existing line to glue (else a new connector), preset?: straightConnector1|bentConnector3|curvedConnector3} → {id}",
    :source "crates/engine/src/cmd/shape.rs"}
   {:id "shape.deletePoint",
    :label "Delete Point",
@@ -951,12 +966,12 @@
   {:id "shape.effects",
    :label "Shape Effects",
    :params
-   "{shadow?: none|outer|inner|perspective|{color, blur, dist, dir}, glow?: none|{color, radius}, softEdges?: pt, reflection?: none|tight|half|full, bevel?: none|circle|…, threeD?: {camera?: preset, rotX?, rotY?, rotZ?: deg, z?: pt, bevelTop?, bevelBottom?: none|circle|…, bevelTopW?, bevelTopH?, bevelBottomW?, bevelBottomH?, depth?, contour?: pt, material?, lighting?, reset?: true}, shadowProps?: {color?, transparency?: 0..1, size?: 0.01..2 (1 = 100%), blur?: pt, dist?: pt, dir?: deg}, glowProps?: {color?, transparency?, radius?: pt}, reflectionProps?: {transparency?, size?: 0..1, dist?: pt, blur?: pt}, reset?, ids?} (the *Props keys adjust the current effect, adding a default one when there is none)",
+   "{shadow?: none|outer|inner|perspective|{color, blur, dist, dir}, glow?: none|{color, radius}, softEdges?: pt, reflection?: none|tight|half|full, bevel?: none|circle|…, threeD?: {camera?: preset, rotX?, rotY?, rotZ?: deg, z?: pt, bevelTop?, bevelBottom?: none|circle|…, bevelTopW?, bevelTopH?, bevelBottomW?, bevelBottomH?, depth?, contour?: pt, material?, lighting?, reset?: true}, shadowProps?: {color?, transparency?: 0..1, size?: 0.01..2 (1 = 100%), blur?: pt, dist?: pt, dir?: deg}, glowProps?: {color?, transparency?, radius?: pt}, reflectionProps?: {transparency?, size?: 0..1, dist?: pt, blur?: pt}, reset?, ids?} (at least one key) (the *Props keys adjust the current effect, adding a default one when there is none)",
    :source "crates/engine/src/cmd/shape.rs"}
   {:id "shape.fill",
    :label "Shape Fill",
    :params
-   "{color? | none?: true | background?: true (the slide background shows through; shapes and text boxes only) | gradient?: {stops: [[pos 0..1, color]], kind?: linear|radial|rectangular|path, angle?: deg (linear), focus?: [l, t, r, b] fractions (radial, rectangular and path: where the first stop sits), rotateWithShape?: bool (false keeps linear and radial gradients upright on the slide; rectangular and path gradients turn with the shape when drawn)} | picture?: base64 | pattern?: {preset, fg, bg} | transparency?: 0..1 | reset?: true, ids?}; pictureProps?: {tile?: bool, offsetX?, offsetY?: pt, scaleX?, scaleY?: 0..10, align?: tl|t|tr|l|ctr|r|bl|b|br, mirror?: none|x|y|xy, stretch?: [l, t, r, b] fractions, rotateWithShape?: bool} adjusts a picture fill; a group also formats its members",
+   "{color? | none?: true | background?: true (the slide background shows through; shapes and text boxes only) | gradient?: {stops: [[pos 0..1, color]], kind?: linear|radial|rectangular|path, angle?: deg (linear), focus?: [l, t, r, b] fractions (radial, rectangular and path: where the first stop sits), rotateWithShape?: bool (false keeps linear and radial gradients upright on the slide; rectangular and path gradients turn with the shape when drawn)} | picture?: base64 | pattern?: {preset, fg, bg} | transparency?: 0..1 | reset?: true, id? | ids?, slide?: zero-based index (requires id or ids; defaults to current slide)}; pictureProps?: {tile?: bool, offsetX?, offsetY?: pt, scaleX?, scaleY?: 0..10, align?: tl|t|tr|l|ctr|r|bl|b|br, mirror?: none|x|y|xy, stretch?: [l, t, r, b] fractions, rotateWithShape?: bool} adjusts a picture fill; a group also formats its members",
    :source "crates/engine/src/cmd/shape.rs"}
   {:id "shape.flip",
    :label "Flip",
@@ -979,7 +994,7 @@
   {:id "shape.line",
    :label "Shape Outline",
    :params
-   "{color?, none?, width?: pt, dash?: solid|dot|dash|lgDash|dashDot|sysDot|sysDash, cap?: flat|round|square, join?: round|bevel|miter, compound?: single|double|thickThin|thinThick|triple, head?: none|triangle|stealth|diamond|oval|arrow, tail?, headSize?: sm|med|lg, tailSize?, reset?, ids?}; a group also formats its members",
+   "{color?, none?, width?: pt, dash?: solid|dot|dash|lgDash|dashDot|sysDot|sysDash, cap?: flat|round|square, join?: round|bevel|miter, compound?: single|double|thickThin|thinThick|triple, head?: none|triangle|stealth|diamond|oval|arrow, tail?, headSize?: sm|med|lg, tailSize?, reset?, ids?} (at least one key); a group also formats its members",
    :source "crates/engine/src/cmd/shape.rs"}
   {:id "shape.lock",
    :label "Lock",
@@ -994,7 +1009,7 @@
   {:id "shape.move",
    :label "Move",
    :params
-   "{dx?: pt (relative), dy?: pt (relative), ids?} | {x?: pt (absolute), y?: pt (absolute), ids?}",
+   "{dx?: pt (relative), dy?: pt (relative), id? | ids?, slide?: zero-based index (requires id or ids; defaults to current slide)} | {x?: pt (absolute), y?: pt (absolute), id? | ids?, slide?: zero-based index (requires id or ids; defaults to current slide)}",
    :source "crates/engine/src/cmd/shape.rs"}
   {:id "shape.moveHandle",
    :label "Move Handle",
@@ -1047,7 +1062,8 @@
    :source "crates/engine/src/cmd/points.rs"}
   {:id "shape.setBounds",
    :label "Position and Size",
-   :params "{x, y, w, h, ids?}",
+   :params
+   "{x, y, w, h, id? | ids?, slide?: zero-based index (requires id or ids; defaults to current slide)}",
    :source "crates/engine/src/cmd/shape.rs"}
   {:id "shape.setDefault",
    :label "Set as Default Shape",
@@ -1144,7 +1160,7 @@
   {:id "slide.new",
    :label "New Slide",
    :params
-   "{layout?: layout name or kind (title, titleAndContent, sectionHeader, twoContent, comparison, titleOnly, blank, contentWithCaption, pictureWithCaption), at?: index, title?: text, body?: text}",
+   "{layout?: layout name or kind (title, titleAndContent, sectionHeader, twoContent, comparison, titleOnly, blank, contentWithCaption, pictureWithCaption), at?: index, title?: text, body?: text} (nonempty title or body requires a matching text placeholder or no slide is added)",
    :source "crates/engine/src/cmd/slide.rs"}
   {:id "slide.next",
    :label "Next Slide",
@@ -1153,7 +1169,7 @@
   {:id "slide.notes",
    :label "Notes",
    :params
-   "{text | body: formatted notes (as in slide.inspect's notesBody), index?} (text as typed: untouched notes keep their formatting)",
+   "{text | body: formatted notes (as in slide.inspect's notesBody), index?, coalesce?: bool (default false)} (text keeps untouched formatting; coalesce joins consecutive editor changes on one slide)",
    :source "crates/engine/src/cmd/slide.rs"}
   {:id "slide.previous",
    :label "Previous Slide",
@@ -1184,7 +1200,8 @@
    :source "crates/engine/src/cmd/slide.rs"}
   {:id "slide.selectSlides",
    :label "Select Slides",
-   :params "{ids?: [slide id], indices?: [index], add?: bool}",
+   :params
+   "{ids?: [slide id], indices?: [index], add?: bool, anchor?: slide id (the range anchor of a grid selection)}",
    :source "crates/engine/src/cmd/slide.rs"}
   {:id "smartArt.addNode",
    :label "Add Shape",
@@ -1194,7 +1211,7 @@
   {:id "smartArt.colors",
    :label "Change Colors",
    :params
-   "{id?, colors: colorful|range23|range34|range45|range56|accent1|…|accent6|accent1Grad|…|accent6Grad}",
+   "{id?, colors: colorful|range23|range34|range45|range56|accent1|…|accent6|accent1Grad|…|accent6Grad} → {id, ids: the regenerated shapes}",
    :source "crates/engine/src/cmd/smartart.rs"}
   {:id "smartArt.demote",
    :label "Demote",
@@ -1208,7 +1225,7 @@
   {:id "smartArt.layout",
    :label "Change Layout",
    :params
-   "{id?, kind: list|blockList|hBulletList|process|chevron|verticalProcess|stepUp|cycle|blockCycle|radial|hierarchy|pyramid|invertedPyramid|matrix|titledMatrix|pictureList|pictureCaption|pictureProcess|pictureHList|timeline|venn|target|textCycle|continuousCycle|horizontalHierarchy|gridMatrix|gear|funnel|segmentedCycle|multidirectionalCycle|orgChart|halfCircleOrgChart|cycleMatrix|segmentedPyramid|pie|nameTitleOrgChart|verticalBoxList|trapezoidList|tableList|accentProcess|continuousBlockProcess|bendingProcess|linearVenn|stackedVenn|nestedTarget}",
+   "{id?, kind: list|blockList|hBulletList|process|chevron|verticalProcess|stepUp|cycle|blockCycle|radial|hierarchy|pyramid|invertedPyramid|matrix|titledMatrix|pictureList|pictureCaption|pictureProcess|pictureHList|timeline|venn|target|textCycle|continuousCycle|horizontalHierarchy|gridMatrix|gear|funnel|segmentedCycle|multidirectionalCycle|orgChart|halfCircleOrgChart|cycleMatrix|segmentedPyramid|pie|nameTitleOrgChart|verticalBoxList|trapezoidList|tableList|accentProcess|continuousBlockProcess|bendingProcess|linearVenn|stackedVenn|nestedTarget} → {id, ids: the regenerated shapes}",
    :source "crates/engine/src/cmd/smartart.rs"}
   {:id "smartArt.nodes",
    :label "Text Pane",
@@ -1236,7 +1253,7 @@
   {:id "smartArt.style",
    :label "Diagram Styles",
    :params
-   "{id?, style: flat|subtle|intense|outline|polished|inset|cartoon|powder|brick}",
+   "{id?, style: flat|subtle|intense|outline|polished|inset|cartoon|powder|brick} → {id, ids: the regenerated shapes}",
    :source "crates/engine/src/cmd/smartart.rs"}
   {:id "smartArt.toShapes",
    :label "Convert to Shapes",
@@ -1301,11 +1318,13 @@
    :source "crates/engine/src/cmd/table.rs"}
   {:id "table.insertColumnLeft",
    :label "Insert Left",
-   :params "{col?, id?}",
+   :params
+   "{col?, keepWidth?: bool (default false: the table grows by the new column and the other widths stay; true: the columns shrink proportionally (each scaled by the same factor) so the table keeps its width), id?} the new column starts as wide as the column it is inserted beside and takes its cell formatting (fill, borders, margins, anchor, text direction, text properties)",
    :source "crates/engine/src/cmd/table.rs"}
   {:id "table.insertColumnRight",
    :label "Insert Right",
-   :params "{col?, id?}",
+   :params
+   "{col?, keepWidth?: bool (default false: the table grows by the new column and the other widths stay; true: the columns shrink proportionally (each scaled by the same factor) so the table keeps its width), id?} the new column starts as wide as the column it is inserted beside and takes its cell formatting (fill, borders, margins, anchor, text direction, text properties)",
    :source "crates/engine/src/cmd/table.rs"}
   {:id "table.insertRowAbove",
    :label "Insert Above",
@@ -1387,7 +1406,7 @@
   {:id "text.replace",
    :label "Replace",
    :params
-   "{text, with, matchCase?, wholeWords?, at?: a text.find match (replace just that one; default: replace all)} → {replaced}",
+   "{text, with, matchCase?, wholeWords?, at?: a text.find match (omitted/null: replace all)} → {replaced}. A non-null at must be a valid complete location (shape is required; null means speaker notes); malformed or partial targets are refused before any edit.",
    :source "crates/engine/src/cmd/find.rs"}
   {:id "text.select",
    :label "Select Text",
@@ -1408,7 +1427,7 @@
   {:id "text.set",
    :label "Set Text",
    :params
-   "{id?, text, cell?: [r, c]} — replaces the whole text, keeping the first run's formatting",
+   "{id?, text, cell?: [r, c], slide?: zero-based index (requires id)} — replaces the whole text, keeping the first run's formatting",
    :source "crates/engine/src/cmd/text.rs"}
   {:id "transition.applyAll",
    :label "Apply To All",
@@ -1444,16 +1463,16 @@
   {:id "view.handoutMaster",
    :label "Handout Master",
    :params
-   "{} (creates the handout master with header, date, footer and page number if the deck has none)",
+   "{toggle?: bool} (creates the handout master with header, date, footer and page number if the deck has none)",
    :source "crates/engine/src/cmd/design.rs"}
   {:id "view.notesMaster",
    :label "Notes Master",
    :params
-   "{} (creates the notes master with header, date, slide image, notes body, footer and page number if the deck has none)",
+   "{toggle?: bool} (creates the notes master with header, date, slide image, notes body, footer and page number if the deck has none)",
    :source "crates/engine/src/cmd/design.rs"}
   {:id "view.slideMaster",
    :label "Slide Master",
-   :params "{master?: index, layout?: index}",
+   :params "{master?: index, layout?: index, toggle?: bool}",
    :source "crates/engine/src/cmd/design.rs"}
   {:id "window.next",
    :label "Next Window",
@@ -1490,23 +1509,30 @@
    :source "crates/mcp/src/tools.rs"}
   {:name "open_presentation",
    :title "Open presentation",
-   :description "Open a .deckcraft or .pptx file by path.",
+   :description
+   "Open a .deckcraft or .pptx file by path. A file that is already open is shown with its unsaved edits (alreadyOpen: true).",
    :input-schema-source
    "obj(json!({\"path\": string(\"File path\")}), &[\"path\"])",
+   :source "crates/mcp/src/tools.rs"}
+  {:name "list_presentations",
+   :title "List presentations",
+   :description
+   "List the open presentations: index, title, path (null when the document has no file), dirty, active.",
+   :input-schema-source "obj(json!({}), &[])",
    :source "crates/mcp/src/tools.rs"}
   {:name "save_presentation",
    :title "Save presentation",
    :description
-   "Save the active presentation (.deckcraft or .pptx by extension).",
+   "Save the active editable presentation (.deckcraft, .pptx, .potx or .ppsx by extension). Use export for PDF, outlines and other copies.",
    :input-schema-source
    "obj(json!({\"path\": string(\"File path (optional when it was opened from a file)\")}), &[])",
    :source "crates/mcp/src/tools.rs"}
   {:name "export",
    :title "Export",
    :description
-   "Export slides: png/jpeg (one slide, or all with all:true), pptx, deckcraft, outline text, pdf (slides, notes pages or handouts), or an animated gif of the deck (one frame per slide).",
+   "Export slides: png/jpeg (one slide, or all with all:true), pptx, deckcraft, outline text (outline, or txt with CRLF), pdf (slides, notes pages or handouts), or an animated gif of the deck (one frame per slide).",
    :input-schema-source
-   "obj(\n                json!({\n                    \"path\": string(\"Output path\"),\n                    \"format\": {\"type\": \"string\", \"enum\": [\"png\", \"jpeg\", \"pptx\", \"deckcraft\", \"outline\", \"rtf\", \"pdf\", \"gif\"], \"description\": \"Output format (default: from the path's extension)\"},\n                    \"slide\": int(\"Slide index for images\"),\n                    \"all\": boolean(\"All slides (images)\"),\n                    \"scale\": num(\"Pixels per point for images (default 2)\"),\n                    \"layout\": {\"type\": \"string\", \"enum\": [\"slides\", \"notes\", \"handouts\"], \"description\": \"PDF page layout (default slides)\"},\n                    \"perPage\": {\"type\": \"integer\", \"enum\": [1, 2, 3, 4, 6, 9], \"description\": \"PDF handouts: slides per page (default 6)\"},\n                    \"dpi\": num(\"PDF: raster resolution of slide artwork, 36-600 (default 200)\"),\n                    \"slides\": {\"type\": \"array\", \"items\": {\"type\": \"integer\", \"minimum\": 0}, \"description\": \"PDF and GIF: slide indices to export, in order (default all)\"},\n                    \"includeHidden\": boolean(\"PDF and GIF: include hidden slides (default false)\"),\n                    \"textLayer\": boolean(\"PDF: invisible text layer for search, select and copy (default true)\"),\n                    \"frame\": boolean(\"PDF notes/handouts: thin frame around each slide (default true)\"),\n                    \"paper\": {\"type\": \"string\", \"enum\": [\"letter\", \"a4\", \"legal\", \"a3\"], \"description\": \"PDF notes/handouts: paper size (default letter)\"},\n                    \"orientation\": {\"type\": \"string\", \"enum\": [\"portrait\", \"landscape\"], \"description\": \"PDF notes/handouts: page orientation (default portrait)\"},\n                    \"width\": {\n                        \"oneOf\": [\n                            {\"type\": \"integer\", \"minimum\": 16, \"maximum\": 3840},\n                            {\"type\": \"string\", \"enum\": [\"small\", \"medium\", \"large\", \"extraLarge\"]}\n                        ],\n                        \"description\": \"GIF: frame width in pixels, or a size: small 640, medium 960 (default), large 1280, extraLarge 1920; the height follows the slide's shape\"\n                    },\n                    \"secondsPerSlide\": {\"type\": \"number\", \"minimum\": 0.1, \"maximum\": 600, \"description\": \"GIF: seconds each slide shows (default 5)\"},\n                    \"loop\": boolean(\"GIF: loop forever (true, default) or play once (false)\")\n                }),\n                &[\"path\"],\n            )",
+   "obj(\n                json!({\n                    \"path\": string(\"Output path\"),\n                    \"format\": {\"type\": \"string\", \"enum\": [\"png\", \"jpeg\", \"pptx\", \"deckcraft\", \"outline\", \"txt\", \"rtf\", \"pdf\", \"gif\"], \"description\": \"Output format (default: from the path's extension)\"},\n                    \"slide\": int(\"Slide index for images\"),\n                    \"all\": boolean(\"All slides (images)\"),\n                    \"scale\": num(\"Pixels per point for images (default 2)\"),\n                    \"layout\": {\"type\": \"string\", \"enum\": [\"slides\", \"notes\", \"handouts\"], \"description\": \"PDF page layout (default slides)\"},\n                    \"perPage\": {\"type\": \"integer\", \"description\": \"PDF handouts: slides per page (1, 2, 3, 4, 6 or 9; default 6)\"},\n                    \"dpi\": num(\"PDF: raster resolution of slide artwork, 36-600 (default 200)\"),\n                    \"slides\": {\"type\": \"array\", \"items\": {\"type\": \"integer\", \"minimum\": 0}, \"description\": \"PDF and GIF: slide indices to export, in order (default all)\"},\n                    \"includeHidden\": boolean(\"PDF and GIF: include hidden slides (default false)\"),\n                    \"textLayer\": boolean(\"PDF: invisible text layer for search, select and copy (default true)\"),\n                    \"frame\": boolean(\"PDF notes/handouts: thin frame around each slide (default true)\"),\n                    \"paper\": {\"type\": \"string\", \"enum\": [\"letter\", \"a4\", \"legal\", \"a3\"], \"description\": \"PDF notes/handouts: paper size (default letter)\"},\n                    \"orientation\": {\"type\": \"string\", \"enum\": [\"portrait\", \"landscape\"], \"description\": \"PDF notes/handouts: page orientation (default portrait)\"},\n                    \"width\": {\n                        \"oneOf\": [\n                            {\"type\": \"integer\", \"minimum\": 16, \"maximum\": 3840},\n                            {\"type\": \"string\", \"enum\": [\"small\", \"medium\", \"large\", \"extraLarge\"]}\n                        ],\n                        \"description\": \"GIF: frame width in pixels, or a size: small 640, medium 960 (default), large 1280, extraLarge 1920; the height follows the slide's shape\"\n                    },\n                    \"secondsPerSlide\": {\"type\": \"number\", \"minimum\": 0.1, \"maximum\": 600, \"description\": \"GIF: seconds each slide shows (default 5)\"},\n                    \"loop\": boolean(\"GIF: loop forever (true, default) or play once (false)\")\n                }),\n                &[\"path\"],\n            )",
    :source "crates/mcp/src/tools.rs"}
   {:name "inspect_document",
    :title "Inspect presentation",
@@ -1628,31 +1654,60 @@
    :description &format!,
    :input-schema-source
    "obj(json!({\"method\": string(\"Method\"), \"params\": {\"type\": \"object\"}}), &[\"method\"])",
+   :source "crates/mcp/src/tools.rs"}
+  {:name "agent_folders",
+   :title "Agent folders",
+   :description FOLDERS_DESCRIPTION,
+   :input-schema-source "obj(json!({}), &[])",
    :source "crates/mcp/src/tools.rs"}],
  :control
  ["app.export"
+  "app.focusWindow"
   "app.open"
   "app.quit"
+  "app.reuseSlidesDialog"
   "app.save"
   "document.inspect"
   "engine.commands"
   "engine.execute"
+  "engine.key"
+  "engine.text"
   "show.end"
   "show.start"
+  "ui.accessTree"
+  "ui.animPreview"
+  "ui.capsLock"
   "ui.click"
+  "ui.contextMenu"
+  "ui.dialog.cancel"
   "ui.dialog.close"
+  "ui.dialog.confirm"
   "ui.dialog.open"
+  "ui.dialog.set"
   "ui.drag"
+  "ui.drop"
+  "ui.eyedropper"
+  "ui.find"
   "ui.focus"
+  "ui.iconSheet"
   "ui.ime"
   "ui.inspect"
   "ui.key"
   "ui.menu.invoke"
   "ui.move"
+  "ui.notify"
+  "ui.paneState"
   "ui.pointer"
+  "ui.prefs"
+  "ui.release"
   "ui.render"
   "ui.resize"
   "ui.screenshot"
   "ui.set"
+  "ui.show.hold"
   "ui.text"
-  "ui.tool.select"]}
+  "ui.tool.select"
+  "ui.type"
+  "ui.update.offer"
+  "ui.wheel"
+  "ui.window"]}
