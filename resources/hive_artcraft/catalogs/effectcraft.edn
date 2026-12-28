@@ -1,4 +1,4 @@
-{:reference-revision "4c38f78307e21a07021333c8a109e6fc49d66c3b",
+{:reference-revision "f34b176a0ced3c852ecc5be9addffcfdbbdc1573",
  :engine
  [{:id "anim.addKeyframe",
    :label "Add Keyframe",
@@ -64,7 +64,8 @@
    :source "crates/engine/src/cmd/camera_cmds.rs"}
   {:id "camera.dolly",
    :label "Dolly Camera",
-   :params "{amount (px, + = forward), layer?, merge?}",
+   :params
+   "{amount (px, + = forward), mode?: towardsCursor|toCursor|toCameraPoi (alias toCameraTarget; default: along the view axis), cursor? [x,y], point? [x,y,z], layer?, merge?} — returns `pivot` (null: the point of interest or, without mode, the view axis)",
    :source "crates/engine/src/cmd/three_d.rs"}
   {:id "camera.exportBlender",
    :label "Export Scene to Blender...",
@@ -90,7 +91,7 @@
   {:id "camera.orbit",
    :label "Orbit Camera",
    :params
-   "{yaw|dx deg, pitch|dy deg, layer?, merge?} — current 3D view (camera layer in Active Camera)",
+   "{yaw|dx deg, pitch|dy deg, mode?: aroundCursor|aroundScene|aroundCameraPoi (default; alias aroundCameraTarget), cursor? [x,y] comp px, point? [x,y,z] pivot, layer?, merge?} — current 3D view (camera layer in Active Camera); returns `pivot`, the world point used (null when the tool works about the point of interest)",
    :source "crates/engine/src/cmd/three_d.rs"}
   {:id "camera.orbitNull",
    :label "Create Orbit Null",
@@ -98,7 +99,8 @@
    :source "crates/engine/src/cmd/rig3d.rs"}
   {:id "camera.pan",
    :label "Pan Camera",
-   :params "{dx, dy (comp px), layer?, merge?}",
+   :params
+   "{dx, dy (comp px), mode?: underCursor|cameraPoi (default; alias toCameraTarget), cursor? [x,y], point? [x,y,z], layer?, merge?} — returns `pivot` (null: the point of interest)",
    :source "crates/engine/src/cmd/three_d.rs"}
   {:id "camera.points",
    :label "3D Camera Tracker Points",
@@ -284,7 +286,7 @@
   {:id "edit.copy",
    :label "Copy",
    :params
-   "{layers?} (keyframes, effects or shape items when they are selected)",
+   "{layers?} (layers in selection order; keyframes, effects or shape items when they are selected)",
    :source "crates/engine/src/cmd/edit.rs"}
   {:id "edit.copyExpressionOnly",
    :label "Copy Expression Only",
@@ -302,7 +304,7 @@
   {:id "edit.cut",
    :label "Cut",
    :params
-   "{layers?} (keyframes, effects or shape items when they are selected)",
+   "{layers?} (layers in selection order; keyframes, effects or shape items when they are selected)",
    :source "crates/engine/src/cmd/edit.rs"}
   {:id "edit.deselectAll",
    :label "Deselect All",
@@ -323,12 +325,13 @@
    :source "crates/engine/src/cmd/edit.rs"}
   {:id "edit.history",
    :label "History",
-   :params "{steps?: n (undo n steps), redo?: n}",
+   :params
+   "{steps?: n (undo n steps), redo?: n, expect?: state id (refused when it is not the current state)}",
    :source "crates/engine/src/cmd/app_more.rs"}
   {:id "edit.history.goto",
    :label "Go to History State",
    :params
-   "{index? (from edit.history.list) | id? | steps? (negative = back along the line)}",
+   "{index? (from edit.history.list) | id? | steps? (negative = back along the line), expect?: state id (refused when it is not the current state)}",
    :source "crates/engine/src/cmd/edit.rs"}
   {:id "edit.label",
    :label "Label",
@@ -342,7 +345,7 @@
   {:id "edit.paste",
    :label "Paste",
    :params
-   "{} (layers, keyframes at the CTI, effects, shape items into the selected shape layers, or property links / expressions)",
+   "{} (layers above the topmost selected layer, in copy order; keyframes at the CTI, effects, shape items into the selected shape layers, or property links / expressions)",
    :source "crates/engine/src/cmd/edit.rs"}
   {:id "edit.pasteReversedKeyframes",
    :label "Paste Reversed Keyframes",
@@ -364,7 +367,8 @@
    :source "crates/engine/src/cmd/text_edit.rs"}
   {:id "edit.purge",
    :label "Purge",
-   :params "{what?: all|memoryAndDisk|memory|disk|3d|image|snapshot}",
+   :params
+   "{what?: all|memoryAndDisk|memory|disk|3d|image|snapshot, wait?: bool (until deleted)}",
    :source "crates/engine/src/cmd/edit.rs"}
   {:id "edit.purgeUndo",
    :label "Undo",
@@ -372,7 +376,8 @@
    :source "crates/engine/src/cmd/edit.rs"}
   {:id "edit.redo",
    :label "Redo",
-   :params "{}",
+   :params
+   "{steps?: how many (default 1; stops early when nothing is left to redo, the answer counts them), expect?: state id (from edit.history.list; refused, changing nothing, when it is not the current state)}",
    :source "crates/engine/src/cmd/edit.rs"}
   {:id "edit.selectAll",
    :label "Select All",
@@ -388,7 +393,8 @@
    :source "crates/engine/src/cmd/edit.rs"}
   {:id "edit.undo",
    :label "Undo",
-   :params "{}",
+   :params
+   "{steps?: how many (default 1; stops early when the history runs out, the answer counts them), expect?: state id (from edit.history.list; refused, changing nothing, when it is not the current state)}",
    :source "crates/engine/src/cmd/edit.rs"}
   {:id "editor.state",
    :label "Editor State",
@@ -513,7 +519,7 @@
    :source "crates/engine/src/cmd/essential.rs"}
   {:id "essential.instance",
    :label "Essential Properties of a precomp layer",
-   :params "{layer}",
+   :params "{instance? | layer}",
    :source "crates/engine/src/cmd/essential.rs"}
   {:id "essential.linkProperty",
    :label "Link Property to Control",
@@ -530,7 +536,7 @@
    :source "crates/engine/src/cmd/essential.rs"}
   {:id "essential.pushToComp",
    :label "Push Override Values to Source",
-   :params "{layer, control? (default: all overridden)}",
+   :params "{instance? | layer, control? (default: all overridden)}",
    :source "crates/engine/src/cmd/essential.rs"}
   {:id "essential.remove",
    :label "Remove Control",
@@ -542,11 +548,12 @@
    :source "crates/engine/src/cmd/essential.rs"}
   {:id "essential.revert",
    :label "Revert",
-   :params "{layer, control? (default: all overridden)}",
+   :params "{instance? | layer, control? (default: all overridden)}",
    :source "crates/engine/src/cmd/essential.rs"}
   {:id "essential.set",
    :label "Set Essential Property",
-   :params "{layer, control: id|name, value | item (media)}",
+   :params
+   "{instance? | layer, control: id|name, value | item (media)}",
    :source "crates/engine/src/cmd/essential.rs"}
   {:id "essential.setName",
    :label "Essential Graphics Name",
@@ -672,7 +679,7 @@
   {:id "file.import",
    :label "File...",
    :params
-   "{paths: [string] (files or folders), sequence?: bool (the Sequence checkbox: true imports numbered stills of one run as one image sequence, one picked file bringing its whole run and several picked files that range; default false: picked or dropped files import as stills, as in After Effects; folders' runs import as sequences; false imports stills and a folder's files individually), alphabetical?: bool (Force Alphabetical Order: every image of that type in the folder, by name), frameRate?: fps (image sequences; default Settings ▸ Import ▸ Sequence Footage), importAs?: footage|composition|compositionLayerSizes (Photoshop, PDF, Illustrator and EPS files), layer?: name|index (footage of one Photoshop layer), page?: number from 1 (PDF / Illustrator page), drag?: bool (dropped files: Settings ▸ Import ▸ Default Drag Import As; files import as stills unless sequence), addToComp?: bool (also add them to the active comp, at time?, index?, position? as in layer.addItem), newComp?: bool (make one new composition of the footage and solids imported, as file.newCompFromSelection with single; a layered file imported as a composition is that composition and gets no other; takes precedence over addToComp), background?: bool (probe the files in a background job, jobs.list / jobs.wait; returns {job})}",
+   "{paths: [string] (files or folders), sequence?: bool (the Sequence checkbox: true imports numbered stills of one run as one image sequence, one picked file bringing its whole run and several picked files that range; default false: picked or dropped files import as stills, as in After Effects; folders' runs import as sequences; false imports stills and a folder's files individually), alphabetical?: bool (Force Alphabetical Order: every image of that type in the folder, by name), preserveSequenceRuns?: bool (with alphabetical, sort within numbered runs and keep them separate), frameRate?: fps (image sequences; default Settings ▸ Import ▸ Sequence Footage), importAs?: footage|composition|compositionLayerSizes (Photoshop, PhotoCraft, PDF, Illustrator and EPS files), layer?: name|index (footage of one Photoshop layer), page?: number from 1 (PDF / Illustrator page), drag?: bool (dropped files: Settings ▸ Import ▸ Default Drag Import As; files import as stills unless sequence), addToComp?: bool (also add them to the active comp, at time?, index?, position? as in layer.addItem), newComp?: bool (make one new composition of the footage and solids imported, as file.newCompFromSelection with single; a layered file imported as a composition is that composition and gets no other; takes precedence over addToComp), background?: bool (probe the files in a background job, jobs.list / jobs.wait; returns {job})}",
    :source "crates/engine/src/cmd/file.rs"}
   {:id "file.importAep",
    :label "Adobe After Effects Project...",
@@ -705,7 +712,7 @@
    :params "{name?, color?, width?, height?}",
    :source "crates/engine/src/cmd/file_more.rs"}
   {:id "file.importTimeline",
-   :label "Adobe Premiere Pro Project...",
+   :label "Timeline Interchange File...",
    :params
    "{path (.xml Final Cut Pro XML from Premiere Pro or .fcpxml .otio .edl .aaf .omf), format?: auto|xml|fcpxml|otio|edl|aaf|omf, edlFrameRate?: number}",
    :source "crates/engine/src/cmd/timeline.rs"}
@@ -730,12 +737,12 @@
   {:id "file.interpretFootage",
    :label "Main...",
    :params
-   "{items?|item?, frameRate?: fps|\"file\", alpha?: straight|premultiplied|ignore|guess, guessAlpha?, matteColor?|premulColor?, invertAlpha?, loop?, pixelAspect?, fields?: off|upper|lower, colorProfile?: srgb|rec709|rec2020|p3|auto, linearLight?, preserveRgb? (the file's values unconverted), overrideStart?: bool (false: Use Source File Timecode), startTimecode?: timecode|frame (Override Start), logConversion? (Cineon Settings of DPX and Cineon files), cineonUnits?: 10bit|8bit|float, convertedBlack?, convertedWhite?, pointUnits?: 10bit|8bit|float (the units of convertedBlack and convertedWhite; default cineonUnits, else the footage's Units), tenBitBlack?, tenBitWhite? (0..1023), currentGamma? (0.1..10), highlightRolloff? (0..100)}",
+   "{items?|item?, frameRate?: fps|\"file\", alpha?: straight|premultiplied|ignore|guess, guessAlpha?, matteColor?|premulColor?, invertAlpha?, loop?, pixelAspect?, fields?: off|upper|lower, colorProfile?: srgb|rec709|rec2020|p3|acescg|aces2065|rec2100pq|rec2100hlg|auto, linearLight?, preserveRgb? (the file's values unconverted), toneMapHdr? (Tone Map HDR to SDR: Rec. 2100 HLG footage shown as on an SDR display, unless the working space or, with one, the output space is HDR; on for HLG imports, and when colorProfile moves other footage to rec2100hlg), overrideStart?: bool (false: Use Source File Timecode), startTimecode?: timecode|frame (Override Start), logConversion? (Cineon Settings of DPX and Cineon files), cineonUnits?: 10bit|8bit|float, convertedBlack?, convertedWhite?, pointUnits?: 10bit|8bit|float (the units of convertedBlack and convertedWhite; default cineonUnits, else the footage's Units), tenBitBlack?, tenBitWhite? (0..1023), currentGamma? (0.1..10), highlightRolloff? (0..100)}",
    :source "crates/engine/src/cmd/file_more.rs"}
   {:id "file.interpretProxy",
    :label "Proxy...",
    :params
-   "{items?|item?, alpha?, guessAlpha?, matteColor?|premulColor?, invertAlpha?, frameRate?, loop?, pixelAspect?, fields?, colorProfile?, linearLight?, preserveRgb?, overrideStart?, startTimecode? (as file.interpretFootage), logConversion?, cineonUnits?, convertedBlack?, convertedWhite?, pointUnits?, tenBitBlack?, tenBitWhite?, currentGamma?, highlightRolloff? (Cineon Settings of DPX and Cineon proxies)}",
+   "{items?|item?, alpha?, guessAlpha?, matteColor?|premulColor?, invertAlpha?, frameRate?, loop?, pixelAspect?, fields?, colorProfile?, linearLight?, preserveRgb?, toneMapHdr?, overrideStart?, startTimecode? (as file.interpretFootage), logConversion?, cineonUnits?, convertedBlack?, convertedWhite?, pointUnits?, tenBitBlack?, tenBitWhite?, currentGamma?, highlightRolloff? (Cineon Settings of DPX and Cineon proxies)}",
    :source "crates/engine/src/cmd/proxy.rs"}
   {:id "file.newCompFromSelection",
    :label "New Comp from Selection...",
@@ -886,7 +893,7 @@
   {:id "footage.check",
    :label "Check Footage",
    :params
-   "{items?: [id], wait?} — look for every footage file (in the background unless `wait`) and flag missing items",
+   "{items?: [id], wait?} — look for every footage file (in the background unless `wait`), flag missing items and probe those saved without metadata; `errors` lists files that are there but can't be read, `unverified` sources the check could not verify or repair",
    :source "crates/engine/src/cmd/file_more.rs"}
   {:id "footage.clearInOut",
    :label "Clear In and Out",
@@ -1008,7 +1015,8 @@
    :source "crates/engine/src/cmd/anim.rs"}
   {:id "keys.delete",
    :label "Delete Keyframes",
-   :params "{}",
+   :params
+   "{keys?: [{layer, prop: uid | path (or `path`), time | index (0-based stored key, instead of time)}] (these keys of `comp` (default the active one) instead of the selection; the selection and the active composition stay as they are), timeBase?: layer|comp, comp?}",
    :source "crates/engine/src/cmd/prop.rs"}
   {:id "keys.deselectAll",
    :label "Deselect All Keyframes and Properties",
@@ -1037,7 +1045,7 @@
   {:id "keys.interpolation",
    :label "Keyframe Interpolation...",
    :params
-   "{interpolation?: linear|bezier|continuousBezier|autoBezier|hold, in?|out?: linear|bezier|hold, autoBezier?, continuous?, spatial?: linear|bezier|continuousBezier|autoBezier, roving?}",
+   "{interpolation?: linear|bezier|continuousBezier|autoBezier|hold, in?|out?: linear|bezier|hold, autoBezier?, continuous?, spatial?: linear|bezier|continuousBezier|autoBezier, roving?, keys?: [{layer, prop: uid | path (or `path`), time | index (0-based stored key, instead of time)}] (these keys of `comp` (default the active one) instead of the selection; the selection and the active composition stay as they are), timeBase?: layer|comp, comp?}",
    :source "crates/engine/src/cmd/prop.rs"}
   {:id "keys.move",
    :label "Move Keyframes",
@@ -1079,7 +1087,7 @@
   {:id "keys.select",
    :label "Select Keyframes",
    :params
-   "{keys: [{layer, prop: uid | path (or `path`), time (layer s by default)}], timeBase?: layer|comp, add?, toggle?: bool (Shift+click: in or out of the selection), selectProperties?: bool (their properties and layers too, as a Timeline click does)}",
+   "{keys: [{layer, prop: uid | path (or `path`), time (layer s by default) | index (0-based stored key, instead of time)}], timeBase?: layer|comp, add?, toggle?: bool (Shift+click: in or out of the selection), selectProperties?: bool (their properties and layers too, as a Timeline click does), comp? (only the active composition)}",
    :source "crates/engine/src/cmd/prop.rs"}
   {:id "keys.selectAll",
    :label "Select All Keyframes",
@@ -1151,7 +1159,7 @@
   {:id "keys.velocity",
    :label "Keyframe Velocity...",
    :params
-   "{inSpeed?, inInfluence? %, outSpeed?, outInfluence? % (numbers or per-dimension arrays), continuous?}",
+   "{inSpeed?, inInfluence? %, outSpeed?, outInfluence? % (numbers or per-dimension arrays), continuous?, keys?: [{layer, prop: uid | path (or `path`), time | index (0-based stored key, instead of time)}] (these keys of `comp` (default the active one) instead of the selection; the selection and the active composition stay as they are), timeBase?: layer|comp, comp?}",
    :source "crates/engine/src/cmd/prop.rs"}
   {:id "keys.wiggle",
    :label "Wiggler",
@@ -1170,12 +1178,12 @@
   {:id "layer.addMask",
    :label "New Mask",
    :params
-   "{layer?, shape?: rect|ellipse|rounded|polygon|star, rect? [x,y,w,h] (layer space; a polygon or star fits its width), roundness? (a rounded rectangle's corner radius in px; default 20), mode?}",
+   "{layer?, shape?: rect|ellipse|rounded|polygon|star, rect? [x,y,w,h] (layer space; a polygon or star fits its width), fitToLayer? (use the full image or video layer bounds instead of rect), roundness? (a rounded rectangle's corner radius in px; default 20), mode?}",
    :source "crates/engine/src/cmd/layer.rs"}
   {:id "layer.addShapeItem",
    :label "Add (Shape)",
    :params
-   "{layer?, kind: group|rect|ellipse|star|polygon|path|fill|stroke|gfill|gstroke|trim|repeater|round|offset|pucker|twist|zigzag|wiggle|wiggler|merge|frontColor|bevelColor|sideColor|backColor, group?: uid|path} → {uid, path} (frontColor…backColor: the group's Front / Bevel / Side / Back item, which colours that surface of every extruded paint in the group in Advanced 3D)",
+   "{layer?, kind: group|rect|ellipse|star|polygon|path|fill|stroke|gfill|gstroke|trim|repeater|round|offset|pucker|twist|zigzag|wiggle|wiggler|merge|frontColor|bevelColor|sideColor|backColor, group?: uid|path, paint?: bool} → {uid, path} (frontColor…backColor: the group's Front / Bevel / Side / Back item, which colours that surface of every extruded paint in the group in Advanced 3D; merge with paint: Mode Add, below the last path or group, with the Tools bar's Stroke and Fill below it if no paint is there)",
    :source "crates/engine/src/cmd/layer.rs"}
   {:id "layer.addTextAnimator",
    :label "Animate Text",
@@ -1353,7 +1361,8 @@
    :source "crates/engine/src/cmd/layer_menu.rs"}
   {:id "layer.mask.shape",
    :label "Mask Shape...",
-   :params "{layer?, mask?, rect: [x, y, w, h], shape?: rect|ellipse}",
+   :params
+   "{comp?, layer?, mask?, bounds?: [left, top, right, bottom], rect?: [x, y, w, h], shape?: rect|ellipse|keep (default rect; keep fits the path into the box)}: give bounds or rect",
    :source "crates/engine/src/cmd/layer_menu.rs"}
   {:id "layer.mask.unlockAll",
    :label "Unlock All Masks",
@@ -1468,6 +1477,11 @@
    :params
    "{comp?, layers?, layer?, item?: id|name (default the Project panel selection), fixExpressions?: bool (accepted for After Effects compatibility)} → {layers, item}",
    :source "crates/engine/src/cmd/layer.rs"}
+  {:id "layer.resetCameraPose",
+   :label "Reset Camera Pose at Current Time",
+   :params
+   "{layer?, comp?, time?: seconds, frame?}: resets camera position, point of interest, orientation and rotation at the target time using the current lens",
+   :source "crates/engine/src/cmd/three_d.rs"}
   {:id "layer.revealExpressionErrors",
    :label "Reveal Expression Errors",
    :params "{comp?}",
@@ -1491,7 +1505,8 @@
    :source "crates/engine/src/cmd/scene_detect.rs"}
   {:id "layer.select",
    :label "Select Layers",
-   :params "{layers: [id|name|#n], add?, toggle?}",
+   :params
+   "{layers: [id|@id|name|#n] (kept in this order: the selection is ordered, and add or toggle appends), add?, toggle?, keepProperties? (selected property rows stay, except on a layer toggled off)}",
    :source "crates/engine/src/cmd/layer.rs"}
   {:id "layer.selectNext",
    :label "Select Next Layer",
@@ -1516,7 +1531,7 @@
    :source "crates/engine/src/cmd/layer.rs"}
   {:id "layer.setMask",
    :label "Mask Mode",
-   :params "{layer?, mask: index|uid|name, mode?, inverted?}",
+   :params "{layer?, mask: index|uid|@uid|name, mode?, inverted?}",
    :source "crates/engine/src/cmd/layer.rs"}
   {:id "layer.setParent",
    :label "Parent",
@@ -1530,7 +1545,7 @@
   {:id "layer.setText",
    :label "Edit Text",
    :params
-   "{layer?, range?: [start, end] (characters; default all), text? (also renames a text layer whose name still follows its text), font?, style?, size?, fill?, stroke?, applyFill?, applyStroke?, strokeWidth?, tracking?, leading?: px|\"auto\", baselineShift? px, hScale? %, vScale? %, tsume? %, fauxBold?, fauxItalic?, allCaps?, smallCaps?, baseline?: normal|superscript|subscript, superscript?, subscript?, kerning?: metrics|optical|number, ligatures?, discretionaryLigatures? (OpenType), contextualAlternates?, stylisticAlternates?, stylisticSets?: [1–20], ss01?, ss02?, ss03?, ss04?, ss05?, ss06?, ss07?, ss08?, ss09?, ss10?, ss11?, ss12?, ss13?, ss14?, ss15?, ss16?, ss17?, ss18?, ss19?, ss20?, swash?, titling?, ordinals?, fractions?, allSmallCaps?, figureStyle?: default|lining|oldStyle, figureWidth?: default|proportional|tabular, figures?, variations?: {tag: value} (variable font axes; null resets), justify?: left|center|right|justifyLeft|justifyCenter|justifyRight|justifyAll, indentLeft?, indentRight?, indentFirst?, spaceBefore?, spaceAfter?, direction?: ltr|rtl, composer?: everyLine|singleLine, hangingPunctuation?, strokeOverFill?, lineJoin?: miter|round|bevel, box?: [x,y,w,h]|null (layer space), vertical?}",
+   "{layer?, selected? (every selected, unlocked text layer, none if no layer qualifies; if `layer` names a layer outside the selection, only that layer; not with a range), layers?: [layer] (those of them that are unlocked text layers, whatever is selected; not with a range), range?: [start, end] (characters of one layer; default all), text? (also renames a text layer whose name still follows its text), font?, style?, size?, fill?, stroke?, applyFill?, applyStroke?, strokeWidth?, tracking?, leading?: px|\"auto\", baselineShift? px, hScale? %, vScale? %, tsume? %, fauxBold?, fauxItalic?, allCaps?, smallCaps?, baseline?: normal|superscript|subscript, superscript?, subscript?, kerning?: metrics|optical|number, ligatures?, discretionaryLigatures? (OpenType), contextualAlternates?, stylisticAlternates?, stylisticSets?: [1–20], ss01?, ss02?, ss03?, ss04?, ss05?, ss06?, ss07?, ss08?, ss09?, ss10?, ss11?, ss12?, ss13?, ss14?, ss15?, ss16?, ss17?, ss18?, ss19?, ss20?, swash?, titling?, ordinals?, fractions?, allSmallCaps?, figureStyle?: default|lining|oldStyle, figureWidth?: default|proportional|tabular, figures?, variations?: {tag: value} (variable font axes; null resets), justify?: left|center|right|justifyLeft|justifyCenter|justifyRight|justifyAll, indentLeft?, indentRight?, indentFirst?, spaceBefore?, spaceAfter?, direction?: ltr|rtl, composer?: everyLine|singleLine, hangingPunctuation?, strokeOverFill?, lineJoin?: miter|round|bevel, box?: [x,y,w,h]|null (layer space), vertical?}",
    :source "crates/engine/src/cmd/layer.rs"}
   {:id "layer.setTrackMatte",
    :label "Track Matte",
@@ -1660,7 +1675,7 @@
   {:id "layer.transform",
    :label "Transform",
    :params
-   "{layers?, op: reset|center|fit|fitWidth|fitHeight|flipH|flipV}",
+   "{layer?, layers?, op: reset|center|fit|fitWidth|fitHeight|flipH|flipV|offsetPosition, delta? [x,y,z] (offsetPosition translates Position and every key in parent space), merge?}",
    :source "crates/engine/src/cmd/layer.rs"}
   {:id "layer.tree",
    :label "Layer Property Tree",
@@ -1754,12 +1769,12 @@
    :source "crates/engine/src/cmd/rig3d.rs"}
   {:id "liquify.clear",
    :label "Clear Liquify Mesh",
-   :params "{layer?, effect?: uid}",
+   :params "{layer?, effect?: uid|@uid}",
    :source "crates/engine/src/cmd/liquify.rs"}
   {:id "liquify.stroke",
    :label "Liquify Stroke",
    :params
-   "{layer?, effect?: uid, tool?: warp|turbulence|twirlClockwise|twirlCounterclockwise|pucker|bloat|shiftPixels|reflection|clone|reconstruction|freeze|thaw, points: [[x,y],…] (effect space), size?, pressure? (1-100), jitter? (1-100), cloneOffset?: [dx,dy], time? (s) | frame?}",
+   "{layer?, effect?: uid|@uid, tool?: warp|turbulence|twirlClockwise|twirlCounterclockwise|pucker|bloat|shiftPixels|reflection|clone|reconstruction|freeze|thaw, points: [[x,y],…] (effect space), size?, pressure? (1-100), jitter? (1-100), cloneOffset?: [dx,dy], time? (s) | frame?}",
    :source "crates/engine/src/cmd/liquify.rs"}
   {:id "markers.convert",
    :label "Convert Marker",
@@ -1902,7 +1917,8 @@
    :source "crates/engine/src/cmd/panels_cmds.rs"}
   {:id "mediaBrowser.list",
    :label "List Folder",
-   :params "{path?, importableOnly?}",
+   :params
+   "{path?, importableOnly?, collapseSequences?: each image sequence as one entry}",
    :source "crates/engine/src/cmd/panels_cmds.rs"}
   {:id "mediaBrowser.removeFavorite",
    :label "Remove from Favorites",
@@ -1960,7 +1976,7 @@
    :source "crates/engine/src/cmd/paint.rs"}
   {:id "path.convertToBezier",
    :label "Convert To Bezier Path",
-   :params "{layer?, mask?}",
+   :params "{layer?, layers?, mask?, items?: [uid]}",
    :source "crates/engine/src/cmd/paths.rs"}
   {:id "path.freeTransform",
    :label "Free Transform Points",
@@ -2088,7 +2104,7 @@
   {:id "prop.addKey",
    :label "Add Keyframe",
    :params
-   "{layer?, path|prop, time? (layer s by default), timeBase?: layer|comp, value?}",
+   "{layer?, path|prop, time? (layer s by default), timeBase?: layer|comp, snapToFrame?: bool (default true), value?}",
    :source "crates/engine/src/cmd/prop.rs"}
   {:id "prop.convertExpressionToKeyframes",
    :label "Convert Expression to Keyframes",
@@ -2113,7 +2129,8 @@
    :source "crates/engine/src/cmd/prop.rs"}
   {:id "prop.moveGroup",
    :label "Reorder Property Group",
-   :params "{layer?, prop: uid, index (1-based among its siblings)}",
+   :params
+   "{layer?, prop: uid, parent?: destination shape Contents uid, index (1-based in destination; siblings when parent omitted)}",
    :source "crates/engine/src/cmd/prop_groups.rs"}
   {:id "prop.pickWhip",
    :label "Pick Whip (Link Property)",
@@ -2144,7 +2161,7 @@
   {:id "prop.set",
    :label "Set Property Value",
    :params
-   "{layer?, path|prop, value, time? (layer s by default), timeBase?: layer|comp, merge?, selected? (also the other selected layers), offset? (them by the same change), proportional? (with offset: Proportional Scrubbing, each layer by its share in selection order, the first none, the last all), dims? (with selected, a typed value: the components edited, e.g. [2] for Z; the other layers keep the rest of their own value), follow? (with dims: components that move on each other layer by the change its first typed component takes), factor? (with selected, a typed `*` or `/`: the other layers take their own value times it, in the dims components of a vector), addend? (the same for a typed `+`: their own value plus it)}",
+   "{layer?, path|prop, value, time? (layer s by default), timeBase?: layer|comp, merge?, selected? (also the other selected layers), offset? (them by the same change), editAllSelected? (with the CTI on a selected key: offset the other selected keys too), proportional? (with offset: Proportional Scrubbing, each layer by its share in selection order, the first none, the last all), dims? (with selected, a typed value: the components edited, e.g. [2] for Z; the other layers keep the rest of their own value), follow? (with dims: components that move on each other layer by the change its first typed component takes), factor? (with selected, a typed `*` or `/`: the other layers take their own value times it, in the dims components of a vector), addend? (the same for a typed `+`: their own value plus it)}",
    :source "crates/engine/src/cmd/prop.rs"}
   {:id "prop.setExpression",
    :label "Add Expression",
@@ -2166,7 +2183,7 @@
   {:id "puppet.addPin",
    :label "Add Puppet Pin",
    :params
-   "{layer?, kind?: position|advanced|bend|starch|overlap, position: [x,y] (effect space), time? (s) | frame?, mesh?: uid, newMesh?, density?, expansion?, triangles?}",
+   "{layer?, kind?: position|advanced|bend|starch|overlap, position: [x,y] (effect space), time? (s) | frame?, mesh?: uid, newMesh?, density?, expansion?, triangles?, merge?}",
    :source "crates/engine/src/cmd/puppet.rs"}
   {:id "puppet.follow",
    :label "Follow-Through...",
@@ -2181,7 +2198,7 @@
   {:id "puppet.movePin",
    :label "Move Puppet Pin",
    :params
-   "{layer?, pin: uid | name, position: [x,y], time? | frame?, merge?}",
+   "{layer?, pin: uid | name, position: [x,y], time? | frame?, merge?, place?, madeMesh?: uid (the mesh the press that placed the pin made; removed when the placement leaves it empty)}",
    :source "crates/engine/src/cmd/puppet.rs"}
   {:id "puppet.recordOptions",
    :label "Record Options...",
@@ -2228,12 +2245,12 @@
   {:id "renderQueue.add",
    :label "Add to Render Queue",
    :params
-   "{comp?: id|name, template?: Render Settings template, format?: h264|hevc|av1|prores|uncompressed|webm|png|jpeg|tiff|exr|tga|gif|wav|aiff, output?: path|template, log?: errorsOnly|plusSettings|plusPerFrameInfo, quality?: best|draft|1-100 (jpeg, webm), resolution?: full|half|third|quarter|scale, proxyUse?, effects?, solo?, guideLayers?, colorDepth?, frameBlending?, fieldRender?, pulldown?, motionBlur?, timeSpan?: workArea|comp|custom, start?: s, end?: s, duration?: s, frameRate?: fps|null, skipExisting?: bool, storageOverflow?: bool, channels?: rgb|rgba|alpha, color?, bitrate?: kbps, webmBitrate?, keyframeInterval?, proresProfile?, exrCompression?, exrBitDepth?, profile?, level?, rateControl?, webmCodec?, audioBitrate?, opusApplication?, crop?, resize?, includeProjectLink?, audio?: auto|on|off, sampleRate?, audioChannels?, audioFormat?, loop?: bool (values as in setRenderSettings / setOutputModule)}",
+   "{comp?: id|name, comps?: [id|name, …] (one item each, one undo step), template?: Render Settings template, format?: h264|hevc|av1|prores|uncompressed|webm|png|jpeg|tiff|exr|tga|gif|wav|aiff, output?: path|template, log?: errorsOnly|plusSettings|plusPerFrameInfo, quality?: best|draft|1-100 (jpeg, webm), resolution?: full|half|third|quarter|scale, proxyUse?, effects?, solo?, guideLayers?, colorDepth?, frameBlending?, fieldRender?, pulldown?, motionBlur?, timeSpan?: workArea|comp|custom, start?: s, end?: s, duration?: s, frameRate?: fps|null, skipExisting?: bool, storageOverflow?: bool, channels?: rgb|rgba|alpha, color?, bitrate?: kbps, webmBitrate?, keyframeInterval?, proresProfile?, exrCompression?, exrBitDepth?, profile?, level?, rateControl?, webmCodec?, audioBitrate?, opusApplication?, crop?, resize?, includeProjectLink?, audio?: auto|on|off, sampleRate?, audioChannels?, audioFormat?, loop?: bool (values as in setRenderSettings / setOutputModule)}",
    :source "crates/engine/src/cmd/render_queue.rs"}
   {:id "renderQueue.applyTemplate",
    :label "Apply Template",
    :params
-   "{item?|index?, renderSettings?: template name, outputModule?: template name, module?: n}",
+   "{item?|index?|items?: [id, …], renderSettings?: template name, outputModule?: template name, module?: n}",
    :source "crates/engine/src/cmd/render_queue.rs"}
   {:id "renderQueue.deleteTemplate",
    :label "Delete Template",
@@ -2253,16 +2270,21 @@
    :source "crates/engine/src/cmd/render_queue.rs"}
   {:id "renderQueue.move",
    :label "Move in Render Queue",
-   :params "{item?|index?, to: n (1-based)}",
+   :params
+   "{item?|index?|items?: [id, …], to: n (1-based; the moved items stay together)}",
+   :source "crates/engine/src/cmd/render_queue.rs"}
+  {:id "renderQueue.progress",
+   :label "Render Queue Progress",
+   :params "{}",
    :source "crates/engine/src/cmd/render_queue.rs"}
   {:id "renderQueue.remove",
    :label "Remove from Render Queue",
-   :params "{item?: id, index?: n}",
+   :params "{item?: id, index?: n, items?: [id, …]}",
    :source "crates/engine/src/cmd/render_queue.rs"}
   {:id "renderQueue.render",
    :label "Render",
    :params
-   "{wait?: bool (default true; the UI renders in the background)}",
+   "{wait?: bool (default true; the UI renders in the background), allowMissing?: bool (default true; false refuses an item whose footage is missing or unreadable; MCP and the CLI default to false)}",
    :source "crates/engine/src/cmd/render_queue.rs"}
   {:id "renderQueue.saveTemplate",
    :label "Save Template...",
@@ -2272,7 +2294,7 @@
   {:id "renderQueue.setLog",
    :label "Render Queue: Log",
    :params
-   "{item?|index?, log: errorsOnly|plusSettings|plusPerFrameInfo}",
+   "{item?|index?|items?: [id, …], log: errorsOnly|plusSettings|plusPerFrameInfo}",
    :source "crates/engine/src/cmd/render_queue.rs"}
   {:id "renderQueue.setNotify",
    :label "Notify When Done",
@@ -2281,12 +2303,12 @@
   {:id "renderQueue.setOutput",
    :label "Output To...",
    :params
-   "{item?|index?, module?: n, path: file path or template like [compName].[fileExtension]}",
+   "{item?|index?|items?: [id, …], module?: n, path?: file path or template like [compName].[fileExtension], folder?: folder (each output keeps its file name)}",
    :source "crates/engine/src/cmd/render_queue.rs"}
   {:id "renderQueue.setOutputModule",
    :label "Output Module Settings...",
    :params
-   "{item?|index?, module?: n (1 = first), template?: name, format?: h264|hevc|av1|prores|uncompressed|webm|png|jpeg|tiff|exr|tga|gif|wav|aiff, channels?: rgb|rgba|alpha, color?: straight|premultiplied, quality?: 1-100, bitrate?: kbps, webmBitrate?: bool, keyframeInterval?: frames (0 = auto), proresProfile?: proxy|lt|standard|hq|4444|4444xq, exrCompression?: none|rle|zips|zip|piz|pxr24|b44|b44a|dwaa|dwab (OpenEXR, scan lines; default zip; lossy: pxr24 on float, b44/b44a on half, dwaa/dwab), exrBitDepth?: half|float (OpenEXR; default float), profile?: main|main10 (HEVC/AV1), level?: auto|4.1, rateControl?: bitrate|quality, webmCodec?: vp9|av1, audioBitrate?: Opus kbps, opusApplication?: audio|voice, crop?: bool|{useRoi?, roi?, top?, left?, bottom?, right?}, cropTop?, cropLeft?, cropBottom?, cropRight?, resize?: bool|{preset?, width?, height?, lockAspect?, quality?: low|high}, resizeWidth?, resizeHeight?, postRenderAction?: none|import|importAndReplace|setProxy, includeProjectLink?: bool, audio?: auto|on|off, sampleRate?, audioChannels?: mono|stereo, audioFormat?: 16|24|32, loop?: bool, output?}",
+   "{item?|index?|items?: [id, …], module?: n (1 = first), template?: name, format?: h264|hevc|av1|prores|uncompressed|webm|png|jpeg|tiff|exr|tga|gif|wav|aiff, channels?: rgb|rgba|alpha, color?: straight|premultiplied, quality?: 1-100, bitrate?: kbps, webmBitrate?: bool, keyframeInterval?: frames (0 = auto), proresProfile?: proxy|lt|standard|hq|4444|4444xq, exrCompression?: none|rle|zips|zip|piz|pxr24|b44|b44a|dwaa|dwab (OpenEXR, scan lines; default zip; lossy: pxr24 on float, b44/b44a on half, dwaa/dwab), exrBitDepth?: half|float (OpenEXR; default float), profile?: main|main10 (HEVC/AV1), level?: auto|4.1, rateControl?: bitrate|quality, webmCodec?: vp9|av1, audioBitrate?: Opus kbps, opusApplication?: audio|voice, crop?: bool|{useRoi?, roi?, top?, left?, bottom?, right?}, cropTop?, cropLeft?, cropBottom?, cropRight?, resize?: bool|{preset?, width?, height?, lockAspect?, quality?: low|high}, resizeWidth?, resizeHeight?, postRenderAction?: none|import|importAndReplace|setProxy, includeProjectLink?: bool, audio?: auto|on|off, sampleRate?, audioChannels?: mono|stereo, audioFormat?: 16|24|32, loop?: bool, output?}",
    :source "crates/engine/src/cmd/render_queue.rs"}
   {:id "renderQueue.setOverflowFolders",
    :label "Storage Overflow Folders",
@@ -2295,12 +2317,13 @@
    :source "crates/engine/src/cmd/render_queue.rs"}
   {:id "renderQueue.setRender",
    :label "Render Queue: Render Checkbox",
-   :params "{item?|index?, render?: bool (toggles)}",
+   :params
+   "{item?|index?|items?: [id, …], render?: bool (toggles the first)}",
    :source "crates/engine/src/cmd/render_queue.rs"}
   {:id "renderQueue.setRenderSettings",
    :label "Render Settings...",
    :params
-   "{item?|index?, template?: name, quality?: best|draft, resolution?: full|half|third|quarter|scale, proxyUse?: current|all|comp|none, effects?: current|allOn|allOff, solo?: current|allOff, guideLayers?: current|allOff, colorDepth?: current|8|16|32, frameBlending?: current|onForChecked|offForAll, fieldRender?: off|upper|lower, pulldown?: off|WSSWW|SSWWW|SWWWS|WWWSS|WWSSW, motionBlur?: bool|current|onForChecked|offForAll, timeSpan?: workArea|comp|custom, start?: s, end?: s, duration?: s, frameRate?: fps|null, skipExisting?: bool, storageOverflow?: bool}",
+   "{item?|index?|items?: [id, …], template?: name, quality?: best|draft, resolution?: full|half|third|quarter|scale, proxyUse?: current|all|comp|none, effects?: current|allOn|allOff, solo?: current|allOff, guideLayers?: current|allOff, colorDepth?: current|8|16|32, frameBlending?: current|onForChecked|offForAll, fieldRender?: off|upper|lower, pulldown?: off|WSSWW|SSWWW|SWWWS|WWWSS|WWSSW, motionBlur?: bool|current|onForChecked|offForAll, timeSpan?: workArea|comp|custom, start?: s, end?: s, duration?: s, frameRate?: fps|null, skipExisting?: bool, storageOverflow?: bool}",
    :source "crates/engine/src/cmd/render_queue.rs"}
   {:id "renderQueue.setTemplateDefault",
    :label "Set Template Default",
@@ -2408,6 +2431,11 @@
    :label "Close Script Window",
    :params
    "{window?, result? (a dialog's show() returns it; default 2 = Cancel)}",
+   :source "crates/engine/src/cmd/scripts.rs"}
+  {:id "scriptui.fileDialog",
+   :label "Answer Script File Dialog",
+   :params
+   "{id? (from scriptui.fileDialogs; default the only one), host?, paths: [path…] | null (cancelled)} → the waiting script goes on with the picked files",
    :source "crates/engine/src/cmd/scripts.rs"}
   {:id "scriptui.mouse",
    :label "Mouse Event on Script Window Control",
@@ -2804,6 +2832,11 @@
    :label "Top",
    :params "{comp?}",
    :source "crates/engine/src/cmd/three_d.rs"}
+  {:id "view.activatePane",
+   :label "Activate Pane",
+   :params
+   "{position: 0..3 (a pane the view layout shows: top-left, top-right, bottom-left, bottom-right), comp?} → {position, view}",
+   :source "crates/engine/src/cmd/three_d.rs"}
   {:id "view.addGuide",
    :label "Add Guide...",
    :params
@@ -2872,7 +2905,7 @@
   {:id "view.get3D",
    :label "3D View State",
    :params
-   "{comp?} → current 3D view, view camera, active camera layer, lights",
+   "{comp?} → current 3D view (the active pane's), activePosition, view of each position, view camera, active camera layer, lights",
    :source "crates/engine/src/cmd/three_d.rs"}
   {:id "view.importGuides",
    :label "Import Guides...",
@@ -2880,7 +2913,8 @@
    :source "crates/engine/src/cmd/view.rs"}
   {:id "view.layout",
    :label "Switch View Layout",
-   :params "{views: 1|2|4}",
+   :params
+   "{views: 1|2|4} (2 views show the left and right panes: the right one becomes active when the active pane is not shown)",
    :source "crates/engine/src/cmd/view.rs"}
   {:id "view.lookAtAll",
    :label "Look at All Layers",
@@ -2913,7 +2947,7 @@
   {:id "view.set3DView",
    :label "Switch 3D View",
    :params
-   "{view: activeCamera|default|front|left|top|back|right|bottom|custom1|custom2|custom3, comp?}",
+   "{view: activeCamera|default|front|left|top|back|right|bottom|custom1|custom2|custom3, layer? (camera layer for activeCamera), comp?}",
    :source "crates/engine/src/cmd/three_d.rs"}
   {:id "view.set3DViewCamera",
    :label "Set 3D View Camera",
@@ -2922,7 +2956,7 @@
   {:id "view.setPaneView",
    :label "Set View of Pane",
    :params
-   "{pane: 0 (main) | 1 | 2 | 3, view: activeCamera|default|front|left|top|back|right|bottom|custom1|custom2|custom3, comp?}",
+   "{pane?: 0 (the active pane) | 1 | 2 | 3 (= position pane - 1), position?: 0..3 (top-left, top-right, bottom-left, bottom-right; instead of pane), view: activeCamera|default|front|left|top|back|right|bottom|custom1|custom2|custom3, layer? (camera layer for activeCamera), comp?} → {position, view, views, positions, activePosition, pane (when given)}",
    :source "crates/engine/src/cmd/three_d.rs"}
   {:id "view.setRegionOfInterest",
    :label "Region of Interest",
@@ -3012,7 +3046,7 @@
    :count 5,
    :source "crates/engine/src/cmd/viewer_cmds.rs"}
   {:macro "never_replaces!",
-   :count 12,
+   :count 11,
    :source "crates/engine/src/tests/export_overwrite.rs"}],
  :mcp
  [{:name "list_commands",
@@ -3102,16 +3136,17 @@
    :source "crates/automation/src/tools.rs"}
   {:name "undo",
    :description
-   "Undo the last `steps` edits (default 1). Returns the remaining undo stack.",
+   "Undo the last `steps` edits (default 1) in one engine command. Returns {steps (how many were undone: fewer than asked when the history ran out), undoStack}. With `expect` (a state id from `history`) the call is refused, changing nothing, when that state is not the current one, so an edit another controller made meanwhile is not taken back; it is checked once, before the first step, and no edit can come between the steps.",
    :bridge-only false,
    :source "crates/automation/src/tools.rs"}
   {:name "redo",
-   :description "Redo `steps` undone edits (default 1).",
+   :description
+   "Redo `steps` undone edits (default 1) in one engine command. Returns {steps (how many were redone: fewer than asked when the history ran out), undoStack}. With `expect` (a state id from `history`) the call is refused, changing nothing, when that state is not the current one; it is checked once, before the first step, and no edit can come between the steps.",
    :bridge-only false,
    :source "crates/automation/src/tools.rs"}
   {:name "history",
    :description
-   "The branching undo history (History panel): without arguments lists every state {index, id, label, parent, depth (0 = working line, >0 = branch), current, future}; undoing and then editing keeps the undone states as a branch. With `goto` (an index or id from the listing) jumps to that state, on any branch, without losing the others.",
+   "The branching undo history (History panel): without arguments lists every state {index, id, label, parent, depth (0 = working line, >0 = branch), current, future}; undoing and then editing keeps the undone states as a branch. With `goto` (an index or id from the listing) jumps to that state, on any branch, without losing the others. A state's id is never given to another state of the session. With `expect` (the id of the state you think is current) the jump is made only while that state is the current one.",
    :bridge-only false,
    :source "crates/automation/src/tools.rs"}
   {:name "script_ui",
