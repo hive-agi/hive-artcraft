@@ -1,7 +1,7 @@
 {"materialcraft"
  {:app "materialcraft",
   :shape :port,
-  :catalog {:engine 121, :control 12},
+  :catalog {:engine 137, :control 35},
   :port {:port 7988, :source :default},
   :transport :ready,
   :hint
@@ -18,8 +18,8 @@
  {:app "soundcraft",
   :shape :port,
   :catalog
-  {:engine 388,
-   :control 17,
+  {:engine 390,
+   :control 18,
    :unexpanded 95,
    :unexpanded-hint
    "The static catalog does not expand 5 macro/helper sites; query=unexpanded lists them, and the running app's engine.commands control method returns the full registry."},
@@ -29,7 +29,7 @@
  "texturecraft"
  {:app "texturecraft",
   :shape :port,
-  :catalog {:engine 178, :control 15},
+  :catalog {:engine 257, :control 22},
   :port {:port 7989, :source :default},
   :transport :ready,
   :hint

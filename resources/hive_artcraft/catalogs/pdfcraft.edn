@@ -1,19 +1,23 @@
-{:reference-revision "271e479c53723b1b294c866d5cb2f27604601b29",
+{:reference-revision "1955e5635f37405e001a086eb00f06762d3296a7",
  :engine
  [{:id "view.select_tool",
    :label "Select",
    :needs "Document",
-   :icon "mouse-pointer-2",
-   :in-text true}
+   :icon "mouse_pointer_2",
+   :in-text true,
+   :shortcut
+   "Some(Shortcut { command: false, shift: false, mac_ctrl: false, key: \"V\" })"}
   {:id "view.hand_tool",
    :label "Hand",
    :needs "Document",
    :icon "hand",
-   :in-text true}
+   :in-text true,
+   :shortcut
+   "Some(Shortcut { command: false, shift: false, mac_ctrl: false, key: \"H\" })"}
   {:id "file.open",
    :label "Open…",
    :needs "Nothing",
-   :icon "folder-open",
+   :icon "folder_open",
    :in-text true,
    :menu "File",
    :shortcut "Some(Shortcut::cmd(\"O\"))"}
@@ -143,21 +147,21 @@
   {:id "file.close",
    :label "Close file",
    :needs "Document",
-   :icon "x",
+   :icon "close",
    :in-text true,
    :menu "File",
    :shortcut "Some(Shortcut::cmd(\"W\"))"}
   {:id "file.close_all",
    :label "Close all",
    :needs "Document",
-   :icon "x",
+   :icon "close",
    :in-text true,
    :menu "File",
    :shortcut "Some(Shortcut::cmd_shift(\"W\"))"}
   {:id "file.revert",
    :label "Revert",
    :needs "Undo",
-   :icon "rotate-ccw",
+   :icon "rotate_ccw",
    :in-text true,
    :menu "File"}
   {:id "print.dialog",
@@ -183,14 +187,14 @@
   {:id "edit.undo",
    :label "Undo",
    :needs "Undo",
-   :icon "undo-2",
+   :icon "undo",
    :in-text false,
    :menu "Edit",
    :shortcut "Some(Shortcut::cmd(\"Z\"))"}
   {:id "edit.redo",
    :label "Redo",
    :needs "Redo",
-   :icon "redo-2",
+   :icon "redo",
    :in-text false,
    :menu "Edit",
    :shortcut "Some(Shortcut::cmd_shift(\"Z\"))"}
@@ -235,12 +239,12 @@
   {:id "view.continuous",
    :label "Continuous scrolling",
    :needs "Document",
-   :icon "arrow-up-down",
+   :icon "swap_vertical",
    :in-text true}
   {:id "view.page_gaps",
    :label "Show gaps between pages",
    :needs "Document",
-   :icon "arrow-up-down",
+   :icon "swap_vertical",
    :in-text true}
   {:id "view.layout.cover",
    :label "Show cover page in two-page view",
@@ -250,12 +254,12 @@
   {:id "view.fit_width_scrolling",
    :label "Fit to width scrolling",
    :needs "Document",
-   :icon "arrow-left-right",
+   :icon "swap_horizontal",
    :in-text true}
   {:id "view.fit_one_page",
    :label "Fit one full page",
    :needs "Document",
-   :icon "maximize-2",
+   :icon "maximize_2",
    :in-text true}
   {:id "view.fit_visible",
    :label "Fit visible",
@@ -266,9 +270,75 @@
   {:id "view.marquee_zoom",
    :label "Marquee zoom",
    :needs "Document",
-   :icon "zoom-in",
+   :icon "zoom_in",
    :in-text true,
    :menu "View"}
+  {:id "view.zoom.in",
+   :label "Zoom in",
+   :needs "Document",
+   :icon "zoom_in",
+   :in-text true,
+   :shortcut "Some(Shortcut::cmd(\"+\"))"}
+  {:id "view.zoom.out",
+   :label "Zoom out",
+   :needs "Document",
+   :icon "zoom_out",
+   :in-text true,
+   :shortcut "Some(Shortcut::cmd(\"−\"))"}
+  {:id "view.zoom.page_level",
+   :label "Zoom to page level",
+   :needs "Document",
+   :icon "maximize_2",
+   :in-text true,
+   :shortcut "Some(Shortcut::cmd(\"0\"))"}
+  {:id "view.zoom.actual_size",
+   :label "Actual size",
+   :needs "Document",
+   :icon "scan",
+   :in-text true,
+   :shortcut "Some(Shortcut::cmd(\"1\"))"}
+  {:id "view.zoom.fit_width",
+   :label "Fit to width",
+   :needs "Document",
+   :icon "move-horizontal",
+   :in-text true,
+   :shortcut "Some(Shortcut::cmd(\"2\"))"}
+  {:id "view.rotate.cw",
+   :label "Rotate view clockwise",
+   :needs "Document",
+   :icon "rotate_cw",
+   :in-text true,
+   :shortcut "Some(Shortcut::cmd_shift(\"+\"))"}
+  {:id "view.rotate.ccw",
+   :label "Rotate view counterclockwise",
+   :needs "Document",
+   :icon "rotate_ccw",
+   :in-text true,
+   :shortcut "Some(Shortcut::cmd_shift(\"−\"))"}
+  {:id "view.first_page",
+   :label "First page",
+   :needs "Document",
+   :icon "chevrons_left",
+   :in-text true,
+   :shortcut "Some(Shortcut::cmd_shift(\"Up\"))"}
+  {:id "view.last_page",
+   :label "Last page",
+   :needs "Document",
+   :icon "chevrons_right",
+   :in-text true,
+   :shortcut "Some(Shortcut::cmd_shift(\"Down\"))"}
+  {:id "view.next_page",
+   :label "Next page",
+   :needs "Document",
+   :icon "chevron_down",
+   :in-text true,
+   :shortcut "Some(Shortcut::cmd(\"Right\"))"}
+  {:id "view.previous_page",
+   :label "Previous page",
+   :needs "Document",
+   :icon "chevron_up",
+   :in-text true,
+   :shortcut "Some(Shortcut::cmd(\"Left\"))"}
   {:id "edit.copy",
    :label "Copy",
    :needs "Copying",
@@ -306,6 +376,14 @@
    :in-text true,
    :menu "View",
    :shortcut "Some(Shortcut::cmd(\"L\"))"}
+  {:id "view.full_screen_with_menu_bar",
+   :label "Full screen mode with menu bar",
+   :needs "Nothing",
+   :icon "monitor",
+   :in-text true,
+   :menu "View",
+   :shortcut
+   "Some(Shortcut { command: false, shift: false, mac_ctrl: false, key: \"F11\" })"}
   {:id "view.read_mode",
    :label "Read mode",
    :needs "Document",
@@ -321,10 +399,18 @@
    :in-text true,
    :menu "View",
    :shortcut "Some(Shortcut::cmd(\"\\\\\"))"}
+  {:id "view.toggle_interface",
+   :label "Show or hide toolbars and panels",
+   :needs "Document",
+   :icon "panel-left",
+   :in-text true,
+   :menu "View",
+   :shortcut
+   "Some(Shortcut { command: false, shift: false, mac_ctrl: false, key: \"F8\" })"}
   {:id "view.next_tab",
    :label "Next tab",
    :needs "Nothing",
-   :icon "chevron-right",
+   :icon "chevron_right",
    :in-text true,
    :menu "View",
    :shortcut
@@ -332,7 +418,7 @@
   {:id "view.previous_tab",
    :label "Previous tab",
    :needs "Nothing",
-   :icon "chevron-left",
+   :icon "chevron_left",
    :in-text true,
    :menu "View",
    :shortcut
@@ -340,13 +426,13 @@
   {:id "view.previous_view",
    :label "Previous view",
    :needs "Document",
-   :icon "chevron-left",
+   :icon "chevron_left",
    :in-text true,
    :shortcut "Some(Shortcut::cmd(\"[\"))"}
   {:id "view.next_view",
    :label "Next view",
    :needs "Document",
-   :icon "chevron-right",
+   :icon "chevron_right",
    :in-text true,
    :shortcut "Some(Shortcut::cmd(\"]\"))"}
   {:id "view.focus_page_input",
@@ -356,6 +442,29 @@
    :in-text true,
    :menu "View",
    :shortcut "Some(Shortcut::cmd_shift(\"N\"))"}
+  {:id "view.side_panel",
+   :label "Show or hide the side panel",
+   :needs "Nothing",
+   :icon "panel-right",
+   :in-text true,
+   :menu "View",
+   :shortcut
+   "Some(Shortcut { command: false, shift: false, mac_ctrl: false, key: \"F4\" })"}
+  {:id "view.tools_pane",
+   :label "Show or hide the Tools panel",
+   :needs "Nothing",
+   :icon "panel-left",
+   :in-text true,
+   :menu "View",
+   :shortcut
+   "Some(Shortcut { command: false, shift: true, mac_ctrl: false, key: \"F4\" })"}
+  {:id "view.rulers",
+   :label "Rulers",
+   :needs "Document",
+   :icon "ruler",
+   :in-text true,
+   :menu "View",
+   :shortcut "Some(Shortcut::cmd(\"R\"))"}
   {:id "ui.dock.reset",
    :label "Reset side panels",
    :needs "Nothing",
@@ -407,12 +516,12 @@
   {:id "comment.underline",
    :label "Underline text",
    :needs "Annotate",
-   :icon "underline",
+   :icon "text_underline",
    :in-text true}
   {:id "comment.strikeout",
    :label "Strikethrough text",
    :needs "Annotate",
-   :icon "strikethrough",
+   :icon "text_strikethrough",
    :in-text true}
   {:id "comment.squiggly",
    :label "Squiggly underline text",
@@ -422,7 +531,7 @@
   {:id "comment.freehand_highlight",
    :label "Freehand-Highlight",
    :needs "Annotate",
-   :icon "highlighter",
+   :icon "freehand-highlighter",
    :in-text true}
   {:id "comment.ink",
    :label "Draw freehand",
@@ -524,7 +633,7 @@
   {:id "comment.hide_all",
    :label "Hide all comments",
    :needs "Document",
-   :icon "eye-off",
+   :icon "eye_off",
    :in-text true}
   {:id "comment.summarize",
    :label "Summarize comments",
@@ -604,7 +713,7 @@
   {:id "form.calculation_order",
    :label "Calculation order",
    :needs "Document",
-   :icon "list-ordered",
+   :icon "list_numbered",
    :in-text true}
   {:id "edit.text",
    :label "Add text",
@@ -619,7 +728,7 @@
   {:id "edit.link",
    :label "Add or edit links",
    :needs "Modification",
-   :icon "link-2",
+   :icon "link",
    :in-text true}
   {:id "edit.attach",
    :label "Attach a file…",
@@ -630,7 +739,7 @@
   {:id "edit.links_from_urls",
    :label "Create links from URLs",
    :needs "Modification",
-   :icon "link-2",
+   :icon "link",
    :in-text true}
   {:id "edit.remove_links",
    :label "Remove all links",
@@ -650,7 +759,7 @@
   {:id "redact.mark",
    :label "Redact text and images",
    :needs "Modification",
-   :icon "rectangle-horizontal",
+   :icon "rectangle",
    :in-text true}
   {:id "redact.pages",
    :label "Redact pages…",
@@ -680,7 +789,7 @@
   {:id "protect.remove_hidden",
    :label "Remove hidden information…",
    :needs "Modification",
-   :icon "eye-off",
+   :icon "eye_off",
    :in-text true}
   {:id "redact.sanitize",
    :label "Sanitize document…",
@@ -700,7 +809,7 @@
   {:id "form.add.text_table",
    :label "Add text field table",
    :needs "Modification",
-   :icon "grid-3x3",
+   :icon "grid",
    :in-text true}
   {:id "form.add.checkbox",
    :label "Add a checkbox",
@@ -715,7 +824,7 @@
   {:id "form.add.combo",
    :label "Add a drop-down list",
    :needs "Modification",
-   :icon "chevron-down",
+   :icon "chevron_down",
    :in-text true}
   {:id "form.add.list",
    :label "Add a list box",
@@ -781,12 +890,12 @@
   {:id "sign.fill.cross",
    :label "Fill & Sign: cross",
    :needs "Annotate",
-   :icon "x",
+   :icon "close",
    :in-text true}
   {:id "sign.fill.dot",
    :label "Fill & Sign: dot",
    :needs "Annotate",
-   :icon "circle-dot",
+   :icon "target",
    :in-text true}
   {:id "sign.fill.line",
    :label "Fill & Sign: line",
@@ -816,12 +925,12 @@
   {:id "sign.fill.signature.remove",
    :label "Fill & Sign: remove saved signature",
    :needs "Nothing",
-   :icon "x",
+   :icon "close",
    :in-text true}
   {:id "sign.fill.initials.remove",
    :label "Fill & Sign: remove saved initials",
    :needs "Nothing",
-   :icon "x",
+   :icon "close",
    :in-text true}
   {:id "sign.fill.initials.change",
    :label "Fill & Sign: change initials",
@@ -846,6 +955,11 @@
    :icon "settings-2",
    :in-text true,
    :menu "File"}
+  {:id "optimize.audit",
+   :label "Audit space usage…",
+   :needs "Document",
+   :icon "gauge",
+   :in-text true}
   {:id "export.text",
    :label "Export to text…",
    :needs "Copying",
@@ -1019,13 +1133,13 @@
   {:id "protect.remove",
    :label "Remove security",
    :needs "ProtectedSecurity",
-   :icon "lock-open",
+   :icon "lock_open",
    :in-text true,
    :menu "File"}
   {:id "protect.unlock",
    :label "Enter permissions password…",
    :needs "Unlock",
-   :icon "lock-open",
+   :icon "lock_open",
    :in-text true}
   {:id "protect.properties",
    :label "Security properties…",
@@ -1036,7 +1150,7 @@
   {:id "page.organize",
    :label "Organize pages",
    :needs "Document",
-   :icon "layout-grid",
+   :icon "layout_grid",
    :in-text true,
    :menu "Pages"}
   {:id "bookmark.add",
@@ -1061,13 +1175,13 @@
   {:id "page.rotate",
    :label "Rotate pages clockwise",
    :needs "Assembly",
-   :icon "rotate-cw",
+   :icon "rotate_cw",
    :in-text true,
    :menu "Pages"}
   {:id "page.rotate_ccw",
    :label "Rotate pages counterclockwise",
    :needs "Assembly",
-   :icon "rotate-ccw",
+   :icon "rotate_ccw",
    :in-text true,
    :menu "Pages"}
   {:id "page.delete",
@@ -1079,13 +1193,13 @@
   {:id "page.insert_blank",
    :label "Insert blank page",
    :needs "Assembly",
-   :icon "file-plus",
+   :icon "new_file",
    :in-text true,
    :menu "Pages"}
   {:id "page.rotate_dialog",
    :label "Rotate pages…",
    :needs "Assembly",
-   :icon "rotate-cw",
+   :icon "rotate_cw",
    :in-text true,
    :menu "Pages"}
   {:id "page.duplicate",
@@ -1097,7 +1211,7 @@
   {:id "page.reverse",
    :label "Reverse pages",
    :needs "Assembly",
-   :icon "arrow-up-down",
+   :icon "swap_vertical",
    :in-text true,
    :menu "Pages"}
   {:id "page.crop",
@@ -1195,7 +1309,7 @@
   {:id "help.website",
    :label "ArtCraft website",
    :needs "Nothing",
-   :icon "external-link",
+   :icon "open",
    :in-text true,
    :menu "Help"}
   {:id "help.check_updates",
@@ -1266,7 +1380,7 @@
   {:name "doc_open",
    :title "Open a PDF",
    :description
-   "Open a PDF file and return its document id, page count and whether it can be edited. A path that ends in open parameters, as help systems pass them (`manual.pdf#page=12`, `#nameddest=Intro` or `#Intro`), opens the file and reports its destination as link_open does; a path that names a file opens as it is.",
+   "Open a PDF file and return its document id, page count and whether it can be edited. A path that ends in open parameters, as help systems pass them (`manual.pdf#page=12`, `#nameddest=Intro` or `#Intro`), opens the file and reports its destination as link_open does; a path that names a file opens as it is. `warnings` lists the errors of the form's scripts on open, including the messages that they were stopped or turned off.",
    :read-only false,
    :destructive false,
    :source "crates/automation/src/tools.rs",
@@ -1291,9 +1405,24 @@
    :description
    "Close a document. Fails if it has unsaved changes unless discard_changes is true.",
    :read-only false,
-   :destructive true,
+   :destructive false,
    :source "crates/automation/src/tools.rs",
    :command "file.close"}
+  {:name "doc_save",
+   :title "Save a document",
+   :description
+   "Save to its own file (an incremental update, which keeps signatures valid) or to a new path (a full rewrite). The write is atomic. flatten_fill_sign bakes Fill & Sign text, marks and signatures into the page first and removes those annotations; other comments and form fields stay. Omit it, or pass false, to leave them editable.",
+   :read-only false,
+   :destructive true,
+   :source "crates/automation/src/tools.rs",
+   :command "file.save"}
+  {:name "doc_rename",
+   :title "Rename a document's file",
+   :description
+   "Rename the open document's file on disk, in its own folder; the document stays open with its undo history. The extension is kept (added back when left out). Refused, with the reason, when the document has unsaved changes (save first), has no file yet, the name is taken, the file is in use, or the name can't be a file name on Windows, macOS or Linux (no / \\ : * ? \" < > |, no device names such as CON, no trailing dot, at most 255 bytes, a full path within the system limit).",
+   :read-only false,
+   :destructive true,
+   :source "crates/automation/src/tools.rs"}
   {:name "doc_set_info",
    :title "Set document metadata",
    :description
@@ -1465,10 +1594,45 @@
    :title "Split a document",
    :description
    "Split into several files written to out_dir: every N pages, before given pages, at top-level bookmarks (bookmarks: true; files named after them, repeated titles get -2, -3), or by file size (max_mb). Files are <name>-partK.pdf.",
-   :read-only true,
-   :destructive true,
+   :read-only false,
+   :destructive false,
    :source "crates/automation/src/tools.rs",
    :command "page.split"}
+  {:name "bookmark_list",
+   :title "List bookmarks",
+   :description
+   "The bookmarks in outline order, one page at a time: each with its path (1-based, as the other bookmark tools take it), title, target page and open state, its colour ([r, g, b], 0-1) and bold or italic style when it has them, and its children on the same page. next is the offset of the following page, or null at the end. Bookmarks nested deeper than 33 levels are not listed.",
+   :read-only true,
+   :destructive false,
+   :source "crates/automation/src/tools.rs"}
+  {:name "bookmark_add",
+   :title "Add a bookmark",
+   :description
+   "Add a bookmark that goes to a page, under a parent bookmark (or at the top level), at a position. It goes to the top of the page, or to a place on it: `top` and `left` are points from the top-left of the displayed page (like the destination bookmark_list reports), each optional, and a coordinate left out keeps the reader's position that way. The zoom is kept. Undoable.",
+   :read-only false,
+   :destructive false,
+   :source "crates/automation/src/tools.rs"}
+  {:name "bookmark_export",
+   :title "Export bookmarks",
+   :description
+   "The bookmark tree, or the subtree at path, as a list of nodes bookmark_import takes back unchanged. A node has title, page (1-based, null when it goes nowhere), open, and when set view ({type, values}: a destination type from ISO 32000-2 §12.3.2.2 Table 149 and its values in PDF user space, as the file stores them), color ([r, g, b], 0-1), bold, italic and children. truncated is true when bookmarks nested deeper than 33 levels were left out. With out, the tree is also written there as a JSON file {\"bookmarks\": [...]}, with \"truncated\": true when that is so; out is overwritten.",
+   :read-only false,
+   :destructive true,
+   :source "crates/automation/src/tools.rs"}
+  {:name "bookmark_import",
+   :title "Import bookmarks",
+   :description
+   "Add a tree of bookmarks, as bookmark_export gives it (bookmarks) or as a JSON file it wrote (file), under a parent bookmark (or at the top level) at a position, or with replace in place of the whole outline. A bookmark whose page this document lacks is kept without a destination and listed in unmapped (1-based paths into the given tree). A view takes exactly its type's values (XYZ 3, FitR 4, FitH/FitV/FitBH/FitBV 1, Fit/FitB none). Give exactly one of bookmarks and file. A title may be empty but not missing; a key a node does not have is refused. Every node is checked before anything is written: at most 100000 bookmarks, nested at most 33 levels counting the parent's. truncated is true when the file says its export left bookmarks out. Undoable.",
+   :read-only false,
+   :destructive true,
+   :source "crates/automation/src/tools.rs"}
+  {:name "bookmark_copy",
+   :title "Copy bookmarks from another document",
+   :description
+   "Copy the bookmarks of document from (or the subtree at path) into doc, by page number: under a parent bookmark (or at the top level) at a position, or with replace in place of doc's outline. A bookmark whose page doc lacks is kept without a destination and listed in unmapped (1-based paths into the copied tree). truncated is true when bookmarks nested deeper than 33 levels were left out of the copy. Undoable.",
+   :read-only false,
+   :destructive true,
+   :source "crates/automation/src/tools.rs"}
   {:name "bookmark_rename",
    :title "Rename a bookmark",
    :description "Change a bookmark's title. Undoable.",
@@ -1492,7 +1656,42 @@
   {:name "bookmark_set_page",
    :title "Set a bookmark's page",
    :description "Point a bookmark at another page. Undoable.",
+   :read-only false,
+   :destructive false,
+   :source "crates/automation/src/tools.rs"}
+  {:name "bookmark_set_style",
+   :title "Set a bookmark's style and colour",
+   :description
+   "Colour a bookmark's title and make it bold or italic (ISO 32000-2 §12.3.3: /C and /F), as bookmark_list reports them. Give any of color ([r, g, b], each 0-1; [0, 0, 0] is the default black), bold and italic; what is left out stays as it is. Undoable.",
+   :read-only false,
+   :destructive false,
+   :source "crates/automation/src/tools.rs"}
+  {:name "bookmark_from_structure",
+   :title "New bookmarks from structure",
+   :description
+   "Make bookmarks from the document's tagged headings (H, H1-H6), nested by level under a new first bookmark titled \"Untitled\". Fails if the document has no tagged headings. Returns the first page of the bookmark tree (see bookmark_list). Undoable.",
+   :read-only false,
+   :destructive false,
+   :source "crates/automation/src/tools.rs"}
+  {:name "bookmark_suggest",
+   :title "Suggest bookmarks",
+   :description
+   "Propose a bookmark tree for the whole document, for review: its tagged headings (H, H1-H6) when it has them (source \"structure\"), or else headings found from how its text looks (source \"layout\"): short blocks set larger than the body text, or bold where the body is not, levelled by size without skipping a level, a heading set on several lines as one bookmark that goes to its top; captions such as \"Figure 3\" are left out. Reads the first 5000 pages for a layout suggestion; pages_read counts the pages whose text was read. truncated is true when headings may be missing: the document has more pages, a page's text could not be read, there were more than 10000 headings (the first 10000 are given), or the structure tree nests or branches too far to read whole. Changes nothing: bookmarks is in bookmark_export's form, so edit titles, remove entries or move them into or out of a bookmark's children to change the nesting, then apply it with bookmark_import (with replace to drop the existing outline), one undoable step. headings counts the suggested bookmarks; note says what to try when there are none. Needs the document to allow copying, as its text is returned.",
    :read-only true,
+   :destructive false,
+   :source "crates/automation/src/tools.rs"}
+  {:name "text_styles",
+   :title "List text styles",
+   :description
+   "The styles the document's text is set in, the largest first: font (without its subset tag), the size it is shown at in points, bold, italic, how many lines and pages use it, and the first line in it as a sample. For choosing the styles bookmark_from_text_styles makes bookmarks from (headings are usually the larger, rarer styles). Reads the first 5000 pages.",
+   :read-only true,
+   :destructive false,
+   :source "crates/automation/src/tools.rs"}
+  {:name "bookmark_from_text_styles",
+   :title "New bookmarks from text styles",
+   :description
+   "Make bookmarks from the lines set in chosen text styles, for documents whose headings are not tagged: levels lists one style per bookmark level ({font, size, bold, italic} as text_styles gives them; sizes within a quarter point match), the first level 1, the next nested under the bookmark before it, and so on. A heading set on several lines is one bookmark, and each goes to the top of its heading. They go under a new first bookmark titled \"Untitled\". Fails if no text is set in the styles. Returns the first page of the bookmark tree (see bookmark_list). Undoable.",
+   :read-only false,
    :destructive false,
    :source "crates/automation/src/tools.rs"}
   {:name "page_number",
@@ -1509,12 +1708,40 @@
    :read-only true,
    :destructive false,
    :source "crates/automation/src/tools.rs"}
+  {:name "form_fill",
+   :title "Fill in form fields",
+   :description
+   "Set several fields at once (one undo step). values maps field names (from form_fields) to: a string for text fields, combo boxes and radio groups (an option), true/false for check boxes (or one of a check box's options, to check that widget and clear the others), an array of strings for multi-select lists; {\"widget\": n} turns on button n (1-based) of a check box or radio group and never turns it off (to clear, use null for a radio group that allows it, false for a check box); of radio buttons sharing an option only that one is on unless the group has RadiosInUnison. A radio option is an export value as form_fields lists it in options; where one button's on-state name equals another button's export value, the export value wins, and an on-state name that no export value matches still selects its button. A radio option may also be a JSON number: a whole number names the option spelled as that integer (1, 1.0 and 1e0 all name \"1\"), any other number only an option spelled exactly as JSON prints it (1.5). A value that names no option is refused with the options listed. Appearances are regenerated so every viewer shows the values. Thai the field's font can't hold is drawn from PdfCraft's built-in Thai face (a build without one refuses it). Any other value whose characters the field's font can't draw (Chinese in a Helvetica field) is still saved; `warnings` in the result names the field and character: PdfCraft draws `?` there and asks other viewers to redraw the field from its value. `warnings` also lists the errors of the form's scripts that the change ran, including the messages that they were stopped or turned off.",
+   :read-only false,
+   :destructive false,
+   :source "crates/automation/src/tools.rs"}
+  {:name "form_focus",
+   :title "Move the focus into or out of a field",
+   :description
+   "A field gains (event enter) or loses (event exit) focus, as when someone clicks or tabs into or out of it, and the dynamic XFA form's enter or exit scripts for it run; on another form, the widget's own On Focus or On Blur JavaScript runs, if it has one (see also js_event). widget picks the radio button or copy of the field (1-based, default 1; see form_fields). What the scripts change is one undoable edit, and none when they change nothing. Changing a field's value (form_fill) runs its exit scripts already, so the next exit of that field doesn't run them again. Returns changed, and the scripts' alerts, console output, requests and errors.",
+   :read-only false,
+   :destructive false,
+   :source "crates/automation/src/tools.rs"}
   {:name "form_reset",
    :title "Clear form",
    :description
    "Reset fields to their default values: all of them, or only those listed. Undoable.",
    :read-only false,
    :destructive true,
+   :source "crates/automation/src/tools.rs"}
+  {:name "form_add_field",
+   :title "Prepare form: add a field",
+   :description
+   "Add a form field on a page. type: text, date, checkbox, radio, combo, list, button, image (a picture placeholder; fill it with form_set_image), signature. rect in points from the top-left of the displayed page [x0, y0, x1, y1]. name defaults to Acrobat's next free name (Text1, Check Box1, Group1, Dropdown1, List Box1, Button1, Image1, Signature1, Date1); a dotted name such as MASTER.first makes the field first under the parent field MASTER. Radio buttons join the radio group named by group (a new group otherwise) with the export value export. Returns the field's name. Undoable.",
+   :read-only false,
+   :destructive false,
+   :source "crates/automation/src/tools.rs"}
+  {:name "form_add_field_table",
+   :title "Prepare form: add a table of text fields",
+   :description
+   "Divide rect into rows and columns of text fields, one per cell, as one undo step. rect in points from the top-left of the displayed page [x0, y0, x1, y1]; rows 1-100 from the top; columns 1-50, or as many as names or widths list. Each column names its cells from its pattern in names: an N on its own after _ - / or : (price_N), # or {row} is the row number, {col} the column number, {seq} counts every cell along the rows, starting at first_row; with none of them the row number goes at the end. Rows count from first_row (default 1). Without names the columns are Table1_N, Table1_c2_N, … using the first free TableK. widths are relative (default equal); row_gap and column_gap are points between cells (default 0). Nothing is added if a cell would be under 4 points or a name would contain a period, repeat, or already exist; the error says which. Returns the fields' names. Undoable.",
+   :read-only false,
+   :destructive false,
    :source "crates/automation/src/tools.rs",
    :command "form.add.text_table"}
   {:name "stamp_custom",
@@ -1536,6 +1763,13 @@
    :title "Set an image field's picture",
    :description
    "Show an image file (PNG, JPEG, TIFF, GIF or BMP) in an image field or button, scaled to fit and centred (what clicking an image field does). On an XFA form the picture is kept in its data too (base64, as Designer saves it) and the form shows it from there. Undoable.",
+   :read-only false,
+   :destructive false,
+   :source "crates/automation/src/tools.rs"}
+  {:name "form_set_props",
+   :title "Field properties",
+   :description
+   "Change field properties: give field for one field, or fields for a list of unique field names (1–1000). A bulk change is atomic and one Undo step; an invalid or locked field leaves every field unchanged. Only the given properties change, and partial appearance changes preserve each field's other colours and font. name (rename: a dotted name such as MASTER.first is the full name and moves the field under those parent fields; a plain name renames it within its parent), rect (position), rotation and caption require a single field. A rename also renames the field in the calculations that read it (calculate field lists and notation, and getField calls naming it in a string literal; names built at run time are not rewritten), in the same Undo step, and formulas_updated lists the fields whose calculation changed. caption changes one push-button normal label (widget: 1-based index, default 1); an empty string clears it. Other widgets and icon-only layouts are preserved. General and Options: tooltip, read_only, required, multiline, max_length (0 = no limit), options (combo/list items), font_size (0 = auto), format, validate, calculate (Acrobat's native AF rules). Options: align (left, center, right), default (Reset form's value; check boxes/radio buttons use their on state, \"\" for off), flags { scroll, rich_text, password, file_select, spell_check, comb (needs max_length), sort, editable, multi_select, commit_immediately }, check_style (check boxes/radio buttons: check, circle, cross, diamond, square, star). rotation is 0, 90, 180 or 270 degrees counterclockwise; the field keeps its rectangle and its content turns inside it. Undoable.",
    :read-only false,
    :destructive false,
    :source "crates/automation/src/tools.rs"}
@@ -1564,7 +1798,7 @@
   {:name "doc_import_data",
    :title "Import comments or form data",
    :description
-   "Import comments and/or field values from an XFDF, FDF, XML, CSV or tab-delimited text file (detected from its content), or the comments of another PDF, each onto the page with the same number (comments on pages past this document's last page are left out). Comments with the same name are replaced; values go through the form's formats and validation. For an XFA form, an XDP, datasets or data XML file replaces the form's data: a laid-out form is laid out again from it (rows included) and its calculations run. Undoable.",
+   "Import comments and/or field values from an XFDF, FDF, XML, CSV or tab-delimited text file (detected from its content), or the comments of another PDF, each onto the page with the same number (comments on pages past this document's last page are left out). Comments with the same name are replaced; values go through the form's formats and validation. For an XFA form, an XDP, datasets or data XML file replaces the form's data: a laid-out form is laid out again from it (rows included) and its calculations run. Undoable. The result lists in `import_repairs` what this import left out (values the form refused, comments taken without their appearance); the import fails instead only when the form refuses every value and no comment is taken.",
    :read-only false,
    :destructive false,
    :source "crates/automation/src/tools.rs"}
@@ -1575,12 +1809,47 @@
    :read-only false,
    :destructive true,
    :source "crates/automation/src/tools.rs"}
+  {:name "redact_mark",
+   :title "Mark for redaction",
+   :description
+   "Mark content for redaction (nothing is removed until redact_apply). One of: rect [x0, y0, x1, y1] (points from the top-left of the displayed page) with page; find (text, every match); words (a list of words or phrases, every match of each; the result's matched_words says how many marks each made); pattern (phone, email, credit-card, ssn, date, iban: every match, Acrobat's Search & Redact patterns); regex (your own regular expression, every match, on the page text with words and lines separated by one space; Rust regex syntax: linear-time, no look-around or back-references, case-sensitive unless (?i), at most 1024 bytes, more than 10000 matches on one page fail the call, matches of the empty string are refused) with optional validate (luhn, mod97, iban: keep a match only if its checksum holds); whole_pages: true. find and words accept case_sensitive and whole_words (both default false). Select one page with page or multiple with pages (default all); do not pass both. rect requires page. overlay: text shown on the box once applied, or code_set (foia: U.S. FOIA (b)(1)(A)…(b)(9); privacy-act: U.S. Privacy Act (d)(5), (j)(1)…(k)(7)) with codes, shown as \"(b)(6), (b)(7)(C)\"; fill: box colour (default black). Undoable.",
+   :read-only false,
+   :destructive false,
+   :source "crates/automation/src/tools.rs"}
+  {:name "redact_apply",
+   :title "Apply redactions",
+   :description
+   "Apply the redaction marks (all, or those on pages): text, images, vectors, comments and form fields under them are removed for good and boxes are drawn in their place. A verification pass fails the operation if anything readable remains. Document metadata (Info entries, the document's and pages' XMP) that repeats the removed text is removed too; when the document XMP goes, identification says what became of its PDF/A and PDF/UA claims (pdfa, pdfua: none, kept when written back in a packet holding only the identification, or lost). still_holding counts the places applying leaves as they are that still hold the removed text: bookmarks (titles), attachments (names, file names, descriptions), comments (text, rich text, subject or author of those that remain) and xmp (XMP on images, fonts, forms, annotations and other objects), with their total; doc_remove_hidden removes them. unsearched: true means the removed text couldn't be searched for, so every such place holding any text is counted. Undoable until saved; the saved file no longer contains the content. The result's save_as is the document's name with _Redacted before the extension (contract.pdf gives contract_Redacted.pdf; a name that already ends in _Redacted is unchanged); pass it to doc_save as path to save under that name.",
+   :read-only false,
+   :destructive true,
+   :source "crates/automation/src/tools.rs"}
   {:name "redact_clear",
    :title "Remove redaction marks",
    :description
    "Remove every redaction mark without applying it. Undoable.",
-   :read-only true,
+   :read-only false,
    :destructive true,
+   :source "crates/automation/src/tools.rs"}
+  {:name "doc_hidden_info",
+   :title "Find hidden information",
+   :description
+   "What Remove Hidden Information would remove, by category (metadata, attachments, comments, form-fields, hidden-text, hidden-layers, bookmarks, links-actions-scripts, private-data) with counts. A page that can't be read in full (its content streams don't decode, or they or a form they draw hold bytes the parser can't read or an inline image whose end is a guess) counts as one item of hidden-text and of hidden-layers: removing either category then fails on that page. With form-fields removed too, a field's appearance becomes page content and is read the same way, though it isn't counted here.",
+   :read-only true,
+   :destructive false,
+   :source "crates/automation/src/tools.rs"}
+  {:name "doc_remove_hidden",
+   :title "Remove hidden information / Sanitize",
+   :description
+   "Remove the listed categories (see doc_hidden_info), or every category when none are listed (Sanitize Document). Fails when the listed categories hold nothing. Form fields are flattened so their values stay visible. The next save rewrites the whole file. Undoable until saved.",
+   :read-only false,
+   :destructive true,
+   :source "crates/automation/src/tools.rs"}
+  {:name "doc_audit_redactions",
+   :title "Audit faux redactions",
+   :description
+   "Find faux redactions: opaque covers painted over text that is still extractable (filled rectangles, thick marker-style strokes, dark opaque Highlight annotations), text whited out under an opaque white rectangle, and /Redact annotations that were marked but never applied. Paint-order and colour-aware: a cover counts only when painted after the text and dark enough to hide it (page backgrounds and light shading are not flagged); a white rectangle over dark text is reported apart. Each finding reports the 1-based page, the kind (covered-text, hidden-under-white or unapplied-mark), the rectangle, and the hidden text. Fails closed: unreadable content is an error, never a clean bill. A properly applied redaction removes the text and never flags.",
+   :read-only true,
+   :destructive false,
    :source "crates/automation/src/tools.rs"}
   {:name "printers",
    :title "List printers",
@@ -1603,18 +1872,54 @@
    :read-only true,
    :destructive false,
    :source "crates/automation/src/tools.rs"}
+  {:name "printer_papers",
+   :title "List printer paper sizes",
+   :description
+   "The media sizes (names and dimensions in points) and default paper supported by a printer driver (CUPS: its PPD's, by the driver's names, the default being its *DefaultPageSize; a job on one, or on a standard size of one, is fed it under the PPD's own keyword). Pass printer: a name from printers, or \"default\".",
+   :read-only true,
+   :destructive false,
+   :source "crates/automation/src/tools.rs"}
+  {:name "doc_print",
+   :title "Print",
+   :description
+   "Print with Acrobat's Print dialog options, or save the print-ready PDF. pages: a range such as \"1-3, 6, 9-\" (page labels allowed, \"(n)\" for the nth page whatever its label, unless a page is labelled exactly \"(n)\", since labels are looked up first; default all); subset odd/even (by page number, as Acrobat counts them: pages 2, 7-10 with even prints 2, 8 and 10, not every second page of the range); reverse. layout: fit (default), actual, shrink, custom (scale %), multiple (per_sheet 2/4/6/9/16, which turns the sheet to suit the grid, or a custom grid of cols across by rows down, each 1-99, on the sheet as oriented (auto prints portrait); order, border, auto_rotate; cut-stack order arranges single-sided sheets for cutting into piles and stacking left to right, top to bottom, keeping sheet order within each pile; duplex must be off), booklet (booklet_subset both/front/back, binding left/right; a booklet sets two-sided itself, as Acrobat does: both flips on the short edge, front or back prints one-sided), poster (scale %, overlap pt, cut_marks). marks (Acrobat's Marks and Bleeds, with a one-page-a-sheet layout: fit, actual, shrink or custom): a list of all, trim, bleed, registration, color_bars and page_info (document name, page n of N, date), drawn around each page on the printed copy only, in registration colour except the colour bars, at marks_weight points (0.1 to 4, default 0.25); the page is widened for them, so fit shrinks it to make room, and marks the document already has print once; not with as_image, color_management app or area. orientation auto/portrait/landscape; comments_forms document / document-and-markups (default) / document-and-stamps / form-fields-only; paper Letter/Legal/Tabloid, ARCH A/B/C/D/E1/E, ANSI C/D/E, A0/A1/A2/A3/A4/A5/A6, US #10 Envelope, a driver paper name from printer_papers, or dimensions \"<w>x<h>\"; when printer is given and paper is omitted, uses the printer's default paper if available; use layout actual for 100% in the print-ready PDF; printer drivers may still substitute paper or scale. Then path (save) or printer (a name or \"default\") with copies, collate, duplex off/long-edge/short-edge, grayscale, and options (driver options from printer_options, CUPS). color_management app (Acrobat's Color Handling, the app managing colours) prints the pages as images converted into color_profile with rendering_intent and black_point_compensation; turn the driver's own colour management off for that job, or the printer converts them again. Any caller-supplied `media` option is replaced by the paper the document was laid out on.",
+   :read-only false,
+   :destructive false,
+   :source "crates/automation/src/tools.rs"}
   {:name "content_list",
    :title "List added content",
    :description
    "Text and images added with page_add_text/page_add_image (or Edit a PDF ▸ Add content), per page with a 1-based index, rect (points from the top-left of the page), and text style; text painted in gray or CMYK also has gray (its level) or cmyk ([c, m, y, k]).",
    :read-only true,
    :destructive false,
+   :source "crates/automation/src/tools.rs"}
+  {:name "page_add_text",
+   :title "Add text to a page",
+   :description
+   "Add text as page content (not a comment). Place it with at [x, y] (top-left, points from the top-left of the displayed page) and width (wrap width, default 200), or rect. Newlines start new lines; long lines wrap. Style: font helvetica/times/courier, size, bold, italic, color (#RRGGBB or a name, painted in RGB) or, for print, gray (0 black to 1 white, painted in DeviceGray) or cmyk ([c, m, y, k], each 0 to 1, painted in DeviceCMYK; [0, 0, 0, 1] is 100 K black), one of the three, align left/center/right, char_spacing (points after each character). Text must be Western European (WinAnsi) characters, or Arabic, Hebrew or Thai when the build has their craft-fonts faces (drawn right to left where the text is); others are refused. It stays editable with content_update. Undoable.",
+   :read-only false,
+   :destructive false,
    :source "crates/automation/src/tools.rs",
    :command "edit.text"}
+  {:name "page_add_image",
+   :title "Add an image to a page",
+   :description
+   "Add an image file (PNG, JPEG, TIFF, GIF, BMP) as page content: in rect (points from the top-left of the page), or centred at its natural size (shrunk to fit). Undoable; movable with content_update.",
+   :read-only false,
+   :destructive false,
+   :source "crates/automation/src/tools.rs",
+   :command "edit.image"}
   {:name "content_update",
    :title "Edit added content",
    :description
    "Move/resize (rect), retype (text) or restyle (font, size, bold, italic, color or gray or cmyk as page_add_text takes them, align, char_spacing in points) an added item (page, index from content_list). Images: rotate (degrees, multiple of 90, counter-clockwise), flip_h / flip_v (toggle), crop [left, bottom, right, top] as fractions trimmed, image (a file that replaces the picture). Undoable.",
+   :read-only false,
+   :destructive false,
+   :source "crates/automation/src/tools.rs"}
+  {:name "content_copy",
+   :title "Copy and paste added content",
+   :description
+   "Copy an added item (page, index from content_list) and paste it, as Edit ▸ Copy and Paste do: onto to_page of to_doc (by default its own page and document) as it is: a text box's text, font, size, colour, alignment and box; an image's picture, box, turns, flips and crop (within its document the same image object is drawn again; into another one the picture goes as its JPEG or JPEG 2000 file, or else a PNG, without a colour profile and with CMYK colours turned to RGB). It goes at at [x, y] (its top-left, points from the top-left of the page), else where it was, 18 points down and to the right past each copy of it already there; kept on the page. Refused when the source document doesn't allow copying. Returns the new item's page, index and rect. Undoable in the target document.",
    :read-only false,
    :destructive false,
    :source "crates/automation/src/tools.rs"}
@@ -1754,6 +2059,13 @@
    :read-only true,
    :destructive false,
    :source "crates/automation/src/tools.rs"}
+  {:name "comment_add",
+   :title "Add a comment",
+   :description
+   "Add a comment as Acrobat's commenting tools do. Geometry is in points with the origin at the top-left of the displayed page, y down (as in page_render images at 72 dpi and text_find rects). \\\n             note: `at` [x, y] (icon top-left). stamp: `at` [x, y] (its centre) and `stamp`: approved, completed, confidential, draft, final, for comment, for public release, information only, not approved, not for public release, preliminary results, void, accepted, initial here, rejected, sign here, witness; dynamic: true for the dynamic approved/confidential/received/reviewed/revised stamps with a By … at … line. highlight/underline/strikeout/squiggly: `find` (text on the page to mark; every match with all: true) or `quads`. \\\n             rectangle/oval/textbox: `rect` [x0, y0, x1, y1]. line/arrow: `from`, `to`. Optional `endings` (two names: start, end) for a line, arrow or polyline, or one name for a callout: None, Square, Circle, Diamond, OpenArrow, ClosedArrow, Butt, ROpenArrow, RClosedArrow, Slash. An arrow without endings is None then OpenArrow. ink: `strokes` [[[x, y], …], …]. \\\n             polygon/cloud/polyline (connected lines): `points` [[x, y], …]. callout: `rect` (its text box), `to` (the point the arrow touches), optional `knee`. caret (inserted text): `at`, the insertion point on the baseline. replace (Replace Text): `find` or `quads` like highlight, `contents` the replacement. attachment: `path` (the file), `at`, optional `icon` (PushPin, Paperclip, Graph, Tag). Undoable. Thai in a text box or callout is drawn from PdfCraft's built-in Thai face (a build without one refuses it). Other text a text box, callout or stamp draws in the standard fonts that they can't draw (Chinese, Greek) is saved as typed and drawn as `?`; `warnings` in the result says so.",
+   :read-only false,
+   :destructive false,
+   :source "crates/automation/src/tools.rs"}
   {:name "comment_reply",
    :title "Reply to a comment",
    :description "Add a reply to a comment's thread. Undoable.",
@@ -1882,7 +2194,28 @@
    :title "Open, close or move a comment's pop-up",
    :description
    "Open or close a comment's pop-up window (open), or move it (rect, in page view coordinates as comment_list reports). A comment without a pop-up gets one beside it. Text boxes, Fill & Sign marks and replies have none of their own. Undoable.",
+   :read-only false,
+   :destructive false,
+   :source "crates/automation/src/tools.rs"}
+  {:name "comments_copy",
+   :title "Copy comments",
+   :description
+   "The XFDF of these comments, each with its replies: what Copy puts on the clipboard. Paste it into this or another document with comments_paste. `comments`: [[page, index], …], 1-based as comment_list reports them.",
    :read-only true,
+   :destructive false,
+   :source "crates/automation/src/tools.rs"}
+  {:name "comments_paste",
+   :title "Paste comments",
+   :description
+   "Add the comments of an XFDF text (from comments_copy) to `page` as new comments: copies under names of their own, so nothing in the document is replaced and pasting twice gives two sets; replies keep their copied parent. `at` [x, y] (points, origin at the top-left of the displayed page, y down, as comment_add takes them) puts the centre of the copies' bounding box there; without it they keep their positions. Undoable.",
+   :read-only false,
+   :destructive false,
+   :source "crates/automation/src/tools.rs"}
+  {:name "doc_protect",
+   :title "Protect with passwords",
+   :description
+   "Encrypt the document (applied by the next doc_save, a full rewrite). open_password is needed to open it. permissions_password is needed to change security and lifts the restrictions given by printing/changes/copy/accessibility; those restrictions (and their defaults) apply only when permissions_password is given. With open_password alone the document is encrypted and everything stays allowed, so passing a restriction without permissions_password is an error. Passwords are never echoed back. Undoable.",
+   :read-only false,
    :destructive false,
    :source "crates/automation/src/tools.rs",
    :command "protect.password"}
@@ -1910,6 +2243,50 @@
    :destructive false,
    :source "crates/automation/src/tools.rs",
    :command "page.duplicate"}
+  {:name "page_templates",
+   :title "List page templates",
+   :description
+   "The document's page templates (ISO 32000-2 §7.7.4: the name dictionary's /Templates, pages kept out of the document, then /Pages, named visible pages): each name, and whether it is hidden. A form's JavaScript adds pages from them (Template.spawn) or shows them (Template.hidden = false).",
+   :read-only true,
+   :destructive false,
+   :source "crates/automation/src/tools.rs"}
+  {:name "page_template_spawn",
+   :title "Add a page from a template",
+   :description
+   "Insert a copy of page template `name` so it becomes page `at` (default: after the last page), as JavaScript's Template.spawn does. With rename (the default, as in Acrobat) the copy's fields are its own, named P<at-1>.<name>.<field>; with rename false they are more widgets of the template's fields and share their values. Undoable.",
+   :read-only false,
+   :destructive false,
+   :source "crates/automation/src/tools.rs"}
+  {:name "page_template_set_hidden",
+   :title "Show or hide a page template",
+   :description
+   "Show page template `name` (hidden false: its own page goes at the end of the document, with its fields) or hide it again (hidden true: the page leaves the document and is kept as a template), as JavaScript's Template.hidden does. Undoable.",
+   :read-only false,
+   :destructive false,
+   :source "crates/automation/src/tools.rs"}
+  {:name "page_transition_set",
+   :title "Set page transitions",
+   :description
+   "Set or remove the transition and display time pages play in a full-screen presentation (ISO 32000-2 §12.4.4; Acrobat's Organize ▸ Page Transitions). style: Split, Blinds, Box, Wipe, Dissolve, Glitter, R (replace, no effect), Fly, Push, Cover, Uncover or Fade, or none to remove the transition; duration in seconds (default 1); dimension horizontal/vertical (Split, Blinds); motion inward/outward (Split, Box, Fly); direction 0, 90, 180, 270, 315 or none (Wipe, Glitter, Fly, Cover, Uncover, Push); scale and opaque for Fly. display: seconds the page stays before advancing; left out, the page waits for the presenter. doc_info lists the result under transitions.",
+   :read-only false,
+   :destructive false,
+   :source "crates/automation/src/tools.rs"}
+  {:name "page_set_box",
+   :title "Set page boxes / crop",
+   :description
+   "Set a page box (crop by default; also trim, bleed, art, media) on pages: either margins from the media box [left, bottom, right, top] in default user-space units of the unrotated page (not points when the page has /UserUnit), or an absolute rect in points from the top-left of the displayed page. Omit both to reset the box to its default. Undoable.",
+   :read-only false,
+   :destructive false,
+   :source "crates/automation/src/tools.rs",
+   :command "page.boxes"}
+  {:name "doc_header_footer",
+   :title "Add header and footer",
+   :description
+   "Add a header and/or footer to pages. Text boxes: header_left/center/right, footer_left/center/right. Tokens: <<1>> page number, <<n>> page count, <<1 of n>>, <<Page 1 of n>>, <<1/n>>, dates <<m/d/yyyy>> <<yyyy-mm-dd>> <<mmmm d, yyyy>> <<dd.mm.yyyy>> (and more), Bates <<Bates Number#6#1#PREFIX#SUFFIX>>. shrink: true scales the page content down evenly into the room the header and footer leave free, so they don't cover it. font: Helvetica (default), Times or Courier; Thai is drawn from PdfCraft's built-in Thai face beside it (a build without one refuses it). replace: true swaps out existing ones (Update). Undoable.",
+   :read-only false,
+   :destructive false,
+   :source "crates/automation/src/tools.rs",
+   :command "edit.header_footer"}
   {:name "doc_watermark",
    :title "Add watermark",
    :description
@@ -1968,7 +2345,7 @@
   {:name "accessibility_autotag_apply",
    :title "Automatically tag text-only PDF",
    :description
-   "Write marked content, a Document structure element, paragraph tags and a parent tree for every text object in an untagged, text-only PDF. Refuses graphics, images, annotations, forms, existing tags and malformed streams before changing anything. Review all resulting roles; this does not certify accessibility. Undoable.",
+   "Write marked content, a Document structure element, heading and paragraph tags and a parent tree for every text object in an untagged, text-only PDF. Text repeating at the top or bottom of most pages (running headers, footers and page numbers) is marked as pagination artifacts instead and listed in running_text. Refuses graphics, images, annotations, forms, existing tags and malformed streams before changing anything. Review all resulting roles; this does not certify accessibility. Undoable.",
    :read-only false,
    :destructive false,
    :source "crates/automation/src/tools.rs"}
@@ -2050,7 +2427,7 @@
   {:name "accessibility_set_alt",
    :title "Set alternate text",
    :description
-   "Set a figure's alternate text (alt; empty or omitted clears it), or mark it decorative (decorative: true: its content becomes an artifact and the figure leaves the tags). figure is a number from accessibility_figures. Returns the figures. Undoable.",
+   "Set a figure's alternate text (alt; empty or omitted clears it), or mark it decorative (decorative: true: its content becomes an artifact and the figure leaves the tags). Decorative actions reject form streams, annotation or object references, other-page or invalid content references, and tags with structure children before changing the document. figure is a number from accessibility_figures. Returns the figures. Undoable.",
    :read-only false,
    :destructive false,
    :source "crates/automation/src/tools.rs",
@@ -2081,7 +2458,7 @@
   {:name "accessibility_mark_tag_artifact",
    :title "Mark tag content as artifact",
    :description
-   "Mark a reachable leaf structure tag's direct marked content as an artifact and remove the tag from the reading structure. Use object and generation from accessibility_tags. Tags with child structure elements, no direct marked content, content not found on its page, or content that a damaged or undecodable content stream may hide or change are rejected. Undoable.",
+   "Mark a reachable leaf structure tag's direct marked content as an artifact and remove the tag from the reading structure. Use object and generation from accessibility_tags. Form streams, annotation or object references, other-page or invalid content references, and structure children are rejected before changing the document. Tags with no direct marked content, content not found on its page, or content that a damaged or undecodable content stream may hide or change are also rejected. Undoable.",
    :read-only false,
    :destructive false,
    :source "crates/automation/src/tools.rs"}
@@ -2115,6 +2492,13 @@
    :destructive false,
    :source "crates/automation/src/tools.rs",
    :command "tools.js_console"}
+  {:name "js_event",
+   :title "Run a field's pointer or focus script",
+   :description
+   "Run the JavaScript action widget `widget` of AcroForm field `field` has for `event`, as when the pointer enters (mouse_enter), leaves (mouse_exit), presses (mouse_down) or releases (mouse_up) it, or it gains (on_focus) or loses (on_blur) the focus, in the document's script realm (variables document scripts and earlier scripts left are kept), with event.name Mouse Enter, Mouse Exit, Mouse Down, Mouse Up, Focus or Blur. Nothing runs when the widget has no JavaScript for that event, JavaScript is off, or the form is a laid-out XFA form (use form_focus and js_run there). What it changes is one undoable edit. Pointer-over and focus scripts run unasked in a viewer, so their requests to print, open Save As or show a panel are dropped (noted on the console); mouse_down and mouse_up keep them. Returns changed, and the script's alerts, console output, requests and errors.",
+   :read-only false,
+   :destructive false,
+   :source "crates/automation/src/tools.rs"}
   {:name "js_page",
    :title "Run page actions",
    :description
@@ -2325,10 +2709,25 @@
    :destructive false,
    :source "crates/automation/src/tools.rs",
    :command "export.text"}
+  {:name "fill_sign_add",
+   :title "Fill & Sign: type text or place a mark",
+   :description
+   "Fill in a form that has no fields, as Acrobat's Fill & Sign does: type text (`text`, default 10 pt; `font_size` 4–300 pt; optional `color` as #RRGGBB for text/date, default black; `border` 0–12 pt around it, default none, in its colour or `border_color`), place a check, cross, dot or line, today's date (in Preferences ▸ Date format, see fill_sign_date_format, or `format`; `font_size` also applies), or a signature or initials (either `text` drawn in a script font, or `path` to a local PNG/JPEG image up to 4 MiB and 32 megapixels, scaled down to 4 megapixels, preserving transparency; with `scan: true`, `path` is instead a photo of a signature on paper, within the same limits: the signature is found, and the paper, shadows and table around it are removed, with `sensitivity` 0–100, default 50, picking up fainter ink when higher). `at` [x, y] is in points from the top-left of the page: text's top-left, mark's centre, signature's left edge centred vertically. Image signatures fit within 150 pt wide and 32 pt tall (24 pt for initials). Creates movable, undoable annotations. Typed Thai is drawn from PdfCraft's built-in Thai face (a build without one refuses it); other typed text the standard fonts can't draw is saved and drawn as `?` (`warnings` in the result says so); a typed signature neither the script font nor its fallback can draw is refused (pass `path` instead).",
+   :read-only false,
+   :destructive false,
+   :source "crates/automation/src/tools.rs",
+   :command "sign.fill.text"}
   {:name "fill_sign_date_format",
    :title "Date format for Fill & Sign",
    :description
    "Preferences ▸ Date format: the pattern Fill & Sign dates use (default m/d/yyyy). Set it with `format` (Acrobat date codes yyyy yy mmmm mmm mm m dddd ddd dd d, other runs of y, m or d are refused; H h M s t are time letters and need \\ before them; \\ shows the next character as is), or read it. `language` sets the language of month and weekday names (a code from `languages`, or `auto` to follow the app's interface language; English headless). Returns the format, the language, today in them, `unwritable` (characters of today's date that Fill & Sign can't write into a PDF yet, Western European only; fill_sign_add refuses such a date), the ready-made presets and the languages.",
+   :read-only false,
+   :destructive false,
+   :source "crates/automation/src/tools.rs"}
+  {:name "doc_create",
+   :title "Create a PDF",
+   :description
+   "Create a new, unsaved document and return it like doc_open: `blank` (pages, width, height in points; default 1 US Letter page), `images` (paths of PNG, JPEG, TIFF (every page), GIF or BMP files, one page each at the image's resolution) or `text` (a .txt path, or `text` directly; set in Helvetica, or in the bundled Inter face when it has Latin, Greek or Cyrillic letters outside Western European (WinAnsi); other characters are refused). Save it with doc_save and a path.",
    :read-only false,
    :destructive false,
    :source "crates/automation/src/tools.rs"}
@@ -2488,6 +2887,13 @@
    :read-only false,
    :destructive true,
    :source "crates/automation/src/tools.rs"}
+  {:name "xfa_to_static",
+   :title "Convert an XFA form to a static form",
+   :description
+   "Make an XFA form an ordinary PDF form: the XFA packets (template, data, scripts) and PdfCraft's private keys go; the pages as laid out and the fields with their values stay, so every viewer shows the same form and none lays it out again. Its scripts no longer run. Undoable until saved.",
+   :read-only false,
+   :destructive true,
+   :source "crates/automation/src/tools.rs"}
   {:name "edit_undo",
    :title "Undo",
    :description "Undo the last edit of a document.",
@@ -2538,20 +2944,30 @@
    :destructive false,
    :source "crates/automation/src/tools.rs"}],
  :control
- ["ui.click"
+ ["ui.capsLock"
+  "ui.click"
   "ui.command"
   "ui.commands"
+  "ui.dialog.cancel"
+  "ui.dialog.confirm"
+  "ui.dialog.set"
+  "ui.dock.apply"
   "ui.dock.reset"
-  "ui.drag"
+  "ui.drop"
   "ui.focus"
+  "ui.ime"
   "ui.inspect"
   "ui.key"
   "ui.move"
   "ui.open"
   "ui.panel"
+  "ui.pick"
   "ui.quit"
+  "ui.release"
   "ui.resize"
   "ui.screenshot"
   "ui.set"
   "ui.state"
-  "ui.type"]}
+  "ui.type"
+  "ui.wheel"
+  "ui.window"]}

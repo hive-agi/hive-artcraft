@@ -13,48 +13,21 @@
   (:require [clojure.java.io :as io]
             [clojure.pprint :as pprint]
             [clojure.string :as str]
-            [artcraft-extract :as x]))
+            [artcraft-extract :as x]
+            [rust-macro :as rm]))
 
 (defn rs-files
-  "Non-test .rs files under `dir`, as [relative-path text], sorted."
+  "Non-test .rs files under `dir`, as [relative-path code], sorted."
   [root dir]
-  (let [base (str (.getPath (io/file root)) "/")]
-    (->> (file-seq (io/file root dir))
-         (filter #(and (.isFile %) (str/ends-with? (.getName %) ".rs")))
-         (remove #(re-find #"(^|_)tests?\.rs$" (.getName %)))
-         (map (fn [f] [(str/replace-first (.getPath f) base "") (slurp f)]))
-         (sort-by first))))
-
-(defn invocations
-  "Bodies of `name!(..)` calls not preceded by an identifier char, `:` or `.`."
-  [text nm]
-  (let [m (re-matcher (re-pattern (str "(?<![A-Za-z0-9_:.$])" nm "!\\(")) text)]
-    (loop [out []]
-      (if (.find m)
-        (recur (conj out (first (x/calls (subs text (.start m)) (str nm "!(")))))
-        out))))
-
-(defn- string-literal? [s] (and (str/starts-with? s "\"") (string? (x/literal s))))
+  (x/source-files root dir))
 
 (defn engine-entries
-  "cmd! (7 fields, plain or vector-shortcut arm) and query! (4 fields) commands of one file.
-   The run closure `|s, p| ..` holds a depth-0 comma, so the shared splitter yields extra
-   trailing fields; the leading fields (id, label, menu, shortcut, params) are exact."
-  [path text]
-  (let [rust-str (fn [s] (if-let [[_ _ body] (re-matches #"(?s)r(#*)\"(.*)\"\1" s)]
-                           body
-                           (str (x/literal s))))]
-    (concat
-     (for [body (invocations text "cmd")
-           :let [parts (x/fields body)]
-           :when (and (<= 7 (count parts)) (string-literal? (first parts)))]
-       {:id (x/literal (nth parts 0)) :label (rust-str (nth parts 1))
-        :params (rust-str (nth parts 4)) :source path})
-     (for [body (invocations text "query")
-           :let [parts (x/fields body)]
-           :when (and (<= 4 (count parts)) (string-literal? (first parts)))]
-       {:id (x/literal (nth parts 0)) :label (rust-str (nth parts 1))
-        :params (rust-str (nth parts 2)) :source path}))))
+  "cmd! (7 fields, any arm the macro declares) and query! (4 fields) commands of `files`
+   ([[path text] ..]), path-qualified calls (`crate::query!(..)`) included. Throws on a call it
+   cannot read. The run closure `|s, p| ..` holds a depth-0 comma, so trailing fields may be extra;
+   the leading ones (id, label, menu, shortcut, params) are exact."
+  [files]
+  (concat (rm/registered files "cmd" 7 4) (rm/registered files "query" 4 2)))
 
 (defn command-macros
   "Names of macro_rules! (other than cmd/query) whose body builds commands or their run fns."
@@ -69,16 +42,20 @@
        distinct sort vec))
 
 (defn unexpanded
-  "Command-building sites the extractor does not expand: {:macro :count :source} per file."
+  "Command-building sites the extractor does not expand: {:macro :count :source} per file. A
+   closure helper (`let c = |id, ..| CommandSpec {..}`) is counted under its own name."
   [files]
-  (let [macros (command-macros files)
+  (let [with-literal "\\s*\""
+        macros (command-macros files)
         counters (concat
                   (for [nm macros] [(str nm "!") (re-pattern (str "(?<![A-Za-z0-9_])" nm "!\\("))])
-                  [["spec()" #"(?<![A-Za-z0-9_!:.])spec\(\s*\""]
-                   ["query()" #"(?<![A-Za-z0-9_!:.])query\(\s*\""]
+                  [["spec()" (rm/call-re "spec" with-literal)]
+                   ["query()" (rm/call-re "query" with-literal)]
                    ["CommandSpec {}" #"CommandSpec\s*\{\s*id:\s*(?:\"|concat!)"]])]
     (vec (for [[path text] files
-               [label re] counters
+               [label re] (concat counters
+                                  (for [[_ nm] (re-seq #"let (\w+) = \|id\b[^|]*\|\s*CommandSpec" text)]
+                                    [(str nm "()") (rm/call-re nm with-literal)]))
                :let [n (count (re-seq re text))]
                :when (pos? n)]
            {:macro label :count n :source path}))))
@@ -86,36 +63,42 @@
 (defn engine
   "Engine commands (deduplicated by id, sorted) and the unexpanded sites under `dir`."
   [root dir]
-  (let [files (rs-files root dir)
-        entries (mapcat (fn [[p t]] (engine-entries p t)) files)]
-    {:engine (->> entries (reduce (fn [m e] (if (contains? m (:id e)) m (assoc m (:id e) e))) {})
+  (let [files (rs-files root dir)]
+    {:engine (->> (engine-entries files)
+                  (reduce (fn [m e] (if (contains? m (:id e)) m (assoc m (:id e) e))) {})
                   vals (sort-by :id) vec)
      :unexpanded (unexpanded files)}))
 
 (defn rmcp-tools
-  "rmcp `#[tool(..)]` attributed fns: tool name = fn name, plus description/title."
+  "rmcp `#[tool(..)]` attributed fns: tool name = fn name, plus description/title. Throws on a bare
+   `#[tool]`, a `name = ..` override or an attribute no fn follows."
   [root path]
-  (let [text (slurp (io/file root path))
-        m (re-matcher #"#\[tool\(" text)]
-    (loop [out []]
-      (if (.find m)
-        (let [body (first (x/calls (subs text (.start m)) "#[tool("))
-              after (subs text (+ (.start m) (count body)))
-              kv (into {} (keep #(when-let [[_ k v] (re-matches #"(?s)(\w+)\s*=\s*(.*)" %)] [k v]))
-                       (x/fields body))
-              fn-name (second (re-find #"fn\s+(\w+)" after))]
-          (recur (conj out (cond-> {:name fn-name :description (str (x/literal (get kv "description" "\"\"")))
-                                    :source path}
-                             (kv "title") (assoc :title (str (x/literal (kv "title"))))))))
-        out))))
+  (let [text (rm/code (slurp (io/file root path)))]
+    (vec (for [[_ end [_ paren]] (rm/matches #"#\[tool\b(\()?" text)
+               :let [close (when paren (rm/close-delim text end))
+                     kv (into {} (keep #(some->> (re-matches #"(?s)(\w+)\s*=\s*(.*)" %) rest vec))
+                              (when close (rm/fields (subs text end close))))
+                     fn-name (when close (second (re-find #"fn\s+(\w+)" (subs text close))))]]
+           (if (and fn-name (not (kv "name")))
+             (cond-> {:name fn-name :description (str (x/literal (get kv "description" "\"\""))) :source path}
+               (kv "title") (assoc :title (str (x/literal (kv "title")))))
+             (throw (ex-info (str "Unknown #[tool] attribute in " path) {:source path :attribute kv})))))))
 
 (defn tooldef-tools
-  "`ToolDef { name: \"..\", description: \"..\", bridge_only: b, .. }` struct literals."
+  "`ToolDef { name, description, bridge_only, .. }` struct literals. A description held in a constant
+   is kept as its Rust expression with :description-expr true. Throws on a name that is neither a
+   literal nor one of artcraft-extract/library-names."
   [root path]
-  (vec (for [[_ nm desc bridge] (re-seq #"ToolDef \{\s*name:\s*(\"[^\"]*\"),\s*description:\s*(\"(?:[^\"\\]|\\.)*\"),\s*bridge_only:\s*(true|false)"
-                                       (slurp (io/file root path)))]
-         {:name (x/literal nm) :description (str (x/literal desc)) :bridge-only (= "true" bridge)
-          :source path})))
+  (let [text (rm/code (slurp (io/file root path)))]
+    (vec (for [[_ end] (rm/matches #"ToolDef\s*\{(?=\s*name:)" text)
+               :let [kv (into {} (keep #(some->> (re-matches #"(?s)([a-z_]+)\s*:\s*(.*)" %) rest vec))
+                              (rm/fields (subs text end (rm/close-delim text end))))
+                     {nm "name" desc "description" bridge "bridge_only"} kv
+                     tool-name (if (rm/string-lit? nm) (rm/rust-str nm) (x/library-names (last (str/split nm #"::"))))]]
+           (if (and tool-name desc (#{"true" "false"} bridge))
+             (cond-> {:name tool-name :description (rm/rust-str desc) :bridge-only (= "true" bridge) :source path}
+               (not (rm/string-lit? desc)) (assoc :description (str/trim desc) :description-expr true))
+             (throw (ex-info (str "Unknown ToolDef in " path ": " nm) {:source path :tool kv})))))))
 
 (defn control
   "Methods in the first cell of every `| Method |` table of docs/control-protocol.md, up to the

@@ -54,26 +54,28 @@ calls to their own tool handlers. Their code is not copied.
 reference clone: `clojure -M:dev -m extract-lightcraft [root]`. **pdfcraft** (`:control-file`, catalog
 from `clojure -M:dev -m extract-pdfcraft [root]`) and **studio**, ArtCraft itself (`:none`, catalog-only,
 from `clojure -M:dev -m extract-studio [root]`) are native too. It uses the shared parser in
-`dev/artcraft_extract.clj`, which is ported from hive-vectorcraft and also reads DesignCraft's
-`noundo` arm. `:reference-revision` is the clone's HEAD sha.
+`dev/artcraft_extract.clj`. `dev/rust_macro.clj` reads the arms of `cmd!`, `query!` and `spec!` from the
+macro's own definition in the clone; a command it cannot read stops the extraction with an error. Part of
+PdfCraft's control methods live in the shared craft-libs, read at the commit `Cargo.lock` pins: set
+`CRAFT_LIBS` to a craft-libs clone that holds it. `:reference-revision` is the clone's HEAD sha.
 
 Nine more storytold apps are native modules too. Each has its own `dev/extract_<app>.clj`. Apps whose
 sources declare commands differently share a variant parser: `dev/cad_fig_word_extract.clj`
 (`CommandSpec::new` builders, `spec!`, heading-style method docs) and
-`dev/sound_material_texture_extract.clj` (CLI-served MCP tools, a char-literal-safe scanner).
+`dev/sound_material_texture_extract.clj` (CLI-served MCP tools).
 Commands a wrapper macro hides from static reading are counted under `:unexpanded`, not dropped.
 
 | app | transport | port (env) | engine / MCP / control | control auth |
 |---|---|---|---|---|
-| deckcraft | `:port` | 7983 (`DECKCRAFT_CONTROL_PORT`) | 329 / 25 / 26 | none |
-| gridcraft | `:port` | 7985 (`GRIDCRAFT_CONTROL_PORT`) | 386 / 22 / 34 | first-line `auth` handshake (not sent yet) |
-| anicraft | `:none` | none | 360 / 5 / 0 | no external control surface; MCP via `anicraft-cli mcp` |
-| cadcraft | `:port` | 7982 (`CADCRAFT_CONTROL_PORT`) | 439 / 15 / 26 (+18 unexpanded) | top-level `"token"`, `:token-ref` env `CADCRAFT_CONTROL_TOKEN` |
-| figcraft | `:port` | 7984 (`FIGCRAFT_CONTROL_PORT`) | 649 / 19 / 18 | none |
-| wordcraft | `:port` | 7986 (`WORDCRAFT_CONTROL_PORT`) | 674 / 18 / 19 | per-window `"key"` (not sent yet) |
-| soundcraft | `:port` | 7987 (`SOUNDCRAFT_CONTROL_PORT`) | 388 / 17 / 17 (+95 unexpanded) | none |
-| materialcraft | `:port` | 7988 (`MATERIALCRAFT_CONTROL_PORT`) | 121 / 20 / 12 | first-line `auth` handshake (not sent yet) |
-| texturecraft | `:port` | 7989 (`TEXTURECRAFT_CONTROL_PORT`) | 178 / 22 / 15 | first-line `auth` handshake (not sent yet) |
+| deckcraft | `:port` | 7983 (`DECKCRAFT_CONTROL_PORT`) | 333 / 27 / 50 | none |
+| gridcraft | `:port` | 7985 (`GRIDCRAFT_CONTROL_PORT`) | 391 / 22 / 34 | first-line `auth` handshake (not sent yet) |
+| anicraft | `:none` | none | 406 / 5 / 0 | no external control surface; MCP via `anicraft-cli mcp` |
+| cadcraft | `:port` | 7982 (`CADCRAFT_CONTROL_PORT`) | 477 / 16 / 26 (+18 unexpanded) | top-level `"token"`, `:token-ref` env `CADCRAFT_CONTROL_TOKEN` |
+| figcraft | `:port` | 7984 (`FIGCRAFT_CONTROL_PORT`) | 809 / 27 / 19 | none |
+| wordcraft | `:port` | 7986 (`WORDCRAFT_CONTROL_PORT`) | 686 / 19 / 29 | per-window `"key"` (not sent yet) |
+| soundcraft | `:port` | 7987 (`SOUNDCRAFT_CONTROL_PORT`) | 390 / 17 / 18 (+95 unexpanded) | none |
+| materialcraft | `:port` | 7988 (`MATERIALCRAFT_CONTROL_PORT`) | 137 / 21 / 35 | first-line `auth` handshake (not sent yet) |
+| texturecraft | `:port` | 7989 (`TEXTURECRAFT_CONTROL_PORT`) | 257 / 23 / 22 | first-line `auth` handshake (not sent yet) |
 
 Catalog, doctor and the refusal paths work for all of them today. Live calls to gridcraft, wordcraft,
 materialcraft and texturecraft are refused by the app until a handshake transport lands.

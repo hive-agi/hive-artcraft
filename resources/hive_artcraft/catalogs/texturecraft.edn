@@ -1,9 +1,14 @@
-{:reference-revision "9c1b9cbc7b1e5541cffa03b80a8fa6bd1366a54d",
+{:reference-revision "a9bcffc905db6ae3d9c421474ac21b5c3d692227",
  :engine
  [{:id "alpha.list",
    :label "List brush alphas",
    :params "{} — procedural alphas and the built-in library",
    :source "crates/engine/src/tool_cmds.rs"}
+  {:id "bake.autoRebake",
+   :label "Auto-rebake",
+   :params
+   "{ts?: index (default: the active set), map: id | null} → {ts, autoRebake: id | null}. Turn on Auto-rebake for one mesh map of the set (it replaces the set's previous one), or turn it off with null. The app then rebakes that map in the background once what it is baked from changes",
+   :source "crates/engine/src/bake/auto_rebake.rs"}
   {:id "bake.cage.clear",
    :label "Remove cage mesh",
    :params "{}",
@@ -21,6 +26,11 @@
    :label "Load cage mesh",
    :params "{path} — a mesh with the low poly's triangles",
    :source "crates/engine/src/bake/mesh_map_command.rs"}
+  {:id "bake.copy",
+   :label "Copy bake settings",
+   :params
+   "{what: \"settings\"|\"checked\"|\"check\", map?: id, from?: index (default: the active set), ts: index|[indices]|\"all\"} → {ts}; settings: every setting and which maps are checked, or with map that map's settings; checked: which maps are checked; check: check map. Settings also reach the sets sharing a group with a target, whose checkboxes stay their own",
+   :source "crates/engine/src/bake/sync_command.rs"}
   {:id "bake.highPoly.add",
    :label "Add high definition mesh",
    :params
@@ -34,20 +44,25 @@
    :label "Remove high definition mesh",
    :params "{index? | name? | all?: true}",
    :source "crates/engine/src/bake/mesh_map_command.rs"}
+  {:id "bake.log",
+   :label "Baking log",
+   :params
+   "{} → {running, maps: [{textureSet, setName, map, state: \"waiting\" | \"baking\" | \"baked\" | \"failed\" | \"canceled\", reason?}], highPolys: [{textureSet, setName, file, state: \"waiting\" | \"loading\" | \"loaded\" | \"failed\" | \"canceled\", reason?}], matching: null | {lowSuffix, highSuffix, pairs: [{low: name | null, high: name | null}]}}. The latest bake map by map in bake order, the high poly files each set bakes from, and how parts paired by name, as the Baking Log shows them; `reason` says why a map or file failed; a `null` side of a pair is a part with no partner; `matching` is null when no set matched by mesh name. Empty before the first bake",
+   :source "crates/engine/src/bake_log_cmds.rs"}
   {:id "bake.preview",
    :label "Bake preview",
    :params
-   "{show?: \"follow\" (the newest finished map) | \"material\" | \"map:<id>\" (pin a map)} → {active, show, shown, newest, stage, sets}. While the app bakes, the 3D view shows the maps as they finish; `show` picks what it shows. With no bake running {active: false} (setting `show` is then an error)",
+   "{show?: \"follow\" (the newest finished map) | \"material\" | \"map:<id>\" (pin a map)} → {active, show, shown, newest, stage, sets}. While the app bakes, the 3D view shows the maps as they finish; `show` picks what it shows. In Bake mode the app's map preview also shows here while Mesh Map Settings is in front. With neither {active: false} (setting `show` is then an error)",
    :source "crates/engine/src/bake_preview.rs"}
   {:id "bake.run",
    :label "Bake mesh maps",
    :params
-   "{ts?: index|[indices]|\"all\"|\"selected\", cpu?: true (skip the GPU), ...any bake.settings parameter} → {baked, tracer: [where each set's rays ran]}",
+   "{ts?: index|[indices]|\"all\"|\"selected\", cpu?: true (skip the GPU), ...bake.settings parameters except exactTargets} → {baked, tracer: [where each set's rays ran]}; settings reach sync partners, only the requested sets bake",
    :source "crates/engine/src/bake/mesh_map_command.rs"}
   {:id "bake.settings",
    :label "Bake settings",
    :params
-   "{ts?: index|[indices]|\"all\"|\"selected\" (default: the active set), model?: complete nested BakeSettings (named enum values), preserveEnabled?: keep each texture set enabled flag when replacing the model, patch?: nested BakeSettings fields to update after model (omitted fields stay unchanged, null clears optional fields), resolution?, antialiasing?: 1|2|4|8, dilation?, ao?: {rays?, maxDistance?, spread?: degrees (180 = hemisphere), distribution?: cosine|uniform, ignoreBackface?: never|always|byMeshName, selfOcclusion?: always|sameMeshName}, thickness?: {rays?, maxDistance?, spread?, distribution?}, bentNormal?: {rays?, maxDistance?, spread?, distribution?}, rays?, maxDistance? (all three ray maps), curvatureMethod?: normalMap|mesh, positionMode?: boundingBox|boundingSphere|none, maps?: [ids], enabled?, useLowAsHigh?, maxFrontal?, maxRear?, averageNormals?, lowSuffix?, highSuffix?}",
+   "{ts?: index|[indices]|\"all\"|\"selected\" (default: the active set), exactTargets?: true (edit only the named sets without propagating to sync partners), model?: complete nested BakeSettings (named enum values), preserveEnabled?: keep each texture set enabled flag when replacing the model, preset?: allow legacy flat-parameter ranges for the model, patch?: nested BakeSettings fields to update after model (omitted fields stay unchanged, null clears optional fields), resolution?, outputSizeLinked?: true (height follows width)|false (retain each set's effective height), antialiasing?: 1|2|4|8, dilation?, ao?: {rays?, maxDistance?, spread?: degrees (180 = hemisphere), distribution?: cosine|uniform, ignoreBackface?: never|always|byMeshName, selfOcclusion?: always|sameMeshName}, thickness?: {rays?, maxDistance?, spread?, distribution?}, bentNormal?: {rays?, maxDistance?, spread?, distribution?}, rays?, maxDistance? (all three ray maps), curvatureMethod?: normalMap|mesh, positionOneAxis?: true (keep an existing axis or choose X)|false (use all axes), positionMode?: boundingBox|boundingSphere|none, maps?: [ids], invertMaps?: true (invert each target's checks after maps), enabled?, useLowAsHigh?, maxFrontal?, maxRear?, averageNormals?, lowSuffix?, highSuffix?}",
    :source "crates/engine/src/bake/mesh_map_command.rs"}
   {:id "bake.skew.clear",
    :label "Remove Skew Correction",
@@ -62,6 +77,11 @@
    :label "Set Skew Correction",
    :params "{ts?, value?: 0..1 | path: grayscale image}",
    :source "crates/engine/src/bake/paint_command.rs"}
+  {:id "bake.sync",
+   :label "Sync bake settings",
+   :params
+   "{group: \"common\"|map id, ts: index|[indices]|\"all\"} → {group, ts}; exactly these texture sets share the group's settings from now on, and the ones added take the settings the group shares",
+   :source "crates/engine/src/bake/sync_command.rs"}
   {:id "bake.tile.set",
    :label "Include UV tile in bake",
    :params
@@ -70,20 +90,41 @@
   {:id "brush.preset.apply",
    :label "Apply brush preset",
    :params
-   "{preset: id or label (brush.preset.list)} — sets the stroke (alpha, spacing, flow, hardness, jitters…), keeps the size",
+   "{preset: id or label (brush.preset.list)} — a built-in sets the stroke (alpha, spacing, flow, hardness, jitters…) and keeps the size; one of the user's sets the whole brush, size included, and the painted channels",
+   :source "crates/engine/src/brush_preset_cmds.rs"}
+  {:id "brush.preset.delete",
+   :label "Delete a brush preset",
+   :params
+   "{name} — one of the user's presets (built-ins are read-only)",
+   :source "crates/engine/src/brush_preset_cmds.rs"}
+  {:id "brush.preset.export",
+   :label "Export brush preset",
+   :params
+   "{name, path} — one of the user's presets as a .tcbrush file, as its library folder holds it",
    :source "crates/engine/src/brush_preset_cmds.rs"}
   {:id "brush.preset.list",
    :label "List brush presets",
-   :params "{} — the built-in presets: id, label, category",
+   :params
+   "{} — the built-in presets and the user's own: id, label, category, builtin",
    :source "crates/engine/src/brush_preset_cmds.rs"}
   {:id "brush.preset.load",
    :label "Load brush preset",
    :params
    "{path} — a .tcbrush file's stroke on the brush, keeping the size",
    :source "crates/engine/src/brush_preset_cmds.rs"}
+  {:id "brush.preset.rename",
+   :label "Rename a brush preset",
+   :params
+   "{name, to} — one of the user's presets (built-ins are read-only) → {name}",
+   :source "crates/engine/src/brush_preset_cmds.rs"}
   {:id "brush.preset.save",
    :label "Save brush preset",
    :params "{path} — the current brush as a .tcbrush file",
+   :source "crates/engine/src/brush_preset_cmds.rs"}
+  {:id "brush.preset.store",
+   :label "Save current brush as a preset",
+   :params
+   "{name, overwrite?: true = replace the user preset of that name} — the current brush and painted channels; desktop and trusted CLI mirror to the data folder, browser and untrusted headless keep them until reload → {name}",
    :source "crates/engine/src/brush_preset_cmds.rs"}
   {:id "camera.add",
    :label "Save view as camera",
@@ -133,10 +174,29 @@
    :label "Cameras",
    :params "{}",
    :source "crates/engine/src/camera_cmds.rs"}
+  {:id "camera.next",
+   :label "Next camera",
+   :params
+   "{} → the camera: the next saved camera (after the last, the first; from a view that is no saved camera, the first)",
+   :source "crates/engine/src/camera_cmds.rs"}
   {:id "camera.orbit",
    :label "Orbit camera",
-   :params "{dx?, dy? (degrees)}",
+   :params
+   "{dx?, dy? (degrees)} (turns the camera about the target; a free camera about its own axes)",
    :source "crates/engine/src/view_cmds.rs"}
+  {:id "camera.orthographic",
+   :label "Orthographic",
+   :params "{}",
+   :source "crates/engine/src/camera_cmds.rs"}
+  {:id "camera.perspective",
+   :label "Perspective",
+   :params "{}",
+   :source "crates/engine/src/camera_cmds.rs"}
+  {:id "camera.previous",
+   :label "Previous camera",
+   :params
+   "{} → the camera: the previous saved camera (before the first, the last; from a view that is no saved camera, the last)",
+   :source "crates/engine/src/camera_cmds.rs"}
   {:id "camera.remove",
    :label "Remove camera",
    :params "{index? | name?}",
@@ -145,20 +205,83 @@
    :label "Rename camera",
    :params "{index? | name?, to}",
    :source "crates/engine/src/camera_cmds.rs"}
+  {:id "camera.rotation",
+   :label "Camera rotation",
+   :params
+   "{mode: constrained|free} → the camera (constrained keeps the horizon level; free turns the camera about its own axes, so the model can be turned over)",
+   :source "crates/engine/src/camera_cmds.rs"}
+  {:id "camera.rotation.constrained",
+   :label "Constrained rotation",
+   :params "{}",
+   :source "crates/engine/src/camera_cmds.rs"}
+  {:id "camera.rotation.free",
+   :label "Free rotation",
+   :params "{}",
+   :source "crates/engine/src/camera_cmds.rs"}
   {:id "camera.select",
    :label "Select camera",
    :params
-   "{index? | name?} (neither, or name \"Default camera\": the default camera framing the mesh)",
+   "{index? | name?} (an omitted or null index and an omitted, null, or \"Default camera\" name frame the mesh)",
    :source "crates/engine/src/camera_cmds.rs"}
   {:id "camera.set",
    :label "Set camera",
    :params
-   "{yaw?, pitch? (degrees), distance?, fov?, target?: [x,y,z], ortho?}",
+   "{yaw?, pitch? (degrees), distance?, fov?, target?: [x,y,z] (three finite numbers, null keeps the current target), ortho?, rotation?: constrained|free (a free camera also rolls and turns over)}",
    :source "crates/engine/src/view_cmds.rs"}
+  {:id "camera.snapRotate",
+   :label "Camera snap rotate",
+   :params
+   "{yaw?, pitch? (whole 90° steps, default 0)} → the camera, turned in steps around the model: the angles first go to the nearest step. The pitch stops at the orbit's ±89° limit. The viewport's gesture for it is Alt+Shift+left drag",
+   :source "crates/engine/src/camera_cmds.rs"}
+  {:id "camera.snapRotate.down",
+   :label "Camera snap rotate down",
+   :params "{}",
+   :source "crates/engine/src/camera_cmds.rs"}
+  {:id "camera.snapRotate.left",
+   :label "Camera snap rotate left",
+   :params "{}",
+   :source "crates/engine/src/camera_cmds.rs"}
+  {:id "camera.snapRotate.right",
+   :label "Camera snap rotate right",
+   :params "{}",
+   :source "crates/engine/src/camera_cmds.rs"}
+  {:id "camera.snapRotate.up",
+   :label "Camera snap rotate up",
+   :params "{}",
+   :source "crates/engine/src/camera_cmds.rs"}
+  {:id "camera.view",
+   :label "Fixed view",
+   :params
+   "{view: front|back|left|right|top|bottom} → the camera (looks at the mesh from that side and frames it; the projection stays)",
+   :source "crates/engine/src/camera_cmds.rs"}
+  {:id "camera.view.back",
+   :label "Back view",
+   :params "{}",
+   :source "crates/engine/src/camera_cmds.rs"}
+  {:id "camera.view.bottom",
+   :label "Bottom view",
+   :params "{}",
+   :source "crates/engine/src/camera_cmds.rs"}
+  {:id "camera.view.front",
+   :label "Front view",
+   :params "{}",
+   :source "crates/engine/src/camera_cmds.rs"}
+  {:id "camera.view.left",
+   :label "Left view",
+   :params "{}",
+   :source "crates/engine/src/camera_cmds.rs"}
+  {:id "camera.view.right",
+   :label "Right view",
+   :params "{}",
+   :source "crates/engine/src/camera_cmds.rs"}
+  {:id "camera.view.top",
+   :label "Top view",
+   :params "{}",
+   :source "crates/engine/src/camera_cmds.rs"}
   {:id "display.set",
    :label "Display settings",
    :params
-   "{environment?: <built-in>|resource:<image resource>, exposure?, blur?, rotation?, opacity?, toneMapping?: linear|aces, fov?, shadows?, aoIntensity?, bloom?, vignette?, sharpen?, grain?, postEffects?, taa?, specGloss?, parallax?, displacement? (the viewport moves the surface by the height channel), scatterColor?: [r,g,b] (linear) | \"#rrggbb\", scatterRadius? (0..1 of the mesh radius), ior? (1..3, transmission), dof?: {enabled?, focusDistance? (view depth, world units; 0 = the orbit target), aperture? (lens radius, 0..1 of the mesh radius)}}",
+   "{environment?: <built-in>|resource:<image resource>, exposure?, blur?, rotation?, opacity?, toneMapping?: linear|aces, fov?, shadows?, shadowMode? (intensive|average|lightweight: the shadow map resolution), shadowOpacity? (0..1: how dark the shadows are), alignment? (world|camera: what the environment turns with), soloUnlit? (single-channel views flat; off: lit), aoIntensity?, bloom?, vignette?, sharpen?, grain?, postEffects?, taa?, specGloss?, parallax?, displacement? (the viewport moves the surface by the height channel), scatterColor?: [r,g,b] linear or \"#rrggbb\" sRGB, scatterRadius? (0..1 of the mesh radius), ior? (1..3, transmission), iorSpecular? (use IOR for dielectric reflectance at normal incidence in Metallic Roughness), dof?: {enabled?, focusDistance? (view depth, world units; 0 = the orbit target), aperture? (lens radius, 0..1 of the mesh radius)}, projectionGizmos? (the selected fill's projection gizmos show in the 3D view)}",
    :source "crates/engine/src/view_cmds.rs"}
   {:id "edit.history",
    :label "History",
@@ -178,41 +301,71 @@
   {:id "effect.add.anchor",
    :label "Add anchor point",
    :params
-   "{layer?, target?: content|mask (content), name?} (on the content it records the stack up to this layer, in a mask the mask value at that point; fills, masks and generators above read it: effect.add.fill {anchor}, effect.add.generator {microAnchor})",
+   "{layer?, target?: content|mask (default content), name? (default the layer's name, \"<layer> mask\" in a mask)} (on the content it records the stack up to this layer, in a mask the mask value at that point: every channel reads that gray; fills, masks and generators above read it: effect.add.fill {anchor}, effect.add.generator {microAnchor})",
    :source "crates/engine/src/mask_cmds.rs"}
+  {:id "effect.add.colorSelection",
+   :label "Add color selection",
+   :params
+   "{layer?, color?: a first ID color as [r,g,b] linear or \"#rrggbb\" sRGB (default: none), tolerance?} → {effect} — in the layer's mask (a new black one if it has none; colour selections go on masks only); selected",
+   :source "crates/engine/src/add_mask_cmds.rs"}
   {:id "effect.add.compare",
    :label "Add compare mask",
    :params
-   "{layer?, name?, op?: lesser|within|greater, value?, tolerance?}",
+   "{layer?, name?, left?: layersBelow|thisLayer|thisMask|constant (default thisLayer), op?: lesser|within|greater (default greater), right? (default layersBelow), compareChannel? (default height), value?: the constant, tolerance?, hardness? (default 0.9)}",
    :source "crates/engine/src/mask_cmds.rs"}
   {:id "effect.add.fill",
    :label "Add fill",
    :params
-   "{layer?, target?: mask|content, name?, mask: value?: 0..1 | procedural?: kind, scale?, seed? | anchor?: anchor effect id, anchorChannel?: channel (height); content: color?, roughness?, metallic?, height?, opacity? (default: every layer channel); projection?}",
+   "{layer?, target?: mask|content, name?, mask: value?: 0..1 | image?: resource name | procedural?: kind, scale?, seed?, contrast?, balance?, invert?, resolution?: auto|textureSet|uvTile|custom, customResolution?, resolutionFactor?: -3..3, tile?: {Tile Generator settings in camelCase, as project.inspect shows them}, tileDefaults?: true | anchor?: anchor effect id, anchorChannel?: channel (height); content: color? ([r,g,b] linear or \"#rrggbb\" sRGB), roughness?, metallic?, height?, opacity? (default: every layer channel); projection?; filtering?: bilinearHq|bilinearSharp|nearest; wrap?: repeat|repeatHorizontally|repeatVertically|none}",
    :source "crates/engine/src/mask_cmds.rs"}
   {:id "effect.add.filter",
    :label "Add filter",
    :params
-   "{layer?, target?: mask|content, name?, filter?: id from filter.list (invert, threshold, blur, sharpen, hsl, levels, contrastLuminosity, colorBalance, gradientMap, posterize, clamp, histogramScan|Range|Shift, warp, blurDirectional, slopeBlur, matFinishGrind|Raw|Sanded|Hammered), level?, radius?, amount?, hue?: turns -1..1, saturation?, lightness?, contrast?, luminosity?, shadows?|midtones?|highlights?: [r,g,b] -1..1, colors?: [[r,g,b]|\"#rrggbb\", ...], levels?, min?, max?, position?, range?, offset?, intensity?, scale?, seed?, angle?} — material finishes go on the content",
+   "{layer?, target?: mask|content, name?, filter?: any id or label from filter.list (warp with warpMode: warp|directional|multiDirectional, blurSlope with quality?) or \"none\" for an empty filter that changes nothing, level?, radius?, amount?, hue?: turns -1..1, saturation?, lightness?, contrast?, luminosity?, shadows?|midtones?|highlights?: [r,g,b] -1..1, colors?: [[r,g,b] linear or \"#rrggbb\" sRGB, ...], positions?: [0..1, ...], quantity?: 2..10, grayscaleMode?: desaturation|luma|average|max|min, blur?, balance?, invert?, linear?, debug?, preset?: round|pinch|stairs|easeOut|ease|easeIn|peakOut|peak|peakIn|bump|doubleBump|triangular, orientation?: horizontal|vertical, color?, levels?, min?, max?, position?, range?, offset?, intensity?, scale?, seed?, angle?} — material finishes go on the content",
    :source "crates/engine/src/mask_cmds.rs"}
   {:id "effect.add.generator",
    :label "Add generator",
    :params
-   "{layer?, name?, generator?: edgeWear|dirt|thinAreas|curvature|ambientOcclusion|position|direction, level?, softness?, noise?, offset?: -1..1 added to the result, invert?, blur?: 0..1, balance?: 0..1 (0.5 unchanged), contrast?: 0..1, resolution?: auto|textureSet|uvTile|custom, customResolution?, resolutionFactor?: -3..3 (1/8..x8), mode?: edges|cavities|both|raw, sizes?: [7 weights 0..1, finest first] (curvature and edgeWear), microAnchor?: anchor effect id below, microAmount?: 0..1 (0.5)}",
+   "{layer?, name?, generator?: edgeWear|dirt|fiberGlassEdgeWear|thinAreas|curvature|ambientOcclusion|position|worldSpaceNormals|direction|3dDistance|3dLinearGradient|uvBorderDistance|grayscaleConversion|drippingRust|uvRandomColor|uvChecker, wearLevel?, wearContrast?, grungeAmount?, grungeScale?: 1..16, triplanar?, triplanarContrast?, edgesSmoothness?: 0..16, aoMasking?, curvatureWeight?, edgesMasking?, useCustomGrunge? (the image: effect.set input: grunge) (wear controls: edgeWear, fiberGlassEdgeWear and dirt), sectionInvert?, sectionBlur?: 0..16 (ambientOcclusion, worldSpaceNormals), sectionBalance? (not curvature), sectionContrast?, sectionBrightness?: -1..1 (not ambientOcclusion), rightLeft|topBottom|frontBack + Invert?|Blend?: normal|add|subtract|multiply|addSub|max|Weight? (position, worldSpaceNormals), useTexture?, textureOpacity?, textureInvert?, textureGrayscale?: desaturation|luma|average|max|min|red|green|blue, textureBlend?: normal|add|subtract|multiply|addSub|max|min|overlay|screen|softLight, textureScale?: 0.01..10, textureContrast?: -1..1, textureBrightness?: -1..1, textureTriplanar?, textureTriplanarContrast? (the texture itself: effect.set input: texture) (section controls: curvature, ambientOcclusion, position, worldSpaceNormals), useMicroDetails? (curvature, ambientOcclusion), microHeight?, microNormal? (the images: effect.set input: microHeight|microNormal, an image or a value; microHeight also an anchor point), microCurvatureType?: standard|sobel|smooth, microCurvatureIntensity?: 0..5 on curvature, 0..1 on the wear kinds, microHeightIntensity?: 0..10 (curvature and the wear kinds), microAoRadius?, microAoDepth? (ambientOcclusion and the wear kinds) (micro details), distanceX?, distanceY?, distanceZ? (the point across the mesh's bounds), distanceRadius?: 0..1.5, distanceOffset? (0 all black, 1 all white), distanceContrast? (3dDistance, which also takes invert), gradientStart?, gradientEnd?: [x, y, z] across the mesh's bounds, gradientBalance?, gradientContrast? (3dLinearGradient, which also takes invert), borderDistance? (1 = half a UV tile), borderSmoothness?, borderBalance?, borderContrast? (uvBorderDistance, which also takes invert), grayscaleType?: desaturation|luma|average|max|min|red|green|blue, grayscaleBalance?, grayscaleContrast?, grayscaleTile?: 1..16, grayscaleRotation?: 0..360, grayscaleSafeRotation? (grayscaleConversion, which also takes invert; its image: effect.set input: image), rustSpreading?, rustContrast?, spreadingSmoothness?, dripsIntensity?, dripsSmoothness?, dripsSamples?: 0..32, dripsAxis?: x|y|z (drippingRust, which also takes seed and invert), colorSourceMode?: random|customGradient, gradientColors?: [[r,g,b], ...], gradientPositions?: [0..1 per color], gradientQuantity?: 2..16 (uvRandomColor, which also takes seed), checkerColorMode?: uniform|random, checkerColor?, checkerGridTile?: 1..24, checkerGridOpacity?, uvBordersColor?, uvBordersWidth? (uvChecker, which also takes seed), lightHorizontal?: 0..360, lightVertical?: 0..360, highlightGlossiness?, highlightLevel?, lightAttenuation? (light controls: direction), level?, softness?, noise?, noiseScale?, offset?: -1..1 added to the result, direction? (instead keep edgeWear, dirt, curvature, ambientOcclusion, position and direction on the earlier model), invert?, blur?: 0..1, balance?: 0..1 (0.5 unchanged), contrast?: 0..1, resolution?: auto|textureSet|uvTile|custom, customResolution?, resolutionFactor?: -3..3 (1/8..x8), mode?: edges|cavities|both|raw, sizes?: [7 weights 0..1, finest first] (curvature and edgeWear), microAnchor?: anchor effect id below (its height as the Micro Height), microAmount?: 0..1 (the Micro Height's intensity, 0.5 = 1)}",
    :source "crates/engine/src/mask_cmds.rs"}
   {:id "effect.add.levels",
    :label "Add levels",
    :params
-   "{layer?, target?: mask|content, name?, inLow?, inHigh?, gamma?, outLow?, outHigh?}",
+   "{layer?, target?: mask|content, name?, inLow?, inHigh?, gamma?, outLow?, outHigh?, affects?: the one content channel it remaps (default baseColor; not normal maps, not on a mask), clamp?: values past the input handles stop at the output ends (default false)}",
    :source "crates/engine/src/mask_cmds.rs"}
   {:id "effect.add.paint",
    :label "Add paint",
    :params "{layer?, target?: mask|content, name?}",
    :source "crates/engine/src/mask_cmds.rs"}
+  {:id "effect.blending.bothToEveryChannel",
+   :label "Use both on every channel",
+   :params
+   "{effect?: the selected content effect, channel?: the channel whose blend mode and opacity every channel takes (default baseColor)}",
+   :source "crates/engine/src/effect_blending_cmds.rs"}
+  {:id "effect.blending.copy",
+   :label "Copy channel blending",
+   :params
+   "{effect?: the selected effect} — every channel's blend mode and opacity",
+   :source "crates/engine/src/effect_blending_cmds.rs"}
+  {:id "effect.blending.modeToEveryChannel",
+   :label "Use this blend mode on every channel",
+   :params
+   "{effect?: the selected content effect, channel?: the channel whose blend mode every channel takes (default baseColor)}",
+   :source "crates/engine/src/effect_blending_cmds.rs"}
+  {:id "effect.blending.opacityToEveryChannel",
+   :label "Use this opacity on every channel",
+   :params
+   "{effect?: the selected content effect, channel?: the channel whose opacity every channel takes (default baseColor)}",
+   :source "crates/engine/src/effect_blending_cmds.rs"}
+  {:id "effect.blending.paste",
+   :label "Paste channel blending",
+   :params
+   "{effect?: the selected effect} — the copied blend modes and opacities (a mask effect takes the shared ones)",
+   :source "crates/engine/src/effect_blending_cmds.rs"}
   {:id "effect.colorSelection.pick",
    :label "Pick ID color",
    :params
-   "{effect?: a color selection (default: the selected effect), x?, y?: viewport pixels, viewport?: [w,h] | uv?: [u,v] texture set atlas UV (the 2D view), index?: replace this color instead of adding one} → {color: [r,g,b] as the ID map stores it, index} — samples the ID mesh map under the point",
+   "{effect?: a color selection (default: the selected effect), x?, y?: viewport pixels, viewport?: [w,h] | uv?: [u,v] texture set atlas UV (the 2D view), index?: replace this color instead of adding one} → {color: [r,g,b] as the ID map stores it, index} — samples the selected ID image or the texture set’s baked ID mesh map under the point",
    :source "crates/engine/src/color_selection_cmds.rs"}
   {:id "effect.copy",
    :label "Copy effect",
@@ -227,15 +380,35 @@
    :params
    "{effect?: the selected effect} → {effect} (the copy, just above it, pixels included)",
    :source "crates/engine/src/mask_cmds.rs"}
+  {:id "effect.filter.restoreDefaults",
+   :label "Restore defaults",
+   :params
+   "{effect?: filter effect id, default the selected effect} — restore its catalog defaults in one undo step, keeping name, channels and blending. Filters without a catalog entry and filters already at defaults return {changed: false}",
+   :source "crates/engine/src/filter_lib.rs"}
+  {:id "effect.generator.pickPoint",
+   :label "Pick generator point on mesh",
+   :params
+   "{effect, point?: distance|start|end (default distance on 3dDistance, start on 3dLinearGradient), x?, y?: viewport pixels (default its centre), viewport?: [w, h]} sets a 3D Distance or 3D Linear Gradient point to the mesh under that pixel, across the mesh's bounds as the generator reads it; returns the point",
+   :source "crates/engine/src/generator_pick.rs"}
   {:id "effect.histogram",
    :label "Effect input histogram",
    :params
-   "{effect, channel?: for content effects (default: the layer's first channel), bins?: 2..256 (64)} → {target: mask|content, channel?, bins: [count per bucket over 0..1]}",
+   "{effect, channel?: for content effects (default: the channel a levels effect remaps, else the layer's first channel), bins?: 2..256 (64)} → {target: mask|content, channel?, bins: [count per bucket over 0..1], luminance?, components?: [red, green, blue] (a color channel), compare?: {left, right} (a compare mask: what each side reads)}",
    :source "crates/engine/src/mask_cmds.rs"}
   {:id "effect.move",
    :label "Move effect",
    :params
    "{effect, index: position in its stack, 0 = bottom (applied first)}",
+   :source "crates/engine/src/mask_cmds.rs"}
+  {:id "effect.moveDown",
+   :label "Move effect down",
+   :params
+   "{effect?: the selected effect} — one place down its stack (applied earlier)",
+   :source "crates/engine/src/mask_cmds.rs"}
+  {:id "effect.moveUp",
+   :label "Move effect up",
+   :params
+   "{effect?: the selected effect} — one place up its stack (applied later)",
    :source "crates/engine/src/mask_cmds.rs"}
   {:id "effect.paste",
    :label "Paste effect",
@@ -249,17 +422,17 @@
   {:id "effect.set",
    :label "Edit effect",
    :params
-   "{effect, visible?, blend?, opacity?, name?, filter?: id from filter.list (a filter effect only: swaps its type, keeping position, blend and opacity; its current id edits it in place), generator?: kind (a generator effect only: changes kind in place), level?, softness?, noise?, noiseScale?, offset?, invert?, blur?, balance?, contrast?, resolution?, customResolution?, resolutionFactor?, input?: mesh map id + one of inputImage?, inputValue?, inputAnchor?, inputBaked?: true (a generator), mode?, sizes?, microAnchor?: id|null, microAmount?, value?, anchor?, anchorChannel?, inLow?, inHigh?, gamma?, outLow?, outHigh?, tolerance?, colors?: [[r,g,b], ...] (a color selection's ID colors), filter parameters (see effect.add.filter)}",
+   "{effect, visible?, blend?, opacity?, channel?: the content channel blend and opacity set (default: every channel), name?, filter?: id from filter.list (a filter effect only: swaps its type, keeping position, blend and opacity; its current id edits it in place; \"none\" empties it), channels?: {channelId: bool} a content effect's channels on or off, divider?: 1|10|100|1000 (warp, slope blur: divides the intensity), generator?: kind (a generator effect only: swaps its kind in place, keeping the shared settings and the inputs it reads; its own controls start from that kind's defaults), wear, section and light controls (see effect.add.generator), level?, softness?, noise?, noiseScale?, offset?, invert?, blur?, balance?, contrast?, resolution?, customResolution?, resolutionFactor?, input?: mesh map id, texture, grunge, microHeight, microNormal or image + one of inputImage?, inputValue?, inputAnchor?, inputBaked?: true (a generator), mode?, sizes?, microAnchor?: id|null (the Micro Height reads that anchor point; null empties it), microAmount?, value?, uniform?: 0..1 (a mask fill reads that value, whatever its source), procedural?: kind (a mask fill) with scale?, seed?, contrast?, balance?, invert?, resolution?, tile?, tileDefaults? (alone, they edit its pattern), image?: resource name (a fill's source), projection?: uv|triplanar|planar|spherical|cylindrical, scale?, rotation?, offset?, axis?, sharpness? (a fill effect's projection; while it reads a pattern, scale is the pattern's), anchor?, anchorChannel?, inLow?, inHigh?, gamma?, outLow?, outHigh?, affects?, clamp? (levels), tolerance?, left?, op?, right?, compareChannel?, hardness? (compare; value is its constant), colors?: [[r,g,b] linear, ...] (a color selection's ID colors, may be empty), output?, background?: transparent | black | white | gray, idMap?: an image resource name read as the ID map, null for the texture set's ID mesh map (a color selection; tolerance and hardness too), filter parameters (see effect.add.filter)}",
    :source "crates/engine/src/mask_cmds.rs"}
   {:id "export.plan",
    :label "List export outputs",
    :params
-   "{preset?: name or preset object, ts?, format?, bitDepth?, size?, colorSpace?} → [{ts, map, file, format, bitDepth, warnings}]",
+   "{preset?: name or preset object, ts?, format?, bitDepth?, dithering?, size?, colorSpace?, maps?} → [{ts, map, file, tile: UV tile number or null, udimPattern: file pattern with <UDIM> or null, format, bitDepth, dithering, size (width), height, sourceSize, sourceHeight, warnings, layers: [{map, name}] (a PSD's maps, top first)}] (keeps the first file per case-insensitive name, warns about later duplicates, and rejects file and folder conflicts)",
    :source "crates/engine/src/file_cmds.rs"}
   {:id "export.preset.get",
    :label "Get an export preset",
    :params
-   "{name} → {name, maps: [{file, format, bit_depth, channels}]}",
+   "{name} → {name, maps: [{file, format, bit_depth, channels, inverted?: [dest, ...]}]}",
    :source "crates/engine/src/preset_cmds.rs"}
   {:id "export.preset.remove",
    :label "Remove a user export preset",
@@ -268,12 +441,17 @@
   {:id "export.preset.save",
    :label "Save a user export preset",
    :params
-   "{preset: {name, maps}, unique?: true = add \" 2\", \" 3\"… on a name clash instead of failing, rename?: name of the user preset this one replaces} → {name}",
+   "{preset: {name, maps (a map may list `inverted` destinations such as [\"R\"] to write 1 minus the value)}, unique?: true = add \" 2\", \" 3\"… on a name clash instead of failing, rename?: name of the user preset this one replaces} → {name}",
    :source "crates/engine/src/preset_cmds.rs"}
   {:id "export.presets",
    :label "Export presets",
    :params "{} → [{name, maps, builtin}]",
    :source "crates/engine/src/preset_cmds.rs"}
+  {:id "export.preview",
+   :label "Preview an output map",
+   :params
+   "{map: index into the preset's maps, side?: px (default 128, at most 512), plus the params of export.plan (the first texture set `ts` names)} → {width, height, channels: [\"R\", ...], pixels: [8-bit values as an sRGB file stores them, channels interleaved, row by row]}, or null when the texture set writes no file for the map",
+   :source "crates/engine/src/file_cmds.rs"}
   {:id "file.changeMesh",
    :label "Change mesh",
    :params
@@ -286,22 +464,27 @@
   {:id "file.exportMesh",
    :label "Export Mesh...",
    :params
-   "{path: .obj, .glb, .usda, .usdc or .usdz file, format?: obj|glb|usda|usdc|usdz (default: from the extension, else obj); obj writes its .mtl and textures, usda/usdc their textures, next to the file} → {path, textures?}",
+   "{path: .obj, .glb, .usda, .usdc or .usdz file, format?: obj|glb|usda|usdc|usdz (default: from the extension, else obj), recomputeNormals?: bool (default false: smooth area-weighted normals replace the stored normals on the exported copy only); obj writes its .mtl and textures, usda/usdc their textures, next to the file} → {path, textures?}",
    :source "crates/engine/src/file_cmds.rs"}
   {:id "file.exportTextures",
    :label "Export textures",
    :params
-   "{dir, preset?: built-in or user preset name, or a preset object {name, maps}, ts?: index|\"all\", format?: png|jpg|tga|tif|exr|..., bitDepth?, padding?: none|dilation|dilationDefault|infinite, dilation?: px, size?: px, normalFormat?: openGl|directX, colorSpace?: sRGB (default for 8/16-bit files)|Linear Rec.709 (default for exr, hdr)|ACEScg|ACES2065-1 (colour maps are converted, data maps never are; 8/16-bit files clamp to 0-1; a chosen space is also recorded in the colour maps: an ICC profile in PNG, JPEG, TIFF and WebP, the chromaticities in EXR; TGA, BMP and HDR can't hold one and warn), materialX?: bool (also write a .mtlx OpenPBR material per texture set; needs the \"OpenPBR (separate maps)\" preset)}",
+   "{dir, preset?: built-in or user preset name, or a preset object {name, maps}, ts?: index|[indexes]|\"all\", format?: bmp|jpeg|jng|pgm|png|targa|tiff|hdr|exr|webp|psd (or the extension; the maps written as psd are the layers of one <mesh>_<texture set>.psd per texture set and UV tile, which the USD asset and MaterialX don't read), bitDepth?: 8|16|32 (32 is float for tiff, hdr and exr; 16 is half float for exr), dithering?: bool (8-bit files), padding?: none|dilation|dilationDefault|diffusion|infinite, dilation?: px, size?: px, normalFormat?: openGl|directX, maps?: [{map: index into the preset's maps, enabled?: bool (false leaves the map out), format?, bitDepth?, dithering?, size?: px (wins over `size`)}] (per map file type, bit depth and size), colorSpace?: sRGB (default for 8/16-bit files)|Linear Rec.709 (default for exr, hdr)|ACEScg|ACES2065-1 (colour maps are converted, data maps never are; 8/16-bit files clamp to 0-1; a chosen space is also recorded in the colour maps: an ICC profile in PNG, JPEG, TIFF and WebP, the chromaticities in EXR; TGA, BMP, HDR, JNG, PGM and PSD exports warn about missing metadata), reservedNames?: [file names or UDIM patterns] (from earlier commands of the same export, compared ignoring case), materialX?: bool (also write an OpenPBR .mtlx per texture set, reusing compatible OpenPBR maps and writing dedicated textures for the remaining inputs), usdAsset?: true|[export params, one object per texture set (not empty)] (also write <mesh>.usd, a binary USD file, next to the textures: the whole mesh, a UsdPreviewSurface material per texture set whose inputs read the files the export wrote with its output template (base color, roughness, metallic, normal, emissive, opacity, clear coat; packed maps read their own channels); a texture set outside the export has none; true takes this command's ts, options and reservedNames, a list gives each texture set's own `ts`, options and `reservedNames`, a file the texture export skipped is not read, the export window sends it with the last command; a failure is a warning), shaderParameters?: true|[texture set indexes] (also write <project>_shaders.json: the shader's model and settings and the texture sets using it; true lists this command's ts, the export window sends every set of the export with the last command; a failure is a warning)} → {files, warnings, materialUdimPatterns?}",
    :source "crates/engine/src/file_cmds.rs"}
   {:id "file.importMaterialX",
    :label "Import MaterialX material...",
    :params
    "{path: a .mtlx file, material?: the surfacematerial to read (default: the first), name?: layer name} → {layer, material, channels, resources, warnings}: one fill layer with the material's textures (read from the file's folder) and values; open_pbr_surface, standard_surface and gltf_pbr are read",
    :source "crates/engine/src/materialx_cmds.rs"}
+  {:id "file.importPbrFolder",
+   :label "Import PBR texture folder...",
+   :params
+   "{path: a folder or .zip of PBR maps, or files: [paths], name?: layer name, normalFormat?: auto|openGl|directX (auto: from _gl/_dx in the name, else openGl; a value forces it), projection?: uv|triplanar|planar..., scale?, choose?: {map id: file} for maps with several candidates} → {layer, name, maps, candidates, normalFormat, channels, resources, ignored, warnings}: one fill layer; maps are found by file name (baseColor, roughness, glossiness, metallic, normal, height, ambientOcclusion, emissive, opacity, orm); packed ORM is split, glossiness inverted",
+   :source "crates/engine/src/pbr_cmds.rs"}
   {:id "file.new",
    :label "New project from a mesh file",
    :params
-   "{mesh: path to .glb/.gltf/.fbx/.dae/.usd/.usda/.usdc/.usdz/.abc/.obj/.ply/.stl, resolution?: 2048, name?, uvTiles?: bool (UDIM; default: when the UVs leave tile 1001), template?: project template name}",
+   "{mesh: path to .glb/.gltf/.fbx/.dae/.usd/.usda/.usdc/.usdz/.abc/.obj/.ply/.stl, resolution?: 2048, name?, uvTiles?: bool (UDIM; default: when the UVs leave tile 1001), rebuildUvs?: bool (default false: auto-unwrap where needed), template?: project template name, importCameras?: bool (default true: keep the cameras stored in the file)}",
    :source "crates/engine/src/file_cmds.rs"}
   {:id "file.open",
    :label "Open...",
@@ -325,22 +508,43 @@
    :params "{path}",
    :source "crates/engine/src/file_cmds.rs"}
   {:id "file.saveCopy",
-   :label "Save a copy...",
+   :label "Save as copy...",
    :params "{path}",
    :source "crates/engine/src/file_cmds.rs"}
+  {:id "file.scanPbrFolder",
+   :label "Scan PBR texture folder",
+   :params
+   "{path | files, name?, normalFormat?, choose?, projection?, scale?} → {name, maps, candidates, normalFormat, channelsAvailable, ignored}: native paths only; validates import options without decoding or changing the project",
+   :source "crates/engine/src/pbr_cmds.rs"}
   {:id "filter.list",
    :label "List filters",
    :params
-   "{} — the filter library: id, label, group, whether masks take it, default parameters",
+   "{} — the filter library: id, label, group, whether masks take it, default parameters, what it does (description) and its tags",
    :source "crates/engine/src/filter_lib.rs"}
+  {:id "folder.contents.reset",
+   :label "Reset folder contents",
+   :params
+   "{layer?: folder (default selected)} — drop the folder's Scale and Rotation: every fill inside back to its own, and put back the seeds its Randomize seeds changed (a seed changed since, or a layer moved out, keeps its own), in one undo step",
+   :source "crates/engine/src/folder_cmds.rs"}
+  {:id "folder.contents.set",
+   :label "Folder contents",
+   :params
+   "{layer?: folder (default selected), scale?: 0.01..100 multiplying every fill's tiling inside, rotation?: degrees added to every fill's angle inside (wrapped to -180..180), merge?} — relative to each fill's own and never written into the fills; one undo step",
+   :source "crates/engine/src/folder_cmds.rs"}
+  {:id "folder.randomizeSeeds",
+   :label "Randomize seeds",
+   :params
+   "{layer?: folder (default selected)} — a new seed for every pattern, generator and noise filter inside the folder (fills, masks, effects, nested folders; instanced sources stay), in one undo step; seeds that were equal stay equal; the folder keeps each seed's value from before so its Contents reset can put it back. Returns {seeds: how many changed}",
+   :source "crates/engine/src/folder_cmds.rs"}
   {:id "layer.add.decal",
    :label "Add decal",
    :params
-   "{image: resource name, channel?: a channel id (default baseColor) | \"mask\" (a new fill layer masked by the image's gray), x?, y?: viewport pixels (default: the view center; a point on another texture set selects it), viewport?: [w,h] | position?: [x,y,z], normal?: [x,y,z] (on the selected texture set), up?: [x,y,z] (the image's up; default the view's up, or the view direction when that is along the normal), size?: height | [w,h] (world units; default a quarter of the mesh), rotation?: degrees, depth?, name?} → {layer, decal, maskEffect: the mask fill effect holding the image with channel \"mask\", else null} — a fill layer projecting the image from a frame placed on the surface; seen from the front, the image reads the right way round",
+   "{image: resource name, channel?: a channel id (default baseColor) | \"mask\" (a new fill layer masked by the image's gray), x?, y?: viewport pixels (default: the view center; a point on another texture set selects it), viewport?: [w,h] | position?: [x,y,z], normal?: [x,y,z] (on the selected texture set), up?: [x,y,z] (the image's up; default the view's up, or the view direction when that is along the normal), size?: height | [w,h] (world units; default a quarter of the mesh), keepProportions?: true makes the height follow the width by the image's aspect, flipU?, flipV?: mirror the image left to right / top to bottom inside the frame, rotation?: degrees, depth?, symmetry?: x|y|z|off (also place a mirrored copy across the mesh center, perpendicular to that axis; it follows this decal), symmetryFlip?: none|u|v (flip the copy's image on top of the reflection), symmetryOffset?: world units from the mesh center along the axis to the mirror plane (default 0, within the mesh), name?} → {layer, decal, maskEffect: the mask fill effect holding the image with channel \"mask\", else null} — a fill layer projecting the image from a frame placed on the surface; seen from the front, the image reads the right way round",
    :source "crates/engine/src/decal_cmds.rs"}
   {:id "layer.add.fill",
    :label "Add fill layer",
-   :params "{name?, color?, roughness?, metallic?}",
+   :params
+   "{name?, color?: [r,g,b] linear or \"#rrggbb\" sRGB, roughness?, metallic?}",
    :source "crates/engine/src/layer_cmds.rs"}
   {:id "layer.add.group",
    :label "Add folder",
@@ -360,6 +564,11 @@
    :params
    "{layer?, channel?: id|all, mode?, opacity?: 0..1, enabled?}",
    :source "crates/engine/src/layer_cmds.rs"}
+  {:id "layer.blending.set",
+   :label "Set blending of several channels",
+   :params
+   "{layer?, channels: {<channel id>: {mode?, opacity?: 0..1}}} (only channels the layer has enabled; one undo step)",
+   :source "crates/engine/src/layer_cmds.rs"}
   {:id "layer.colorTag",
    :label "Set layer color tag",
    :params "{layer?, tag?: 0..7 (absent clears)}",
@@ -375,30 +584,56 @@
   {:id "layer.decal.set",
    :label "Edit decal",
    :params
-   "{layer? | effect?: a mask fill effect id (a decal placed as a mask; with `layer`, it must be in that layer), x?, y?, viewport? | position?, normal? (re-place it on its own texture set), up?: [x,y,z], size?: height | [w,h], rotation?: degrees, offset?: [right, up] (world units from where it was placed), depth?, image?: replaces the image in the channel or mask it was placed in, merge?: true continues the previous Edit decal undo step (drags)}",
+   "{layer? | effect?: a mask fill effect id (a decal placed as a mask; with `layer`, it must be in that layer) — any fill with a planar or warp projection: moves the frame it projects from (an axis planar is first placed as the frame it projects from, reading images exactly as before; a warp keeps its corners), x?, y?, viewport? | position?, normal? (re-place it on its own texture set), up?: [x,y,z] (default: the decal's up carried along when it moves onto a surface facing another way), size?: height | [w,h], keepProportions?: true keeps the image's aspect (the current ratio without an image): a height sets the width, a [w,h] pair or no size sets the height from the width, flipU?, flipV?: mirror the image left to right / top to bottom inside the frame, rotation?: degrees, offset?: [right, up] (world units from where it was placed), depth?: world units (a warp: its Projection Depth becomes this over the frame's longer side), frameOffset?: [x, y, z] (the frame's centre in mesh radii from the mesh's centre), frameRotation?: [x, y, z] degrees (its turn: unturned it faces +Z with +Y up), frameScale?: [width, height, reach] (in mesh diagonals; reach = how far it projects in front of and behind it, a warp's Projection Depth times its longer side) — the frame as the 3D projection settings show it, applied before the other fields; any projector turn or scale is first folded into the frame (it lands the same); refused: an axis planar reading a procedural (placing it would move the pattern) and, under backface culling with an uneven or mirrored projector scale, placing an axis planar or the frame fields (even the scale out or turn culling off), symmetry?: x|y|z|off, symmetryFlip?: none|u|v, symmetryOffset? (the mirrored copy; the flip and offset alone keep the axis), image?: replaces the image in the channel or mask it was placed in, merge?: true continues the previous Edit decal undo step (drags); a call that changes nothing adds no undo step}",
    :source "crates/engine/src/decal_cmds.rs"}
   {:id "layer.duplicate",
    :label "Duplicate layer(s)",
-   :params "{layer?}",
+   :params
+   "{layer?, layers?: [id] (wins over `layer`)} — default: every selected layer",
    :source "crates/engine/src/layer_cmds.rs"}
+  {:id "layer.fill.copyChannel",
+   :label "Copy channel settings",
+   :params "{layer? | effect?: content fill effect id, from, to}",
+   :source "crates/engine/src/layer_cmds.rs"}
+  {:id "layer.fill.material",
+   :label "Set fill material",
+   :params
+   "{layer? | effect?: content fill effect id, material: built-in material id (not a smart material) | null (back to the channels' defaults)} — sets every channel the material writes, turns those channels on and the others off; the projection stays; linked fills are rejected",
+   :source "crates/engine/src/fill_material_cmds.rs"}
   {:id "layer.fill.projection",
    :label "Set fill projection",
    :params
-   "{layer? | effect?: content fill effect id, projection?: uv|triplanar|planar|spherical|cylindrical (default: the current one), scale?: number | [u, v] (uv), rotation?: degrees (uv), offset?: [u, v] (uv) | [x, y, z] (triplanar, planar), sharpness?: 1..64 (triplanar), axis?: 0|1|2 (planar, cylindrical)} — what is not given keeps its value",
+   "{layer? | effect?: content or mask fill effect id, projection?: uvTile (Fill (Match per UV Tile))|uv|triplanar|planar|spherical|cylindrical|warp (default: the current one; a new warp's frame sits around the mesh, seen from the front), tiling?: number | [u, v] (UV transformations except on uvTile; uv: same as scale), rotation?: degrees (UV transformations), uvOffset?: [u, v] (UV transformations of a 3D projection), scale?: number | [u, v] (uv: the tiling; 3D projections but warp: one number), offset?: [u, v] (uv) | [x, y, z] (3D projections but warp; a warp is placed by its frame with layer.decal.set, and refuses either), projectorRotation?: [x, y, z] degrees, projectorScale?: number | [x, y, z] (3D projection settings; a negative axis mirrors it), shapeCrop?: cropped|extendsOutside (3D projections), backfaceCulling?: bool, backfaceAngle?: degrees, backfaceHardness?: 0..1 (planar, cylindrical), depthCulling?: bool, depthCullingHardness?: 0..1 (planar, warp; surfaces hidden from the projector behind others get none of it; new planar and warp projections start with it on at 0.75), sharpness?: 1..64 (triplanar), warpCorners?: [[x, y] × 4] (warp: top left, top right, bottom right, bottom left, across and up in frame sizes from its centre; unpulled = ±0.5), projectionDepth?: lengths of the frame's longer side it reaches in front of and behind it when cropped (warp), angle?: 1..360 degrees one repeat spans (cylindrical), axis?: 0|1|2 (planar, cylindrical), filtering?: bilinearHq|bilinearSharp|nearest (how images are read), wrap?: repeat|repeatHorizontally|repeatVertically|none (past the 0..1 tile; not tri-planar), symmetry?: bool (copies of a 3D projection; UV projections have none), symmetryType?: mirror|radial, symmetryAxis?: 0|1|2 or x|y|z (the mirror plane's normal or the turning axis), flipCopy?: [u, v] (turn the copies' images over), axisPosition?: number | [x, y, z] (where the plane or axis passes, -1..1 mesh radii from the mesh's centre), symmetryCount?: 2..64 (radial copies, the original included), angleSpan?: 1..360 degrees (radial copies spread over it; 360 spaces them evenly)} — what is not given keeps its value",
    :source "crates/engine/src/layer_cmds.rs"}
+  {:id "layer.fill.resetFrame",
+   :label "Reset frame",
+   :params
+   "{layer? | effect?: content or mask fill effect id, keepCorners?: bool} — refit the warp's frame around the mesh. With `keepCorners: true`, also reset the projector's rotation and scale and keep the corners; otherwise reset the corners. Projection Depth, crop, and culling stay",
+   :source "crates/engine/src/warp_cmds.rs"}
+  {:id "layer.fill.resetProjection",
+   :label "Reset fill settings",
+   :params
+   "{layer? | effect?: content or mask fill effect id} — the Fill section back to a new fill's in one undo step: the same projection kind with its defaults (tiling 1, no offset or rotation, a planar or warp frame stays where it is placed, a warp's corners unpulled), the default filtering, wrap and scale mode (symmetry, sources and material stay)",
+   :source "crates/engine/src/fill_reset_cmds.rs"}
   {:id "layer.fill.set",
    :label "Set fill source",
    :params
-   "{layer? | effect?: content fill effect id, channel, color?|value?|procedural?: kind, scale?, seed?, contrast?, balance?, invert?, low?, high?|image?, normalFormat?: openGl|directX (the image's normal map convention; alone, it changes the channel's image)|anchor?: anchor effect id, anchorChannel?, enabled?, solo?: true (this channel on, every other one off)}",
+   "{layer? | effect?: content fill effect id | mask fill effect id (one grayscale source: no channel, enabled, solo or normalFormat), channel, color?: ([r,g,b] linear or \"#rrggbb\" sRGB)|value?|procedural?: kind, scale?, seed?, contrast?, balance?, invert?, low?, high? (the same kind keeps what is not given), resolution?: auto|textureSet|uvTile|custom, customResolution?, resolutionFactor?: -3..3, tile?: {Tile Generator settings in camelCase, as project.inspect shows them}, tileDefaults?: true (alone, they edit the channel's pattern)|image?|alpha?: library alpha id or name (its picture becomes a project image, normally alpha_<id>.png), normalFormat?: openGl|directX (the image's normal map convention; alone, it changes the channel's image)|anchor?: anchor effect id, anchorChannel?, colors?: gradient map of a color channel's procedural or anchor, 1 to 16 colors dark to light ([r, g, b] linear or \"#rrggbb\" sRGB; [] removes it; absent keeps it; alone, it changes the channel's source)|gradientMap?: true (turns the color stops on from the channel's current procedural or anchor: a procedural's low, their midpoint and high; an anchor's black, gray and white; stops already there stay), enabled?, solo?: true (this channel on, every other one off)} | {effect: filter effect id, input: image input id (distanceMap, customNoise), value?|procedural?|image?|alpha?|anchor? as a mask fill's source, or clear: true (back to its default gray)}",
    :source "crates/engine/src/layer_cmds.rs"}
   {:id "layer.flatten",
    :label "Flatten layer",
    :params
-   "{layer?} — a fill or masked paint layer becomes a plain paint layer",
+   "{layer?} — a fill or masked paint layer becomes a plain paint layer; a folder becomes a new fill layer above it holding one image per channel (its mask baked into a painted mask) and is hidden",
+   :source "crates/engine/src/layer_ops.rs"}
+  {:id "layer.flattenInstances",
+   :label "Flatten all instances",
+   :params
+   "{layer?: a layer or one of its instances} → {layers} — every instance of the layer, in every texture set, flattened as `layer.flatten` does (a layer instance becomes a plain paint layer, a folder instance a new fill layer above it), in one undo step; the layer itself stays as it is",
    :source "crates/engine/src/layer_ops.rs"}
   {:id "layer.group",
    :label "Group layer(s)",
-   :params "{layer?}",
+   :params
+   "{layer?, layers?: [id] (wins over `layer`)} — default: every selected layer",
    :source "crates/engine/src/layer_cmds.rs"}
   {:id "layer.instance",
    :label "Create instance",
@@ -410,6 +645,11 @@
    :params
    "{layer?, copy?: bool} — a linked instance of the layer on top of every other texture set (`copy`: independent copies)",
    :source "crates/engine/src/layer_ops.rs"}
+  {:id "layer.layersAt",
+   :label "Layers under the cursor",
+   :params
+   "{x, y, viewport?: [w,h]} a point on the mesh — {layers: [{layer, name, channels}]}: the layers laying something down there in the shown channels, top first, each with the channels it changes there (R + click lists them)",
+   :source "crates/engine/src/layer_cmds.rs"}
   {:id "layer.list",
    :label "List layers",
    :params "{ts?}",
@@ -417,19 +657,25 @@
   {:id "layer.move",
    :label "Move layer",
    :params
-   "{layer?, index?} | {layer?, above?: id|null, inside?: bool} | {layer?, delta: ±n}",
+   "{layer? | layers?: [id], index?} | {layer? | layers?: [id], above?: id|null, inside?: bool} | {layer?, delta: ±n}",
    :source "crates/engine/src/layer_cmds.rs"}
   {:id "layer.paste",
    :label "Paste layer(s)",
    :params "{} — above the selection, in the active texture set",
    :source "crates/engine/src/layer_ops.rs"}
   {:id "layer.pasteInstance",
-   :label "Paste as instance",
+   :label "Paste layer as instance",
    :params "{} — an instance of the copied layer above the selection",
    :source "crates/engine/src/instance_cmds.rs"}
+  {:id "layer.pickAt",
+   :label "Pick layer under the cursor",
+   :params
+   "{x, y, viewport?: [w,h], layer?} a point on the mesh — selects the top layer laying something down there in the shown channels, or `layer`, refused when it lays nothing down there (R + click)",
+   :source "crates/engine/src/layer_cmds.rs"}
   {:id "layer.remove",
    :label "Remove layer(s)",
-   :params "{layer?}",
+   :params
+   "{layer?, layers?: [id] (wins over `layer`)} — default: every selected layer",
    :source "crates/engine/src/layer_cmds.rs"}
   {:id "layer.rename",
    :label "Rename layer",
@@ -437,7 +683,8 @@
    :source "crates/engine/src/layer_cmds.rs"}
   {:id "layer.select",
    :label "Select layer",
-   :params "{layer, target?: content|mask|<effect id>}",
+   :params
+   "{layer, target?: content|mask|<effect id>} | {layer, toggle: true} (Ctrl+click: add or take out one layer) | {layer, range: true} (Shift+click: the rows from the last clicked layer) | {all: true} (every shown row of the active texture set, folder rows and the layers of open folders included) | {layers: [id], layer?} (select several; `layer` is the active one)",
    :source "crates/engine/src/layer_cmds.rs"}
   {:id "layer.set",
    :label "Set layer properties",
@@ -446,16 +693,28 @@
    :source "crates/engine/src/instance_cmds.rs"}
   {:id "layer.visible",
    :label "Toggle layer visibility",
-   :params "{layer?, visible?}",
+   :params
+   "{layer?, layers?: [id], visible?} — default: every selected layer; with `layers`, `layer` is the one the others follow",
    :source "crates/engine/src/layer_cmds.rs"}
+  {:id "mask.add.bitmap",
+   :label "Add bitmap mask",
+   :params
+   "{layer?, image: image resource name | alpha: library alpha id or name (its picture becomes the image resource alpha_<id>.png), projection? (see effect.add.fill)} → {effect} — a mask fill reading the image's gray, in the layer's mask (a new black one if it has none); selected",
+   :source "crates/engine/src/add_mask_cmds.rs"}
   {:id "mask.add.black",
    :label "Add black mask",
    :params "{layer?}",
    :source "crates/engine/src/mask_cmds.rs"}
   {:id "mask.add.colorSelection",
    :label "Add mask with color selection",
-   :params "{layer?, color?: [r,g,b] ID color, tolerance?}",
+   :params
+   "{layer?, color?: a first ID color as [r,g,b] linear or \"#rrggbb\" sRGB (default: none, pick them with effect.colorSelection.pick), tolerance?} → {effect} (in the layer's mask, a new black one if it has none; selected)",
    :source "crates/engine/src/mask_cmds.rs"}
+  {:id "mask.add.heightCombination",
+   :label "Add mask with height combination",
+   :params
+   "{layer?} → {effect} — a compare mask (this layer's height greater than the layers below it, hardness 0.9) in the layer's mask (a new one if it has none); selected. The layer's height channel, if it has one, blends Normal",
+   :source "crates/engine/src/add_mask_cmds.rs"}
   {:id "mask.add.white",
    :label "Add white mask",
    :params "{layer?}",
@@ -464,6 +723,16 @@
    :label "Clear mask",
    :params "{layer?}",
    :source "crates/engine/src/mask_cmds.rs"}
+  {:id "mask.copy",
+   :label "Copy mask",
+   :params
+   "{layer?} — the mask the layer draws with (an instance's source mask until it has its own), with its painted pixels",
+   :source "crates/engine/src/mask_clipboard.rs"}
+  {:id "mask.export",
+   :label "Export mask to file...",
+   :params
+   "{layer?, path: .png file} → {files}. Writes the evaluated mask as a 16-bit grayscale PNG at the texture set's resolution, black outside the mesh and oriented like the exported textures. A UV-tiled set writes one file per tile with the tile number before the extension (mask.1001.png). A layer without an enabled mask is an error",
+   :source "crates/engine/src/mask_export.rs"}
   {:id "mask.invert",
    :label "Invert mask",
    :params "{layer?}",
@@ -472,13 +741,24 @@
    :label "Invert mask background",
    :params "{layer?}",
    :source "crates/engine/src/mask_cmds.rs"}
+  {:id "mask.paste",
+   :label "Paste mask",
+   :params
+   "{layer?} — the copied mask replaces the layer's own mask (an instance gets its own), painted pixels resampled to the layer's texture set; one undo step",
+   :source "crates/engine/src/mask_clipboard.rs"}
   {:id "mask.remove",
    :label "Remove mask",
    :params "{layer?}",
    :source "crates/engine/src/mask_cmds.rs"}
   {:id "mask.smart.apply",
    :label "Apply smart mask",
-   :params "{name: smart mask id or label, layer?}",
+   :params
+   "{name: smart mask id or label, layer?} or {path: .tcmask file, layer?}",
+   :source "crates/engine/src/smart_masks.rs"}
+  {:id "mask.smart.create",
+   :label "Create smart mask",
+   :params
+   "{layer?, path: .tcmask file, name?} — saves the layer's mask (all effects, parameters, painted pixels and images) as a user smart mask",
    :source "crates/engine/src/smart_masks.rs"}
   {:id "mask.smart.list",
    :label "List smart masks",
@@ -486,27 +766,37 @@
    :source "crates/engine/src/smart_masks.rs"}
   {:id "mask.toggle",
    :label "Toggle mask",
-   :params "{layer?, enabled?}",
+   :params "{layer?, enabled?} — defaults to the selected layer",
    :source "crates/engine/src/mask_cmds.rs"}
   {:id "material.apply",
    :label "Add smart material",
    :params
-   "{material: id or label, above?: layer id, inside?: bool, index?: n} — above the selection by default; `above` (+ `inside` for a folder) or `index` in the top-level stack (0 = bottom) place it",
+   "{material: id or label, above?: layer id, inside?: bool, below?: layer id, top?: true, index?: n} — above the selection by default; `above` (+ `inside` for a folder), `below`, `top` or `index` in the top-level stack (0 = bottom) place it",
    :source "crates/engine/src/project_cmds.rs"}
   {:id "material.link.cook",
    :label "Re-cook MaterialCraft material",
    :params
-   "{layer?} — re-cooks a MaterialCraft material layer at its texture set's resolution with the set's baked mesh maps",
+   "{layer?} — re-cooks a MaterialCraft material layer at its picked resolution (default: the texture set's) with the set's baked mesh maps",
+   :source "crates/engine/src/link_cmds.rs"}
+  {:id "material.link.map",
+   :label "Map material channel",
+   :params
+   "{layer?, channel, output} — makes a channel of a MaterialCraft material layer read another output of the material (an output id such as \"roughness\")",
    :source "crates/engine/src/link_cmds.rs"}
   {:id "material.link.preset",
    :label "Apply material preset",
    :params
    "{layer?, name, cook?: true} — applies a preset of a MaterialCraft material layer",
    :source "crates/engine/src/link_cmds.rs"}
+  {:id "material.link.resolution",
+   :label "Set material resolution",
+   :params
+   "{layer?, relative: -3..3 | fixed: 128..8192 (power of two), cook?: true} — the size a MaterialCraft material layer cooks at: the texture set's resolution times 2^relative (0 = the texture set's), or fixed pixels across",
+   :source "crates/engine/src/link_cmds.rs"}
   {:id "material.link.saveSource",
    :label "Save MaterialCraft package",
    :params
-   "{layer?, path} — writes the MaterialCraft source (.mcraft or .sbs) behind a material layer",
+   "{layer?, path} — writes the MaterialCraft source (.mcmat, .mcraft or .sbs) behind a material layer",
    :source "crates/engine/src/link_cmds.rs"}
   {:id "material.link.set",
    :label "Set material parameter",
@@ -520,12 +810,17 @@
   {:id "material.load",
    :label "Add smart material from file",
    :params
-   "{path: .tcmat smart material, .mcmat MaterialCraft material or .mcraft package, above?: layer id, inside?: bool, index?: n} — above the selection by default, or placed like material.apply",
+   "{path: .tcmat smart material, .mcmat MaterialCraft material or .mcraft package, above?: layer id, inside?: bool, below?: layer id, top?: true, index?: n} — above the selection by default, or placed like material.apply",
    :source "crates/engine/src/material_lib.rs"}
   {:id "material.save",
    :label "Create smart material",
    :params "{layer?, path: .tcmat file, name?}",
    :source "crates/engine/src/material_lib.rs"}
+  {:id "path.corner",
+   :label "Toggle path corner",
+   :params
+   "{index?: point (default: the selected point), corner?: bool (default: toggle)} — makes a control point of the Path tool's curve a corner (the curve turns sharply there) or smooth again; one undo step per change, repainting the edited path at once",
+   :source "crates/engine/src/path_tool.rs"}
   {:id "path.edit",
    :label "Edit path",
    :params
@@ -536,6 +831,16 @@
    :params
    "{effect: path sublayer id, index: path index} — removes a stored path and repaints its sublayer",
    :source "crates/engine/src/path_tool.rs"}
+  {:id "project.autosave.discard",
+   :label "Discard autosave copy",
+   :params
+   "{path: a copy in the autosave folder, dir?: that folder (default: the app's own), ifVersion?: the recovery selection's version}: delete the copy and its record",
+   :source "crates/engine/src/autosave_cmds.rs"}
+  {:id "project.autosaves",
+   :label "List autosave copies",
+   :params
+   "{dir?: the autosave folder (default: the app's own)} → {copies: [{path, name, modified: RFC 3339 UTC, savedProject: the project file it was made from, or null for an unsaved project or an unknown one, newer: true while the copy may hold work that file lacks, session: the app run that wrote it, or null}]}, newest first",
+   :source "crates/engine/src/autosave_cmds.rs"}
   {:id "project.inspect",
    :label "Inspect project",
    :params "{}",
@@ -545,6 +850,11 @@
    :params
    "{mesh?: material_ball|sphere|cube|rounded_cube|cylinder|torus|plane|crate|udim_plane, resolution?: 1024 (or the template's), name?, uvTiles?: bool (UDIM; default: when the UVs leave tile 1001), template?: project template name (see project.templates)}",
    :source "crates/engine/src/project_cmds.rs"}
+  {:id "project.rename",
+   :label "Rename project",
+   :params
+   "{name: 1-128 characters without control characters} — the name `$project` stands for in export file names; the project file keeps its own name",
+   :source "crates/engine/src/project_cmds.rs"}
   {:id "project.sample",
    :label "Open sample project",
    :params "{}",
@@ -552,31 +862,67 @@
   {:id "project.template.save",
    :label "Save project settings as template",
    :params
-   "{name} → {name, path?}: the current project's channels (active texture set), resolution, normal format and shader settings; replaces a user template of that name",
+   "{name, path? (desktop)} → {name, path?}: save the active set's channels and resolution, normal format and shader settings; replace a user template of that name",
    :source "crates/engine/src/template_cmds.rs"}
   {:id "project.templates",
    :label "Project templates",
    :params
-   "{} → [{name, builtin, resolution, normalFormat, channels: [ids], specGloss}]",
+   "{} → [{name, label, builtin, resolution, normalFormat, channels: [ids], specGloss, iorSpecular}]",
    :source "crates/engine/src/template_cmds.rs"}
+  {:id "resource.export",
+   :label "Export resource",
+   :params "{name, path} — the resource's file as it was imported",
+   :source "crates/engine/src/resource_cmds.rs"}
   {:id "resource.import",
    :label "Import resources",
    :params
-   "{path} — an image file (png, jpg, tga, tif, bmp, webp, exr, hdr)",
+   "{path — an image file (png, jpg, tga, tif, bmp, webp, exr, hdr), prefix?: put in front of the resource name (anything outside A-Z a-z 0-9 _ . - becomes _)}",
    :source "crates/engine/src/resource_cmds.rs"}
   {:id "resource.list",
    :label "List resources",
    :params "{}",
    :source "crates/engine/src/resource_cmds.rs"}
+  {:id "resource.relink",
+   :label "Relink resource",
+   :params
+   "{name: image resource, path — an image file (png, jpg, tga, tif, bmp, webp, exr, hdr)} → {name, path} — the resource takes the file's pixels and follows it from now on",
+   :source "crates/engine/src/resource_update_cmds.rs"}
   {:id "resource.remove",
    :label "Remove resource",
    :params "{name}",
    :source "crates/engine/src/resource_cmds.rs"}
+  {:id "resource.rename",
+   :label "Rename resource",
+   :params
+   "{name, to} — everything that uses the image follows it; `to` keeps the old extension when it has none",
+   :source "crates/engine/src/resource_cmds.rs"}
+  {:id "resource.status",
+   :label "Check resources on disk",
+   :params
+   "{} → {resources: [{name, status: outdated|missing|upToDate|noSource|material, path?, error?}] (outdated first; material: a stored MaterialCraft package), total, outdated}",
+   :source "crates/engine/src/resource_update_cmds.rs"}
   {:id "resource.text",
    :label "Add text",
    :params
-   "{text (lines split at \\n), font?: family (text.fonts; default a common sans-serif), style?: e.g. Bold (default Regular), size?: 8..1024 texels per em (default 256), color?: [r,g,b] linear or \"#rrggbb\" (default white), name?} — draws the text as an image resource with an alpha (white for tool.brush {alpha: {image}}, colored for layer.add.decal)",
+   "{text (lines split at \\n), font?: family (text.fonts; default a common sans-serif), style?: e.g. Bold (default Regular), size?: 8..1024 texels per em (default 256), color?: [r,g,b] linear or \"#rrggbb\" sRGB (default white), name?} — draws the text as an image resource with an alpha (white for tool.brush {alpha: {image}}, colored for layer.add.decal)",
    :source "crates/engine/src/text_cmds.rs"}
+  {:id "resource.update",
+   :label "Update resources",
+   :params
+   "{names?: [resource name] (default: every outdated resource)} → {updated, failed: [{name, error}]} — reads their files again, one undo step",
+   :source "crates/engine/src/resource_update_cmds.rs"}
+  {:id "swatch.add",
+   :label "Add swatch",
+   :params "{color: [r, g, b] (linear 0..1) | \"#rrggbb\"}",
+   :source "crates/engine/src/swatch_cmds.rs"}
+  {:id "swatch.list",
+   :label "Swatches",
+   :params "{}",
+   :source "crates/engine/src/swatch_cmds.rs"}
+  {:id "swatch.remove",
+   :label "Remove swatch",
+   :params "{index}",
+   :source "crates/engine/src/swatch_cmds.rs"}
   {:id "text.fonts",
    :label "List fonts",
    :params
@@ -586,14 +932,22 @@
    :label "Add channel",
    :params "{ts?, channel}",
    :source "crates/engine/src/set_cmds.rs"}
+  {:id "textureSet.channel.format",
+   :label "Set channel format",
+   :params "{ts?, channel, format}",
+   :source "crates/engine/src/set_cmds.rs"}
   {:id "textureSet.channel.remove",
    :label "Remove channel",
    :params "{ts?, channel}",
    :source "crates/engine/src/set_cmds.rs"}
+  {:id "textureSet.channels",
+   :label "Add or remove channels",
+   :params "{ts?, add?: [channel], remove?: [channel], allSets?}",
+   :source "crates/engine/src/set_cmds.rs"}
   {:id "textureSet.inspect",
    :label "Inspect texture set",
    :params
-   "{ts?} → {index, name, resolution, size: [w, h], uvTiles: [UDIM numbers] (empty: no UV tiles), tiles: [{udim, block: [x, y]}], channels, layers, baked, visible, active}",
+   "{ts?} → {index, name, originalName, description, resolution, height, size: [w, h], blockResolution, uvTiles: [UDIM numbers] (empty: no UV tiles), tiles: [{udim, block: [x, y], resolution, bakeEnabled}], channels: [{channel, format, shaded}], layers, parts, baked, visible, normalMixing, aoMixing, heightToNormal, uvPadding, active}",
    :source "crates/engine/src/set_cmds.rs"}
   {:id "textureSet.list",
    :label "List texture sets",
@@ -606,7 +960,7 @@
   {:id "textureSet.meshMap.import",
    :label "Import baked maps",
    :params
-   "{files: [{path, map?: mesh map id}]} → {assigned: [{path, ts, map}], unmatched: [path]} — each image file becomes the mesh map its name names (`Body_ao.png`, `Body_world_normal.png`; or `map`) of the texture set its name starts with (any name when there is one set), read as by textureSet.meshMap.set. A UV-tiled set takes one file per tile, named with the tile number (`Body_ao.1001.png`, `Body_ao.1002.png`). Left out and listed in `unmatched`: files matching no set or map, a second file for one slot or tile, files of a UV-tiled set without one of its tile numbers, and every file of a map missing a tile. One undo step (none when nothing matches); at most 512 files and 2 GiB of file bytes, decoded images and mesh maps; desktop only",
+   "{files: [{path, map?: mesh map id}]} → {assigned: [{path, ts, map}], unmatched: [path]} — each image file becomes the mesh map its name names (`Body_ao.png`, `Body_world_normal.png`; or `map`) of the texture set its name starts with (any name when there is one set), read as by textureSet.meshMap.set. A UV-tiled set takes one file per tile, named with the tile number (`Body_ao.1001.png`, `Body_ao.1002.png`). Left out and listed in `unmatched`: files matching no set or map, a second file for one slot or tile, files of a UV-tiled set without one of its tile numbers, and every file of a map missing a tile. One undo step (none when nothing matches); file bytes, decoded images and mesh maps together stay within the \"Max RAM for file work\" setting; desktop only",
    :source "crates/engine/src/meshmap_import_cmds.rs"}
   {:id "textureSet.meshMap.set",
    :label "Use image as mesh map",
@@ -620,11 +974,13 @@
    :source "crates/engine/src/set_cmds.rs"}
   {:id "textureSet.rename",
    :label "Rename texture set",
-   :params "{ts?, name}",
+   :params
+   "{ts?, name} or {ts?, reset: true} (back to the mesh material's name, `originalName` in inspect)",
    :source "crates/engine/src/set_cmds.rs"}
   {:id "textureSet.resolution",
    :label "Texture set size",
-   :params "{ts?, resolution: 128..8192 (power of two)}",
+   :params
+   "{ts?, resolution: 128..8192 (power of two, texels across), height?: 128..8192 (texels down; default = resolution, a square set)} → {ts, resolution, height}",
    :source "crates/engine/src/set_cmds.rs"}
   {:id "textureSet.select",
    :label "Select texture set",
@@ -633,7 +989,7 @@
   {:id "textureSet.settings",
    :label "Texture set settings",
    :params
-   "{ts?, description?, heightStrength?, normalFormat?: openGl|directX}",
+   "{ts?, description?, heightStrength?, normalMixing?: combine|replace, aoMixing?: multiply|none, heightToNormal?: sharp|smooth, uvPadding?: 3d|2d, normalFormat?: openGl|directX}",
    :source "crates/engine/src/set_cmds.rs"}
   {:id "textureSet.tile.resolution",
    :label "UV tile resolution",
@@ -657,7 +1013,7 @@
   {:id "tool.brush",
    :label "Brush settings",
    :params
-   "{size?: 0..100, flow?: 0..100, opacity?: 0..100, spacing?: 1..1000, hardness?: 0..100, angle?, followPath?, alignment?: tangent|camera, lazy?, jitterSize?, jitterAngle?, jitterFlow?, jitterPosition?, alpha?: procedural name | {image: resource name} | {library: id (alpha.list)}, backfaceCulling?, symmetryOn? (the toolbar toggle; off keeps the settings), symmetryX?, symmetryY?, symmetryZ?, symmetryRadial?: 0..32 copies around symmetryAxis?: x|y|z (default y), symmetryOffset?: [x, y, z] (world units from the mesh center, where the mirror planes and radial axis cross), symmetryAngleSpan?: 0..360 degrees the radial copies spread over, minSize?, smudgeStrength?: 0..100, cloneSource?: composite|layer (what the Clone tool copies), particles?: {enabled?, count?: 1..16, lifetime?: 1..128 steps, gravity?: 0..2}}",
+   "{size?: 0..100, flow?: 0..100, opacity?: 0..100, stampBlending?: normal|lighten|add, spacing?: 1..1000, hardness?: 0..100, angle?, followPath?, alignment?: tangent|camera, lazy?, jitterSize?, jitterAngle?, jitterFlow?, jitterPosition?, alpha?: procedural name | {image: resource name} | {library: id (alpha.list)}, alphaSizeX?: 5..100 and alphaSizeY?: 5..100 (percent of the stamp the alpha fills), alphaRotation?: -360..360 degrees inside the stamp, alphaRoundness?: 0..100 (Round alpha only: 100 circle, 0 square), alphaContrast?: 1..8, alphaInvert?, alphaLibraryParams?: {control: number or null to reset} (see alpha.list), backfaceCulling?, angleFade?: [from, to] degrees 0..90 (culled faces fade out between them), screenSpace? (the size follows the view), stampDepth?: 0.05..4, symmetryOn? (the toolbar toggle; off keeps the settings), symmetryX?, symmetryY?, symmetryZ?, symmetryRadial?: 0..32 copies around symmetryAxis?: x|y|z (default y), symmetryOffset?: [x, y, z] (world units from the mesh center, where the mirror planes and radial axis cross), symmetryAngleSpan?: 0..360 degrees the radial copies spread over, minSize?, sizePressure? (default true: pen pressure shrinks the size towards minSize), smudgeStrength?: 0..100, cloneSource?: composite|layer (what the Clone tool copies), cloneAligned? (default true: the first stroke fixes the offset to the source for the following strokes; false: every stroke starts sampling at the source point)}",
    :source "crates/engine/src/tool_cmds.rs"}
   {:id "tool.click",
    :label "Tool click",
@@ -666,6 +1022,14 @@
    :source "crates/engine/src/tool_cmds.rs"}
   {:id "tool.clone",
    :label "Clone",
+   :params "{}",
+   :source "crates/engine/src/tool_cmds.rs"}
+  {:id "tool.clone.absolute",
+   :label "Clone with fixed source",
+   :params "{}",
+   :source "crates/engine/src/tool_cmds.rs"}
+  {:id "tool.clone.relative",
+   :label "Clone with relative source",
    :params "{}",
    :source "crates/engine/src/tool_cmds.rs"}
   {:id "tool.cloneSource",
@@ -698,7 +1062,7 @@
   {:id "tool.material",
    :label "Tool material",
    :params
-   "{channel, color?|value?, enabled?, solo?: true (paint this channel only)} or {maskValue?: 0..1}",
+   "{channel, color?: ([r,g,b] linear or \"#rrggbb\" sRGB)|value?, enabled?, solo?: true (paint this channel only)} or {maskValue?: 0..1, maskImage?: image resource | null (paint its gray into masks; null = maskValue)} or {material: id or label of a simple material (see material.list, smart: false)} — the brush paints that material's pattern (colour, metallic, roughness, height…, fixed to the surface, its size following the brush size) in the channels that are on; no layer is added, smart materials are refused (add them with material.apply)",
    :source "crates/engine/src/tool_cmds.rs"}
   {:id "tool.paint",
    :label "Paint",
@@ -707,7 +1071,7 @@
   {:id "tool.path",
    :label "Path",
    :params
-   "{points?: [[x,y],...] viewport pixels on the mesh | uvPoints?: [[u,v],...], viewport?: [w,h], closed?, fill?, commit?: bool, clear?: bool} — selects the Path tool and edits its curve; commit adds the path to the selected path sublayer (or a new one), painted with the current brush or filled when closed and filled. While a stored path is edited (path.edit), changes repaint it at once",
+   "{points?: [[x,y],...] viewport pixels on the mesh | uvPoints?: [[u,v],...], corners?: [bool,...] up to one per point (true: the curve turns sharply there; missing entries are smooth; applies to supplied points or the current curve), viewport?: [w,h], closed?, fill?, commit?: bool, clear?: bool} — selects the Path tool and edits its curve; commit adds the path to the selected path sublayer (or a new one), painted with the current brush or filled when closed and filled. While a stored path is edited (path.edit), changes repaint it at once",
    :source "crates/engine/src/path_tool.rs"}
   {:id "tool.polygonFill",
    :label "Polygon fill",
@@ -731,7 +1095,7 @@
    :params "{}",
    :source "crates/engine/src/tool_cmds.rs"}
   {:id "tool.stencil",
-   :label "Projection stencil",
+   :label "Stencil",
    :params
    "{image?: resource name, center?: [x,y] NDC, scale?: 0.01..10, rotation?: degrees, tile?, opacity?, clear?: bool}",
    :source "crates/engine/src/tool_cmds.rs"}
@@ -750,6 +1114,11 @@
    :params
    "{} — mask value becomes 1 − value: switch the brush between adding to and removing from the mask",
    :source "crates/engine/src/tool_cmds.rs"}
+  {:id "view.solo",
+   :label "Solo layer",
+   :params
+   "{layer?: id | null (default: the selected layer; null ends the solo), ignoreMask?: bool (show the layer at full coverage, default false)} → {layer: id | null, ignoreMask}. View only: nothing is saved, exported, baked or put in the undo history",
+   :source "crates/engine/src/solo.rs"}
   {:id "viewport.displayMaterial",
    :label "Display material",
    :params "{}",
@@ -760,7 +1129,13 @@
    :source "crates/engine/src/camera_cmds.rs"}
   {:id "viewport.frame",
    :label "Show entire mesh",
-   :params "{}",
+   :params
+   "{target?: \"all\" (default: the whole mesh, helper geometry included) | \"selection\" (the active texture set's geometry)} → the camera; the orbit turns around the framed center",
+   :source "crates/engine/src/view_cmds.rs"}
+  {:id "viewport.frameSelection",
+   :label "Frame texture set",
+   :params
+   "{} → the camera, framing the active texture set's geometry",
    :source "crates/engine/src/view_cmds.rs"}
   {:id "viewport.nextChannel",
    :label "Display next channel",
@@ -782,6 +1157,10 @@
    :label "Enable quick mask",
    :params "{enabled?: bool} — toggles when omitted",
    :source "crates/engine/src/quick_mask.rs"}
+  {:id "viewport.quickMask.clear",
+   :label "Clear quick mask",
+   :params "{}",
+   :source "crates/engine/src/quick_mask.rs"}
   {:id "viewport.quickMask.edit",
    :label "Edit quick mask",
    :params
@@ -791,10 +1170,14 @@
    :label "Invert quick mask",
    :params "{}",
    :source "crates/engine/src/quick_mask.rs"}
+  {:id "viewport.quickMask.toggleEdit",
+   :label "Toggle quick mask editing",
+   :params "{} — starts a mask if needed",
+   :source "crates/engine/src/quick_mask.rs"}
   {:id "viewport.view",
    :label "Set view mode",
    :params
-   "{mode: material|uvChecker|mask|<channel id>|map:<mesh map id>, layer? (for mask)}",
+   "{mode: material|uvChecker|normalHeightMesh (the normal the shading uses: mesh normal, Height channel slope and Normal channel; 2D view: the tangent-space normal)|image (an image resource shown as it is on the mesh and in the 2D view)|mask|<shaded channel id>|map:<mesh map id>, image? (the resource, for image), layer? (for mask)}",
    :source "crates/engine/src/view_cmds.rs"}],
  :mcp
  [{:name "session_inspect",
@@ -867,7 +1250,7 @@
    :source "crates/automation/src/server.rs"}
   {:name "viewport_render",
    :description
-   "\"Headless: render the 3D view (or the 2D UV view) as a PNG image, up to 2048 px a side. Camera yaw/pitch \\\n        apply to this render only. In bridge mode use viewport_screenshot.\"",
+   "\"Headless: render the 3D view (or the 2D UV view) as a PNG image, up to the GPU's largest texture side \\\n        (path tracing on the CPU at any size that fits in memory). Camera yaw/pitch \\\n        apply to this render only. In bridge mode use viewport_screenshot.\"",
    :source "crates/automation/src/server.rs"}
   {:name "viewport_screenshot",
    :description
@@ -884,6 +1267,10 @@
   {:name "ui_menu_invoke",
    :description
    "Bridge mode: activate a menu item by id like a click (may open a window). ui.menu.list lists ids.",
+   :source "crates/automation/src/server.rs"}
+  {:name "agent_folders",
+   :description
+   "\"Where TextureCraft opens and saves files for agents. Put files TextureCraft should open in read_folder (or \\\n        a folder below it) and find what it saves in write_folder; the file tools take forward-slash paths relative to them. Both are \\\n        usually TextureCraft's agent folder in Documents/ArtCraft/Agents; the person may have set others in Edit > Settings > AI Agents. \\\n        null means there is no such folder now. `confined` says that TextureCraft refuses paths outside them.\"",
    :source "crates/automation/src/server.rs"}],
  :control
  ["command.list"
@@ -891,13 +1278,20 @@
   "debug.frames"
   "debug.paintTest"
   "ping"
+  "project.sample"
   "session.inspect"
   "ui.bake.cancel"
   "ui.bake.start"
+  "ui.help.exportLog"
+  "ui.help.releaseNotes"
+  "ui.help.showLog"
   "ui.inspect"
   "ui.menu.invoke"
   "ui.menu.list"
+  "ui.reset"
   "ui.resize"
+  "ui.saveAsTemplate"
   "ui.screenshot"
   "ui.set"
+  "ui.wireframe"
   "viewport.screenshot"]}

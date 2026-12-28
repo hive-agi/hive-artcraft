@@ -1,14 +1,14 @@
 {"effectcraft"
  {:app "effectcraft",
-  :revision "4c38f78307e21a07021333c8a109e6fc49d66c3b",
-  :engine 680,
-  :mcp 36,
+  :revision "f34b176a0ced3c852ecc5be9addffcfdbbdc1573",
+  :engine 705,
+  :mcp 37,
   :control 24,
-  :unexpanded 98},
+  :unexpanded 86},
  "filmcraft"
  {:app "filmcraft",
-  :revision "93a88a839aae370740b09434fdec410abb8c24ca",
-  :engine 192,
+  :revision "b2853f13f27f3bafdaf96666f9c5f121bf98f7df",
+  :engine 193,
   :mcp 17,
   :control 24,
-  :unexpanded 447}}
+  :unexpanded 516}}

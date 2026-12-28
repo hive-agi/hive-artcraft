@@ -15,27 +15,26 @@
             [hive-artcraft.registry :as registry]
             [hive-artcraft.schema :as schema]
             [hive-artcraft.service :as service]
-            [artcraft-extract :as x]
-            [sound-material-texture-extract :as smt]
+            [rust-macro :as rm]
             [extract-soundcraft :as sound]
             [extract-materialcraft :as material]
             [extract-texturecraft :as texture]))
 
 (def apps
   {"soundcraft" {:port 7987 :env "SOUNDCRAFT_CONTROL_PORT"
-                 :revision "b47a58653c291f320179d20db3eafb40e70b88a7"
-                 :counts {:engine 388 :mcp 17 :control 17 :unexpanded 95}
+                 :revision "8e700934fd37f74377b21d8625329ac517012e54"
+                 :counts {:engine 390 :mcp 17 :control 18 :unexpanded 95}
                  :clone "../clones-ref/soundcraft" :extract sound/extract
-                 :wrappers #{"toggle!" "flag!" "radio!" "option!"}
+                 :wrappers #{"toggle!" "flag!" "radio!" "option!" "CommandSpec {}"}
                  :execute "engine.execute"}
    "materialcraft" {:port 7988 :env "MATERIALCRAFT_CONTROL_PORT"
-                    :revision "60cb2a13a481a490904a90f61d8583d354d83d54"
-                    :counts {:engine 121 :mcp 20 :control 12 :unexpanded 0}
+                    :revision "a9662f5c829cfb5c1db5639b89b8df1fad73d3a7"
+                    :counts {:engine 137 :mcp 21 :control 35 :unexpanded 0}
                     :clone "../clones-ref/materialcraft" :extract material/extract
                     :wrappers #{} :execute "command.run"}
    "texturecraft" {:port 7989 :env "TEXTURECRAFT_CONTROL_PORT"
-                   :revision "9c1b9cbc7b1e5541cffa03b80a8fa6bd1366a54d"
-                   :counts {:engine 178 :mcp 22 :control 15 :unexpanded 0}
+                   :revision "a9bcffc905db6ae3d9c421474ac21b5c3d692227"
+                   :counts {:engine 257 :mcp 23 :control 22 :unexpanded 0}
                    :clone "../clones-ref/texturecraft" :extract texture/extract
                    :wrappers #{} :execute "command.run"}})
 
@@ -92,12 +91,10 @@
       (is (not-any? ctl ["project.open" "mesh.import" "render" "command.batch"])))))
 
 (deftest char-literals-do-not-break-the-scanner
-  (let [t "cmd!(noundo \"a.b\", \"A\", [], None, \"{}\", always, |e, p| f(p.trim_matches('\"'), 'x', '\\'')), cmd!(\"c.d\", \"C\", [], None, \"{}\", always, g::<'a>)"]
-    (testing "the shared scanner reads '\"' as a string opener"
-      (is (thrown-with-msg? Exception #"Unclosed Rust invocation" (x/calls t "cmd!("))))
-    (is (= ["a.b" "c.d"] (map #(x/literal (str/replace-first (first (smt/rust-fields %)) smt/sound-arm ""))
-                              (smt/rust-calls t "cmd!("))))
-    (is (= 7 (count (smt/rust-fields (second (smt/rust-calls t "cmd!("))))))))
+  (let [t "cmd!(noundo \"a.b\", \"A\", [], None, \"{}\", always, |e, p| f(p.trim_matches('\"'), 'x', '\\'')), cmd!(\"c.d\", \"C\", [], None, \"{}\", always, g::<'a>)"
+        bodies (rm/sites t "cmd")]
+    (is (= ["noundo \"a.b\"" "\"c.d\""] (map (comp first rm/fields) bodies)))
+    (is (= 7 (count (rm/fields (second bodies)))))))
 
 (deftest catalogs-reproduce-from-the-clones
   (let [present (filter (fn [[_ {:keys [clone]}]] (.isDirectory (io/file clone))) apps)]

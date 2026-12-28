@@ -1,4 +1,4 @@
-{:reference-revision "b47a58653c291f320179d20db3eafb40e70b88a7",
+{:reference-revision "8e700934fd37f74377b21d8625329ac517012e54",
  :engine
  [{:id "app.quit",
    :label "Quit",
@@ -820,6 +820,11 @@
    :label "Get Info...",
    :params "{}",
    :source "crates/engine/src/cmd/file.rs"}
+  {:id "file.import_aaf",
+   :label "Session Data (AAF)...",
+   :params
+   "{plan, media_dir, selected:[track indices], media?: copy, mapping?: absolute|relative, offset_samples?: 0} — new tracks, full source handles, undoable",
+   :source "crates/engine/src/cmd/aaf.rs"}
   {:id "file.import_audio",
    :label "Audio...",
    :params
@@ -843,6 +848,11 @@
    :params
    "{path, at?} — adds a Video track clip for the movie's picture (H.264, ProRes, Motion JPEG) and imports its audio onto a new track",
    :source "crates/engine/src/cmd/file.rs"}
+  {:id "file.preview_aaf",
+   :label "Analyze AAF",
+   :params
+   "{path, media_dir, composition?} — read-only plan and source properties",
+   :source "crates/engine/src/cmd/aaf.rs"}
   {:id "file.print_score",
    :label "Print Score...",
    :params
@@ -974,7 +984,8 @@
    :source "crates/engine/src/cmd/mix.rs"}
   {:id "mix.pan",
    :label "Set Pan",
-   :params "{tracks?, pan: -1..1, index?: 0|1}",
+   :params
+   "{tracks?, pan: -1..1, index?: 0|1 (stereo: required, 0 = left, 1 = right)}",
    :source "crates/engine/src/cmd/mix.rs"}
   {:id "mix.phase_invert",
    :label "Phase Invert",
@@ -1348,7 +1359,8 @@
    :source "crates/engine/src/cmd/track.rs"}
   {:id "track.input",
    :label "Track Input",
-   :params "{tracks?, input: none|bus name|hardware name}",
+   :params
+   "{tracks?, input: none|bus name|hardware name|MIDI:<channel 1-16 or *>:<device or *> (MIDI and instrument tracks)}",
    :source "crates/engine/src/cmd/track.rs"}
   {:id "track.inspect",
    :label "Inspect Track",
@@ -1377,7 +1389,7 @@
    :source "crates/engine/src/cmd/track.rs"}
   {:id "track.mute_sends",
    :label "All",
-   :params "{tracks?, mute?: bool}",
+   :params "{tracks?, mute?: bool} (toggles when omitted)",
    :source "crates/engine/src/cmd/track.rs"}
   {:id "track.mute_sends_ae",
    :label "Sends A-E",
@@ -1541,7 +1553,7 @@
   {:id "video.list",
    :label "Movies",
    :params
-   "{} — movies used by Video tracks (path, size, rate, codec, online file, why it is offline)",
+   "\"{} — lists session movies with media details, clip counts, `file_found`, and any recorded `offline` reason. \\\n             The top-level `online` flag reports the Video Track Online setting.\"",
    :source "crates/engine/src/cmd/video.rs"}
   {:id "video.offset",
    :label "Set Video Start",
@@ -1805,6 +1817,7 @@
    :source "crates/automation/src/mcp.rs"}],
  :control
  ["app.quit"
+  "audio.health"
   "engine.commands"
   "engine.execute"
   "engine.parity"
