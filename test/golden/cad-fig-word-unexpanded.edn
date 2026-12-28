@@ -5,5 +5,8 @@
   {:macro "gc!",
    :count 12,
    :source "crates/engine/src/cmd/constraints.rs"}],
- "figcraft" [],
+ "figcraft"
+ [{:macro "spec!(<expr>)",
+   :source "crates/engine/src/extensions/plugin_store.rs",
+   :count 2}],
  "wordcraft" []}

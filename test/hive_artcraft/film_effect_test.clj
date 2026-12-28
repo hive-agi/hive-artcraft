@@ -19,15 +19,17 @@
 
 (def apps
   {"filmcraft" {:port 9876 :env "FILMCRAFT_CONTROL_PORT"
-                :revision "93a88a839aae370740b09434fdec410abb8c24ca"
-                :counts {:engine 192 :mcp 17 :control 24 :unexpanded 447}
+                :revision "b2853f13f27f3bafdaf96666f9c5f121bf98f7df"
+                :counts {:engine 193 :mcp 17 :control 24 :unexpanded 476}
                 :clone "../clones-ref/filmcraft" :extract film/extract
-                :wrappers #{"align_cmd!" "arrange_cmd!" "label_cmd!" "spec()"}}
+                :wrappers #{"align_cmd!" "arrange_cmd!" "label_cmd!" "spec()" "CommandSpec {}"
+                            "camera_keys!" "query()" "sc!" "tt!"}}
    "effectcraft" {:port 9877 :env "EFFECTCRAFT_CONTROL_PORT"
-                  :revision "4c38f78307e21a07021333c8a109e6fc49d66c3b"
-                  :counts {:engine 680 :mcp 36 :control 24 :unexpanded 98}
+                  :revision "f34b176a0ced3c852ecc5be9addffcfdbbdc1573"
+                  :counts {:engine 684 :mcp 36 :control 24 :unexpanded 97}
                   :clone "../clones-ref/effectcraft" :extract effect/extract
-                  :wrappers #{"style_cmd!" "view_cmd!" "fe!" "res!"}}})
+                  :wrappers #{"style_cmd!" "view_cmd!" "fe!" "res!" "CommandSpec {}"
+                              "chan!" "fast!" "never_replaces!" "spec()"}}})
 
 (defn module [id] (get-in (registry/load-registry) [:ok :by-id id]))
 

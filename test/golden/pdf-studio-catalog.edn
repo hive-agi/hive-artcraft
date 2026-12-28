@@ -1,12 +1,12 @@
 {"pdfcraft"
  {:app "pdfcraft",
-  :revision "271e479c53723b1b294c866d5cb2f27604601b29",
-  :engine 220,
-  :mcp 176,
-  :control 17},
+  :revision "1955e5635f37405e001a086eb00f06762d3296a7",
+  :engine 233,
+  :mcp 180,
+  :control 11},
  "studio"
  {:app "studio",
-  :revision "69f53c2f0358a91a5e35e5a7b3a91677320c3112",
-  :engine 69,
+  :revision "07ebde1454d4bc99f0d9add90618fb4d871f6b1d",
+  :engine 67,
   :mcp 0,
   :control 0}}

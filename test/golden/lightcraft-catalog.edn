@@ -1,5 +1,5 @@
 {:app "lightcraft",
- :revision "7bb9165c6bc46652db41ef5e19054a2bb017435f",
- :engine 391,
- :mcp 28,
- :control 28}
+ :revision "3fce8cc399e982319f362c7d819221fd1b379562",
+ :engine 442,
+ :mcp 26,
+ :control 32}

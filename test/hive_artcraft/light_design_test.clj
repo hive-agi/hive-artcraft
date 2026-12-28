@@ -15,12 +15,12 @@
 
 (def apps
   {"lightcraft" {:port 7980 :env "LIGHTCRAFT_CONTROL_PORT"
-                 :revision "7bb9165c6bc46652db41ef5e19054a2bb017435f"
-                 :counts {:engine 391 :mcp 28 :control 28}
+                 :revision "3fce8cc399e982319f362c7d819221fd1b379562"
+                 :counts {:engine 442 :mcp 26 :control 32}
                  :clone "../clones-ref/lightcraft"}
    "designcraft" {:port 7981 :env "DESIGNCRAFT_CONTROL_PORT"
-                  :revision "47ef1ec411d53e98a31c576d80a1d0e20ef5eb04"
-                  :counts {:engine 567 :mcp 26 :control 30}
+                  :revision "e5000ffe675b4e0fc1b992e2ae81367c9e4034f3"
+                  :counts {:engine 610 :mcp 26 :control 31}
                   :clone "../clones-ref/designcraft"}})
 
 (defn module [id] (get-in (registry/load-registry) [:ok :by-id id]))
@@ -59,7 +59,7 @@
 
 (deftest designcraft-noundo-arm-is-extracted
   (let [engine (:engine (:ok (service/load-catalog (module "designcraft"))))]
-    (is (= 567 (count engine)))
+    (is (= 610 (count engine)))
     ;; rulers.rs declares its commands only through the multi-line `cmd!(noundo` arm.
     (is (seq (filter #(= "crates/engine/src/cmd/rulers.rs" (:source %)) engine)))
     (is (= "\"a.b\"" (x/strip-arm "query \"a.b\"") (x/strip-arm "noundo \"a.b\"")

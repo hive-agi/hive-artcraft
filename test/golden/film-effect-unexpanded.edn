@@ -25,7 +25,7 @@
    :count 5,
    :source "crates/engine/src/cmd/viewer_cmds.rs"}
   {:macro "never_replaces!",
-   :count 12,
+   :count 11,
    :source "crates/engine/src/tests/export_overwrite.rs"}],
  "filmcraft"
  [{:macro "spec()", :count 21, :source "crates/engine/src/captions.rs"}
@@ -109,6 +109,9 @@
   {:macro "CommandSpec {}",
    :count 1,
    :source "crates/engine/src/scopes.rs"}
+  {:macro "spec()",
+   :count 29,
+   :source "crates/engine/src/script_commands.rs"}
   {:macro "spec()",
    :count 6,
    :source "crates/engine/src/sequence_extras.rs"}

@@ -17,17 +17,17 @@
 
 (def port-apps
   {"deckcraft" {:port 7983 :env "DECKCRAFT_CONTROL_PORT"
-                :revision "497582406d51498c5da4cf7e96d89e45e5bf968b"
-                :counts {:engine 329 :mcp 25 :control 26}
+                :revision "fc21937dcc043c6bff4f3e393521539db1ef3edc"
+                :counts {:engine 331 :mcp 27 :control 50}
                 :clone "../clones-ref/deckcraft" :extract x/extract}
    "gridcraft" {:port 7985 :env "GRIDCRAFT_CONTROL_PORT"
-                :revision "d60709a1738d4f02c7f507848441306c0aacf692"
-                :counts {:engine 386 :mcp 22 :control 34}
+                :revision "fc9fd456b70041e7beced6d295085b83349c3ea3"
+                :counts {:engine 390 :mcp 22 :control 34}
                 :clone "../clones-ref/gridcraft" :extract x/extract}})
 
 (def anicraft
-  {:revision "20a45a47f62c2458c0f424db5507e10445365d51"
-   :counts {:engine 360 :mcp 5 :control 0}
+  {:revision "e2e8a68d6791d088553fb295d6820f2eb72015b7"
+   :counts {:engine 406 :mcp 5 :control 0}
    :clone ani/default-root :extract ani/extract})
 
 (def apps (assoc port-apps "anicraft" anicraft))
