@@ -1,4 +1,4 @@
-{:reference-revision "60cb2a13a481a490904a90f61d8583d354d83d54",
+{:reference-revision "a9662f5c829cfb5c1db5639b89b8df1fad73d3a7",
  :engine
  [{:id "edit.copy",
    :label "Copy selection",
@@ -10,7 +10,8 @@
    :source "crates/engine/src/edit_cmds.rs"}
   {:id "edit.delete",
    :label "Delete selection",
-   :params "{ids?}",
+   :params
+   "{ids?, wires?: [{to, toPort}]} removes selected nodes and links in one undo step",
    :source "crates/engine/src/edit_cmds.rs"}
   {:id "edit.deleteRelink",
    :label "Delete and relink",
@@ -73,12 +74,12 @@
   {:id "file.export",
    :label "Export outputs...",
    :params
-   "{dir, format? (png|jpg|tga|bmp|webp|exr|hdr), pattern? ($(graph)_$(identifier)), depth? (8|16|32), size? (px of the larger side, or [width, height]; rounded down to powers of two, 16..8192; default the graph's size, keeping its proportions), outputs? ([identifier]: default every connected output), colorSpaces? ({identifier: srgb|linear|raw}: default sRGB for color usages, raw for data; linear and raw write values unchanged), graph?} cooks the graph at full size and writes the outputs",
+   "{dir, format? (png|jpg|tga|bmp|webp|exr|hdr), pattern? ($(graph)_$(identifier)), depth? (8|16|32), size? (px of the larger side, or [width, height]; rounded down to powers of two, 16..8192; default the graph's size, keeping its proportions), outputs? ([identifier]: default every connected output), colorSpaces? ({identifier: srgb|linear|raw}: default sRGB for color usages, raw for data; linear and raw write values unchanged), graph?, profile? (maps|materialx), preset?, values? {parameter: value}, inputs? {identifier: image path}, normalFormat? (opengl|directx), displacementScale?} cooks the selected outputs and writes the requested export",
    :source "crates/engine/src/file_cmds.rs"}
   {:id "file.exportMaterial",
    :label "Export material...",
    :params
-   "{path, graph?, size? (px, power of two), values? {input: value}, inputs? {identifier: image path}} cooks the graph and writes a portable .mcmat material (maps, exposed inputs, source package) for TextureCraft",
+   "{path, graph? (index or SBS path)} publishes one root graph with its source dependencies in a v3 .mcmat",
    :source "crates/engine/src/material_cmds.rs"}
   {:id "file.importBitmap",
    :label "Import bitmap...",
@@ -93,7 +94,7 @@
   {:id "file.new",
    :label "Graph...",
    :params
-   "{name?, folder?, kind? (material|function), template? (see graph.templates), size? (px, power of two)} adds a new graph to the package and opens it",
+   "{name?, folder?, kind? (material|function), template? (see graph.templates), size? (px, power of two), height? (px, power of two; default size), document? (open package id), newPackage?} adds a graph and opens it",
    :source "crates/engine/src/file_cmds.rs"}
   {:id "file.newAtomicSample",
    :label "Atomic sample",
@@ -119,6 +120,11 @@
    :params
    "{path?} saves .sbs with adjacent resources or an independent .mcraft archive",
    :source "crates/engine/src/file_cmds.rs"}
+  {:id "file.saveAll",
+   :label "Save all",
+   :params
+   "{} saves every modified package with a writable path and lists saved paths, packages needing Save as, and failures",
+   :source "crates/engine/src/save_all_commands.rs"}
   {:id "file.saveAs",
    :label "Save as...",
    :params "{path} saves the package under a new name",
@@ -157,7 +163,7 @@
   {:id "graph.align",
    :label "Align nodes",
    :params
-   "{mode: left|right|top|bottom|hcenter|vcenter|hdistribute|vdistribute, ids?: required for Function/FX-Map, pattern?: owner node id, function?: FunctionGraphTarget, graph?: owning graph index}",
+   "{mode: left|right|top|bottom|hcenter|vcenter|hdistribute|vdistribute|grid, ids?: required for Function/FX-Map, pattern?: owner node id, function?: FunctionGraphTarget, graph?: owning graph index}",
    :source "crates/engine/src/alignment_commands.rs"}
   {:id "graph.annotation.select",
    :label "Select annotation",
@@ -272,10 +278,15 @@
    :params
    "{id, target?: FunctionGraphTarget} lists variable suggestions matching the selected Get node's type and caller context",
    :source "crates/engine/src/function_variable_commands.rs"}
+  {:id "graph.grid.size",
+   :label "Grid snap size",
+   :params
+   "{size?: 1..1024} sets the graph units snapping rounds node positions to in every graph; {} reads it; does not modify packages",
+   :source "crates/engine/src/graph_grid_commands.rs"}
   {:id "graph.input.bind",
    :label "Set input preview image",
    :params
-   "{identifier, resource? | path?, linear?} shows a bitmap resource (or an image file, embedded) on the graph's input node `identifier`, e.g. a mesh map baked in TextureCraft",
+   "{identifier, resource? | path?, linear?} shows a bitmap on the graph's input node using its file color interpretation. Set linear to true for data or false for sRGB",
    :source "crates/engine/src/material_cmds.rs"}
   {:id "graph.input.unbind",
    :label "Clear input preview image",
@@ -410,7 +421,8 @@
    :source "crates/engine/src/resource_commands.rs"}
   {:id "graph.seed",
    :label "Random seed",
-   :params "{seed, graph?, document?}",
+   :params
+   "{seed?, inheritance?: absolute|relativeToParent|relativeToInput, graph?, document?}",
    :source "crates/engine/src/graph_cmds.rs"}
   {:id "graph.select",
    :label "Select nodes",
@@ -427,7 +439,7 @@
   {:id "graph.size",
    :label "Graph size",
    :params
-   "{graph?, document?, width, height} in pixels (powers of two, 16..8192) or {log2: [w, h]}",
+   "{graph?, document?, width, height} in pixels (rounded up to powers of two, 1..8192) or {log2: [w, h]}",
    :source "crates/engine/src/graph_cmds.rs"}
   {:id "graph.templates",
    :label "Graph templates",
@@ -487,6 +499,16 @@
    :params
    "{filter?, category? (Top or Top/Sub), canvas? (material|function|pattern)} the library tree and its entries: id, label, category, type, canvas, missing (not addable yet), warning",
    :source "crates/engine/src/node_library_commands.rs"}
+  {:id "material.cook",
+   :label "Cook material",
+   :params
+   "{graph?, size?, preset?, values?, inputs?} evaluates a variation and returns its output dimensions and means",
+   :source "crates/engine/src/material_bake.rs"}
+  {:id "material.info",
+   :label "Inspect material",
+   :params
+   "{graph?} returns the material interface, published values, image inputs, outputs, presets and supported sizes",
+   :source "crates/engine/src/material_bake.rs"}
   {:id "package.activate",
    :label "Open package",
    :params
@@ -517,15 +539,25 @@
    :params
    "{graph?} the package, the open graph (nodes, wires, parameters, errors, timings), views and history",
    :source "crates/engine/src/view_cmds.rs"}
+  {:id "session.resources",
+   :label "Cook resource settings",
+   :params
+   "{cacheMib?: 0..2048, gpuFilters?: bool} sets cook history and GPU filter permission. Returns settings, retainedBytes and entries.",
+   :source "crates/engine/src/cook_resources.rs"}
   {:id "view.2d",
    :label "View output in 2D view",
    :params
-   "{node?, port?, tiled?, channel? (rgba|r|g|b|a), histogram?}",
+   "{node?, port?, channel? (rgba|r|g|b|a), tiled? (repeat the image across the view), checkerboard? (behind transparent pixels), premultiplied? (colors already multiplied by alpha), srgb? (values are sRGB encoded; false shows them as linear), physicalSize? (proportions of the graph's physical size), maintainZoom? (keep the zoom when the image size changes), uv? (overlay the 3D mesh's UV layout), information? (pixel readout panel), sampler? ([x, y] in 0..1 from the top-left corner, or null), histogram?, histogramChannel? (luminance|red|green|blue|rgb|alpha), histogramBits? (8|16|32, 0 follows the image), histogramSqrt?, histogramSelection? ([low, high] in 0..1, or null), background? (image file path drawn behind transparent pixels, or null)}",
    :source "crates/engine/src/view_cmds.rs"}
+  {:id "view.2d.copyImage",
+   :label "Copy displayed image",
+   :params
+   "{} returns the captured displayed RGBA image to the UI clipboard handler",
+   :source "crates/engine/src/display_cmds.rs"}
   {:id "view.3d",
    :label "3D view settings",
    :params
-   "{scene? (cube|cylinder|plane|sphere|material_ball|rounded_cube|torus), tiling?, yaw?, pitch?, distance?, target? ([x, y, z] orbit point in mesh radii from its center, within the pan limit preference), environment? (studio|sunset|overcast|night), envRotation?, exposure?, heightScale? (displacement depth in mesh radii, 0..0.5), heightLevel? (height that stays on the surface, 0..1; 0 = rises out), normalYFlip? (DirectX normal maps; default true/DirectX), axis?, grid?, transparency? (see through where alpha < 1), alphaView? (show the alpha channel)}",
+   "{scene? (cube|cylinder|hollow_box|inner_box|plane|plane_hi_res|sphere|cloth|material_ball|rounded_cube|rounded_cylinder|sphere_2_tiles|torus|custom), tiling?, uvScale? ([u, v]), physicalSize? (size the material by the graph's physical size), yaw?, pitch?, distance?, target? ([x, y, z] orbit point in mesh radii from its center, within the pan limit preference), focalLength? (mm, 0.01..100), projection? (perspective|orthographic), background? (studio|color|environment; studio is a gray backdrop that darkens toward the corners), backgroundColor? ([r, g, b] linear), overrideResolution?, viewportResolution?, renderResolution? ([width, height]), renderScale? (25|50|100|200 percent), autoClip?, nearClip?, farClip? (scene units; a mesh is 100 across), environment? (studio|sunset|overcast|night), envEnabled?, envRotation?, exposure? (-10..10 stops), ambient? ({enabled?, color?}), light1?, light2? ({enabled?, color?, intensity?, yaw?, pitch?, distance?}), wireframe?, axis?, backfaceCulling?, boundingBox?, grid?, lightHelpers?, vertexTangentSpace?, resolution?, sceneStats?, fps?, shader? (openPbr|blinn|lambert|meshInfo|metallicRoughness|metallicRoughnessCoated|metallicRoughnessSss|specularGlossiness|unlit), technique? (tessellation|parallax), meshInfo? (normal|tangent|binormal|uv|uvTile|vertexColor|position), material? ({parameter: number|[r, g, b]|bool, or null for its default}), channels? ({parameter: bool} switches a parameter and its image on or off), heightScale? (displacement depth in mesh radii, 0..0.5), heightLevel? (height that stays on the surface, 0..1; 0 = rises out), tessellation? (1..8), normalYFlip? (DirectX normal maps; default false/OpenGL), samples? (1..4), ambientOcclusion? (rays, 0..32), shadows?, displacement?, viewChannels? (rgb|r|g|b), colorSpace? (aces|srgb), transparency? (see through where alpha < 1), alphaView? (show the alpha channel)}",
    :source "crates/engine/src/view_cmds.rs"}
   {:id "view.3d.assign",
    :label "View output in 3D view",
@@ -537,11 +569,25 @@
    :params
    "{} clears the material without resetting the scene or camera",
    :source "crates/engine/src/material_preview_commands.rs"}
+  {:id "view.3d.exportGeometry",
+   :label "Export displayed geometry",
+   :params "{path} writes the captured displayed mesh as OBJ",
+   :source "crates/engine/src/display_cmds.rs"}
+  {:id "view.3d.frame",
+   :label "Frame",
+   :params
+   "{aspect? (viewport width / height, default 1)} centers the mesh and moves the camera to where all of it is in view",
+   :source "crates/engine/src/view3d_commands.rs"}
   {:id "view.3d.loadMesh",
    :label "Load mesh...",
    :params
    "{path} shows an OBJ, glTF or GLB mesh in the 3D view (scene \"custom\")",
    :source "crates/engine/src/view_cmds.rs"}
+  {:id "view.3d.loadState",
+   :label "Load State File...",
+   :params
+   "{path, mesh? (also switch to the mesh the state was saved with)} applies a saved 3D view state",
+   :source "crates/engine/src/view3d_commands.rs"}
   {:id "view.3d.outputs",
    :label "View outputs in 3D view",
    :params
@@ -549,13 +595,45 @@
    :source "crates/engine/src/material_preview_commands.rs"}
   {:id "view.3d.reset",
    :label "Reset scene",
-   :params "{}",
+   :params "{} back to the saved default view, or the built-in one",
    :source "crates/engine/src/view_cmds.rs"}
-  {:id "view.previewSize",
-   :label "Preview size",
+  {:id "view.3d.resetCamera",
+   :label "Reset Position",
    :params
-   "{size: 64..8192, or 0 for full size} caps node outputs while editing",
-   :source "crates/engine/src/view_cmds.rs"}],
+   "{properties? (also the lens, projection, background, resolution and clip planes)} puts the camera back where a new view has it",
+   :source "crates/engine/src/view3d_commands.rs"}
+  {:id "view.3d.resetEnvironment",
+   :label "Reset Environment",
+   :params
+   "{} restore studio lighting at its default angle and zero exposure",
+   :source "crates/engine/src/view3d_commands.rs"}
+  {:id "view.3d.resetLights",
+   :label "Reset Lights",
+   :params "{} the ambient light on and black, the point lights off",
+   :source "crates/engine/src/view3d_commands.rs"}
+  {:id "view.3d.resetMaterial",
+   :label "Reset Material",
+   :params
+   "{common? (only the parameters several shaders share; the shader stays)} puts the material model back to its defaults; the assigned images stay",
+   :source "crates/engine/src/view3d_commands.rs"}
+  {:id "view.3d.saveDefault",
+   :label "Save Current State As Default",
+   :params "{} makes the current 3D view the one a reset goes back to",
+   :source "crates/engine/src/view3d_commands.rs"}
+  {:id "view.3d.saveRender",
+   :label "Save displayed render",
+   :params
+   "{path} writes the captured displayed RGBA frame as PNG, or as OpenEXR/TGA when the path ends in .exr/.tga",
+   :source "crates/engine/src/display_cmds.rs"}
+  {:id "view.3d.saveState",
+   :label "Save Current State...",
+   :params "{path} writes the 3D view's settings to a state file",
+   :source "crates/engine/src/view3d_commands.rs"}
+  {:id "view.3d.viewpoint",
+   :label "Viewpoint",
+   :params
+   "{name: default|front|right|back|left|top|bottom} turns the camera to look at the mesh from there, at the same distance",
+   :source "crates/engine/src/view3d_commands.rs"}],
  :mcp
  [{:name "session_inspect",
    :description
@@ -594,11 +672,11 @@
    :source "crates/automation/src/server/material_craft_mcp.rs"}
   {:name "package_open",
    :description
-   "Open an .sbs or .mcraft package (path relative to the read root). Returns the session; `package.warnings` lists unsupported content (missing nodes are kept as placeholders).",
+   "Open an .sbs or .mcraft package (path relative to the read root; in the open window, to the agent read folder that agent_folders names). Returns the session; `package.warnings` lists unsupported content (missing nodes are kept as placeholders).",
    :source "crates/automation/src/server/material_craft_mcp.rs"}
   {:name "package_save",
    :description
-   "Save the package (path relative to the write root; omit to save to its own file). Writes .sbs XML with adjacent resources/ or a self-contained .mcraft ZIP. In bridge mode, saving without a path runs File > Save and returns an error while a dialog or prompt blocks it.",
+   "Save the package (path relative to the write root; omit to save to its own file). Writes .sbs XML with adjacent resources/ or a self-contained .mcraft ZIP. In the open window, paths are relative to the agent write folder (agent_folders), and saving without a path saves the package's own file only when it is in that folder. With the deprecated bridge, saving without a path runs File > Save and returns an error while a dialog or prompt blocks it.",
    :source "crates/automation/src/server/material_craft_mcp.rs"}
   {:name "bitmap_import",
    :description
@@ -610,41 +688,57 @@
    :source "crates/automation/src/server/material_craft_mcp.rs"}
   {:name "material_export",
    :description
-   "\"Cook a graph at full size and write it as a portable .mcmat material (cooked maps, exposed inputs, \\\n        source package) to a path relative to the write root, for TextureCraft. Optional graph, size and exposed input values. \\\n        Returns {path, bytes}.\"",
+   "Publish one root graph and its source dependencies as a procedural v3 .mcmat below the write root. Use outputs_export to bake with parameter values, image inputs and a requested size.",
    :source "crates/automation/src/server/material_craft_mcp.rs"}
   {:name "view_render",
    :description
-   "\"Headless: render the material on the 3D view's scene, or a node's output (view 2d), as a PNG up to \\\n        2048 px a side. In bridge mode use view_screenshot.\"",
+   "\"Headless: render the material on the 3D view's scene, or a node's output (view 2d), as a PNG up to \\\n        2048 px a side. In the open window use view_screenshot.\"",
    :source "crates/automation/src/server/material_craft_mcp.rs"}
   {:name "view_screenshot",
-   :description "Bridge mode: PNG of the live app's 3D or 2D view.",
+   :description
+   "Open window (or bridge): PNG of the live app's 3D or 2D view.",
    :source "crates/automation/src/server/material_craft_mcp.rs"}
   {:name "ui_screenshot",
    :description
-   "Bridge mode: PNG of the whole app window (downscaled to 2048 px a side at most).",
+   "Open window (or bridge): PNG of the whole app window (downscaled to 2048 px a side at most).",
    :source "crates/automation/src/server/material_craft_mcp.rs"}
   {:name "ui_inspect",
    :description
-   "Bridge mode: the app's UI state (panels, windows, graph view camera, node rectangles on screen, toasts).",
+   "Open window (or bridge): the app's UI state (panels, windows, graph view camera, node rectangles on screen, toasts).",
    :source "crates/automation/src/server/material_craft_mcp.rs"}
   {:name "ui_menu_invoke",
    :description
-   "Bridge mode: activate a menu item by id like a click (may open a window); returns an error while a dialog or prompt blocks it. ui.menu.list lists ids and which are enabled.",
+   "Open window (or bridge): activate a menu item by id like a click (may open a window); returns an error while a dialog or prompt blocks it. ui.menu.list lists ids and which are enabled.",
    :source "crates/automation/src/server/material_craft_mcp.rs"}
   {:name "ui_input",
    :description
-   "\"Bridge mode: synthesize mouse, keyboard and text input in the app window (clicks, drags between \\\n        node ports, scrolling, shortcuts, typing). Positions are window points (see ui_inspect for node rectangles).\"",
+   "\"Open window (or bridge): synthesize mouse, keyboard and text input in the app window (clicks, drags between \\\n        node ports, scrolling, shortcuts, typing). Positions are window points (see ui_inspect for node rectangles).\"",
+   :source "crates/automation/src/server/material_craft_mcp.rs"}
+  {:name "agent_folders",
+   :description
+   "\"Where MaterialCraft opens and saves files for agents. Put files MaterialCraft should open in read_folder \\\n        (or a folder below it) and find what it saves in write_folder; the file tools take forward-slash paths relative to them. \\\n        Both are usually MaterialCraft's agent folder in Documents/ArtCraft/Agents; the person may have set others in Edit > \\\n        Preferences > AI Agents. null means there is no such folder now. `confined` says that MaterialCraft refuses paths outside them.\"",
    :source "crates/automation/src/server/material_craft_mcp.rs"}],
  :control
  ["command.list"
   "command.run"
   "ping"
   "session.inspect"
+  "ui.click"
+  "ui.dialog.cancel"
+  "ui.dialog.confirm"
+  "ui.dialog.set"
+  "ui.drop"
+  "ui.focus"
   "ui.input"
   "ui.inspect"
+  "ui.key"
   "ui.menu.invoke"
   "ui.menu.list"
+  "ui.move"
+  "ui.release"
   "ui.resize"
   "ui.screenshot"
   "ui.set"
+  "ui.type"
+  "ui.wheel"
   "view.screenshot"]}
