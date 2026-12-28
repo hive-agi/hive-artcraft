@@ -1,4 +1,4 @@
-{:reference-revision "93a88a839aae370740b09434fdec410abb8c24ca",
+{:reference-revision "b2853f13f27f3bafdaf96666f9c5f121bf98f7df",
  :engine
  [{:id "clip.audioGain",
    :label "Audio Gain…",
@@ -654,7 +654,7 @@
    :source "crates/engine/src/commands.rs"}
   {:id "source.open",
    :label "Open in Source Monitor",
-   :params "{\"item\":id?,\"clip\":id?}",
+   :params "{\"item\":id?,\"clip\":id?,\"focus\":bool?}",
    :source "crates/engine/src/commands.rs"}
   {:id "source.overwrite",
    :label "Overwrite",
@@ -723,6 +723,10 @@
    :source "crates/engine/src/commands.rs"}
   {:id "timeline.slip",
    :label "Slip",
+   :params "{\"clip\":id,\"delta\":ticks|\"deltaFrames\":i64}",
+   :source "crates/engine/src/commands.rs"}
+  {:id "timeline.slipPreview",
+   :label "Slip Preview",
    :params "{\"clip\":id,\"delta\":ticks|\"deltaFrames\":i64}",
    :source "crates/engine/src/commands.rs"}
   {:id "timeline.trim",
@@ -898,6 +902,9 @@
   {:macro "CommandSpec {}",
    :count 1,
    :source "crates/engine/src/scopes.rs"}
+  {:macro "spec()",
+   :count 29,
+   :source "crates/engine/src/script_commands.rs"}
   {:macro "spec()",
    :count 6,
    :source "crates/engine/src/sequence_extras.rs"}
