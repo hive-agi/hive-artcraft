@@ -1,13 +1,15 @@
 (ns artcraft-extract
-  "Shared catalog extraction for vectorcraft-shaped Crafting Apps (lightcraft, designcraft).
-   Ported from hive-vectorcraft dev/extract_catalog.clj: the Rust `cmd!` registry under
-   crates/engine/src/cmd, the `tool(` declarations of crates/mcp/src/tools.rs and the method
-   table of docs/control-protocol.md. Pure reads of a reference checkout; never runs the app."
+  "Shared catalog extraction for vectorcraft-shaped Crafting Apps (lightcraft, designcraft,
+   deckcraft, gridcraft): the Rust `cmd!` registry under crates/engine/src (rust-macro reads the
+   macro's arms from its own definition), the `tool(` declarations of crates/mcp/src/tools.rs and
+   the method table of docs/control-protocol.md. A command or tool the parser cannot read stops the
+   extraction. Pure reads of a reference checkout; never runs the app."
   (:require [clojure.edn :as edn]
             [clojure.java.io :as io]
             [clojure.java.shell :as sh]
             [clojure.pprint :as pprint]
-            [clojure.string :as str]))
+            [clojure.string :as str]
+            [rust-macro :as rm]))
 
 (defn calls [text marker]
   (loop [at 0 found []]
@@ -55,42 +57,53 @@
         values)
       values)))
 
-(def arm-prefix
-  "The `cmd!` macro arms besides the plain one: `query ` (no journal, no undo) and
-   designcraft's `noundo ` (journal, no undo). The same 7 fields follow the prefix."
-  #"^(?:query|noundo)\s+")
-
-(defn strip-arm [field]
-  (str/replace-first field arm-prefix ""))
-
-(defn engine [root]
-  (let [dir (io/file root "crates/engine/src/cmd")
-        base (str (.getPath dir) "/")]
-    (->> (file-seq dir)
+(defn source-files
+  "The non-test .rs files under `dir` of `root` as [relative-path code], sorted by path; `code` has
+   test modules and whole-line comments removed."
+  [root dir]
+  (let [base (str (.getPath (io/file root)) "/")]
+    (->> (file-seq (io/file root dir))
          (filter #(and (.isFile %) (str/ends-with? (.getName %) ".rs")))
-         (sort-by #(.getPath %))
-         (mapcat (fn [file]
-                   (for [call (calls (slurp file) "cmd!(")
-                         :let [parts (update (fields call) 0 strip-arm)]
-                         :when (and (<= 7 (count parts)) (str/starts-with? (first parts) "\"")
-                                    (string? (literal (first parts))))]
-                     {:id (literal (nth parts 0)) :label (str (literal (nth parts 1)))
-                      :params (literal (nth parts 4))
-                      :source (str "crates/engine/src/cmd/" (str/replace-first (.getPath file) base ""))})))
+         (map (fn [f] [(str/replace-first (.getPath f) base "") f]))
+         (remove (comp rm/test-file? first))
+         (sort-by first)
+         (mapv (fn [[path f]] [path (rm/code (slurp f))])))))
+
+(defn engine
+  "Every registered command under crates/engine/src: `cmd!` calls of any arm the macro declares,
+   wrapper macros over `cmd!`, and bare `CommandSpec { id: .. }` literals. Throws on a call it
+   cannot read (see rust-macro) and on a `fn spec(id: ..) -> CommandSpec` helper, which it does not
+   expand."
+  [root]
+  (let [files (source-files root "crates/engine/src")]
+    (doseq [[path text] files]
+      (when-let [m (re-find #"fn \w+\([^)]*\bid: &'static str[^)]*\)\s*->\s*(?:\w+::)*CommandSpec" text)]
+        (throw (ex-info (str "Command helper fn is not expanded: " path) {:source path :helper m}))))
+    (->> (concat (rm/registered files "cmd" 7 4) (rm/wrapped files "cmd" 7 4) (rm/literals files))
          (sort-by :id) vec)))
 
-(defn mcp [root]
-  (let [file (io/file root "crates/mcp/src/tools.rs")]
-    (->> (calls (slurp file) "tool(")
-         (keep (fn [body]
-                 (let [parts (fields body)]
-                   (when (and (<= 5 (count parts)) (str/starts-with? (first parts) "\""))
-                     {:name (literal (first parts)) :title (literal (second parts))
-                      :description (literal (nth parts 2))
-                      ;; Rust composes schema expressions dynamically; keep the exact expression.
-                      :input-schema-source (nth parts 3)
-                      :source "crates/mcp/src/tools.rs"}))))
-         vec)))
+(def library-names
+  "Tool names an app takes from a craft-libs constant instead of writing the literal
+   (craft-libs crates/control/src/agents/folders.rs)."
+  {"FOLDERS_TOOL" "agent_folders"})
+
+(defn mcp
+  "The `tool(name, title, description, schema, ..)` declarations of crates/mcp/src/tools.rs. Throws
+   on a declaration whose name is neither a literal nor one of `library-names`."
+  [root]
+  (let [path "crates/mcp/src/tools.rs"]
+    (vec (for [{parts :fields} (rm/calls (rm/code (slurp (io/file root path))) "tool")
+               :let [nm (if (rm/string-lit? (first parts))
+                          (literal (first parts))
+                          (library-names (last (str/split (first parts) #"::"))))]]
+           (if (and nm (<= 5 (count parts)))
+             {:name nm :title (literal (second parts))
+              :description (literal (nth parts 2))
+              ;; Rust composes schema expressions dynamically; keep the exact expression.
+              :input-schema-source (nth parts 3)
+              :source path}
+             (throw (ex-info (str "Unknown tool declaration in " path ": " (first parts))
+                             {:source path :fields parts})))))))
 
 (def method-re #"^[a-z][A-Za-z]*(?:\.[A-Za-z]+)+$")
 
@@ -129,9 +142,11 @@
   "Write `app`'s catalog, extracted from `root`, to resources/hive_artcraft/catalogs/<app>.edn."
   [app root]
   (let [catalog (extract root)
-        counts (update-vals (dissoc catalog :reference-revision) count)]
+        counts (update-vals (dissoc catalog :reference-revision) count)
+        dupes (keep (fn [[id n]] (when (< 1 n) id)) (frequencies (map :id (:engine catalog))))]
     (when (some zero? (vals counts))
       (throw (ex-info "Incomplete extraction" counts)))
+    (when (seq dupes) (throw (ex-info (str "Duplicate command ids: " (vec dupes)) {:ids (vec dupes)})))
     (with-open [writer (io/writer (io/file "resources/hive_artcraft/catalogs" (str app ".edn")))]
       (binding [*out* writer] (pprint/pprint catalog)))
     (println "Extracted" app (:reference-revision catalog) "-" (:engine counts) "engine commands,"

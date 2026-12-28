@@ -21,7 +21,8 @@
   (:require [clojure.java.io :as io]
             [clojure.pprint :as pprint]
             [clojure.string :as str]
-            [artcraft-extract :as x]))
+            [artcraft-extract :as x]
+            [rust-macro :as rm]))
 
 ;; ---------- source normalization ----------
 
@@ -87,14 +88,9 @@
             :else (do (.append sb ch) (recur (inc i)))))))))
 
 (defn rs-files
-  "Non-test .rs files under `dir` of `root`, as [relative-path normalized-text], sorted."
+  "Non-test .rs files under `dir` of `root`, as [relative-path normalized-code], sorted."
   [root dir]
-  (let [base (str (.getPath (io/file root)) "/")]
-    (->> (file-seq (io/file root dir))
-         (filter #(and (.isFile %) (str/ends-with? (.getName %) ".rs")))
-         (remove #(re-find #"(^|_)tests?\.rs$" (.getName %)))
-         (map (fn [f] [(str/replace-first (.getPath f) base "") (normalize (slurp f))]))
-         (sort-by first))))
+  (mapv (fn [[path text]] [path (normalize text)]) (x/source-files root dir)))
 
 ;; ---------- Rust literals ----------
 
@@ -121,14 +117,9 @@
 ;; ---------- call sites ----------
 
 (defn sites
-  "Every `marker(...)` call not preceded by an identifier char, `:`, `.` or `$`: [{:start :end :body}]."
-  [^String text marker]
-  (let [m (re-matcher (re-pattern (str "(?<![A-Za-z0-9_:.$])" (java.util.regex.Pattern/quote marker))) text)]
-    (loop [out []]
-      (if (.find m)
-        (let [body (first (x/calls (subs text (.start m)) marker))]
-          (recur (conj out {:start (.start m) :end (+ (.start m) (count marker) (count body) 1) :body body})))
-        out))))
+  "Every call of the function `nm` (rust-macro/calls): [{:start :end :body}], `:end` just past it."
+  [^String text nm]
+  (mapv #(update (select-keys % [:start :end :body]) :end inc) (rm/calls text nm)))
 
 (defn chain
   "The `.method(args)` calls chained after position `at`: [[method args] ...]."
@@ -156,10 +147,9 @@
 (defn- inside? [ranges pos] (some (fn [[s e]] (< s pos e)) ranges))
 
 (defn consts
-  "Same-file `const NAME: &str = \"..\";` values."
+  "Same-file `const NAME: &str = \"..\";` values; a name with two values is left out."
   [text]
-  (into {} (for [[_ nm v] (re-seq #"const\s+([A-Z][A-Z0-9_]*)\s*:\s*&(?:'static\s+)?str\s*=\s*(\"(?:[^\"\\]|\\.)*\")\s*;" text)]
-             [nm (rust-str v)])))
+  (update-vals (rm/consts text) rust-str))
 
 (defn- params-of
   "{:params ..} for a params field/arg: the decoded literal, else the Rust expression and :params-expr."
@@ -184,7 +174,7 @@
                    :let [bodies (macro-bodies text)
                          ranges (vals bodies)
                          cs (consts text)]
-                   {:keys [start end body]} (sites text "CommandSpec::new(")
+                   {:keys [start end body]} (sites text "CommandSpec::new")
                    :when (not (inside? ranges start))
                    :let [parts (x/fields body)
                          lit (fn [src] (cond (string-lit? src) (rust-str src) (cs src) (cs src)))
@@ -214,45 +204,59 @@
 ;; ---------- engine: spec! macro (FigCraft) ----------
 
 (defn spec-macro-engine
-  "Commands of FigCraft's `spec!(id, label, params, history, run)` under `dir`; a spec! whose id or
-   label is not a literal is counted under :unexpanded."
+  "Commands of FigCraft's `spec!(id, label, params, history, run)` under `dir`, path-qualified calls
+   (`crate::spec!(..)`) included; an id held in a same-file `const` is resolved. Any other spec!
+   stops the extraction (rust-macro/call-fields), so :unexpanded is always empty."
   [root dir]
-  (let [rows (for [[path text] (rs-files root dir)
-                   {:keys [body]} (sites text "spec!(")
-                   :let [[id label params :as parts] (x/fields body)]]
-               (if (and (<= 5 (count parts)) (string-lit? id) (string-lit? label))
-                 {:entry (merge {:id (rust-str id) :label (rust-str label)} (params-of params "") {:source path})}
-                 {:gap {:macro "spec!(<expr>)" :source path}}))]
-    {:engine (dedupe-sort (keep :entry rows))
-     :unexpanded (vec (for [[g n] (frequencies (keep :gap rows))] (assoc g :count n)))}))
+  (let [files (rs-files root dir)
+        arms (rm/arms files "spec" 5)]
+    {:engine (dedupe-sort
+              (for [[path text] files
+                    :when (str/includes? text "spec!")
+                    :let [ctx {:macro "spec" :arms arms :n 5 :source path
+                               :consts (update-vals (consts text) pr-str)}]
+                    body (rm/sites text "spec")
+                    :let [[id label params] (rm/call-fields ctx body)]]
+                (merge {:id (rust-str id) :label (rust-str label)} (params-of params "") {:source path})))
+     :unexpanded []}))
 
 ;; ---------- MCP ----------
 
 (defn json-object-tools
   "CADCraft: `json!({\"name\": .., \"description\": .., ..})` tool objects; those after `if has_ui`
-   are listed only when a window is available (:ui-only true)."
+   are listed only when a window is available (:ui-only true). `folders_tool()` is craft-libs' ready
+   made `agent_folders` entry, its description kept as the Rust constant. Throws when an object is
+   written another way."
   [root path]
-  (let [text (normalize (slurp (io/file root path)))
+  (let [text (normalize (rm/code (slurp (io/file root path))))
         ui-at (or (str/index-of text "if has_ui") (count text))
-        m (re-matcher #"json!\(\{\s*\"name\":\s*(\"(?:[^\"\\]|\\.)*\"),\s*\"description\":\s*(\"(?:[^\"\\]|\\.)*\")" text)]
-    (loop [out []]
-      (if (.find m)
-        (recur (conj out (cond-> {:name (rust-str (.group m 1)) :description (rust-str (.group m 2)) :source path}
-                           (> (.start m) ui-at) (assoc :ui-only true))))
-        out))))
+        found (rm/matches #"json!\(\{\s*\"name\":\s*(\"(?:[^\"\\]|\\.)*\"),\s*\"description\":\s*(\"(?:[^\"\\]|\\.)*\")" text)
+        declared (count (re-seq #"json!\(\{\s*\"name\":" text))]
+    (when-not (= declared (count found))
+      (throw (ex-info (str "Read " (count found) " of " declared " tool objects in " path) {:source path})))
+    (->> (concat (for [[at _ [_ nm desc]] found]
+                   [at {:name (rust-str nm) :description (rust-str desc) :source path}])
+                 (for [{:keys [start]} (rm/calls text "folders_tool")]
+                   [start {:name (x/library-names "FOLDERS_TOOL") :source path :description-expr true
+                           :description "craft_control::agents::FOLDERS_TOOL_DESCRIPTION"}]))
+         (sort-by first)
+         (mapv (fn [[at tool]] (cond-> tool (> at ui-at) (assoc :ui-only true)))))))
 
 (defn tool-fn-tools
   "FigCraft/WordCraft: `tool(name, title, description, schema, read_only)` calls. A description built
-   at run time (format!) is kept as its Rust expression with :description-expr true."
+   at run time (format!) or held in a constant is kept as its Rust expression with
+   :description-expr true. Throws on a call with another count of fields or a name that is neither a
+   literal nor one of artcraft-extract/library-names."
   [root path]
-  (vec (for [{:keys [body]} (sites (normalize (slurp (io/file root path))) "tool(")
-             ;; a multi-line call may end with a trailing comma: drop the empty last field
-             :let [[nm title desc schema ro :as parts] (vec (remove str/blank? (x/fields body)))]
-             :when (and (= 5 (count parts)) (string-lit? nm))]
-         (cond-> {:name (rust-str nm) :title (rust-str title)}
-           (string-lit? desc) (assoc :description (rust-str desc))
-           (not (string-lit? desc)) (assoc :description (str/trim desc) :description-expr true)
-           true (assoc :input-schema-source schema :read-only (= "true" ro) :source path)))))
+  (let [text (normalize (rm/code (slurp (io/file root path))))]
+    (vec (for [{[nm title desc schema ro :as parts] :fields} (rm/calls text "tool")
+               :let [tool-name (if (string-lit? nm) (rust-str nm) (x/library-names (last (str/split (str nm) #"::"))))]]
+           (if (and (= 5 (count parts)) tool-name)
+             (cond-> {:name tool-name :title (rust-str title)}
+               (string-lit? desc) (assoc :description (rust-str desc))
+               (not (string-lit? desc)) (assoc :description (str/trim desc) :description-expr true)
+               true (assoc :input-schema-source schema :read-only (= "true" ro) :source path))
+             (throw (ex-info (str "Unknown tool declaration in " path ": " nm) {:source path :fields parts})))))))
 
 ;; ---------- control ----------
 
