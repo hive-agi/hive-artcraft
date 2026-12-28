@@ -3828,7 +3828,14 @@
    :location "Shape Format › Decorative Text Styles"}],
  :unexpanded [],
  :mcp
- [{:name "list_commands",
+ [{:name "agent_folders",
+   :title "Agent folders",
+   :description "FOLDERS_TOOL_DESCRIPTION",
+   :description-expr true,
+   :input-schema-source "obj(json!({}), &[])",
+   :read-only true,
+   :source "crates/mcp/src/tools.rs"}
+  {:name "list_commands",
    :title "List commands",
    :description
    "Every WordCraft command: id, label, ribbon location, shortcut and params. Filter with `query`.",

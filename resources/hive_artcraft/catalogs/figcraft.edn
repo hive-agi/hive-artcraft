@@ -926,6 +926,16 @@
    :params
    "{url}  a document's link, as a click on it on the canvas follows it: a layer's (`figcraft://node/<id>`, a component's too) selects that layer on its page and zooms to it; a variable's (`figcraft://variable/<id>`) asks the UI to open it in the Variables window; a web or mail link goes to the UI to open. Ids match exactly. A link whose layer or variable is gone (drawn struck through) is refused and changes nothing → {layer} | {variable} | {url}",
    :source "crates/engine/src/content/markdown_doc.rs"}
+  {:id "document.pluginData",
+   :label "Read document plugin data",
+   :params
+   "{plugin, key?} → {plugin, data: {key: value}}, or with `key` {plugin, key, value (null: none)}: the data plugin id keeps on the document (from a plugin: its own; leave out `plugin`)",
+   :source "crates/engine/src/extensions/plugin_store.rs"}
+  {:id "document.setPluginData",
+   :label "Set document plugin data",
+   :params
+   "{plugin, key, value (string; null removes the key)} → {plugin, key, value}  one undo step; keys 1–128 characters, values up to 64 KB, 256 KB per plugin (from a plugin: its own data; leave out `plugin`)",
+   :source "crates/engine/src/extensions/plugin_store.rs"}
   {:id "edit.copy",
    :label "Copy",
    :params
@@ -1330,6 +1340,11 @@
    :params
    "{query? (words the name holds; empty: all), library? (default: every downloaded one), variant? (default: the library's first), limit? (default 200, at most 2000)}  icons of the downloaded libraries by name → {icons: [{library, variant, name}], total}",
    :source "crates/engine/src/icons.rs"}
+  {:id "icons.sketch",
+   :label "Find icons by drawing",
+   :params
+   "{strokes (the drawing: a list of strokes, each a list of points [x, y] or {x, y} in any units, y down; at most 20000 points), query? (words the name holds as well), library? (default: every downloaded one), variant? (default: the library's first), limit? (default 50, at most 2000)}  icons of the downloaded libraries ranked by how like the drawing their shape is, wherever and however big it was drawn (shape only: not rotated or mirrored, not stroke order); the first sketch search of a variant renders its icons once → {icons: [{library, variant, name, score (0–1, 1: the same shape)}], total}",
+   :source "crates/engine/src/icons_sketch.rs"}
   {:id "image.adjust",
    :label "Adjust image",
    :params
@@ -3440,6 +3455,11 @@
    :label "Flatten",
    :params "{ids?}",
    :source "crates/engine/src/cmd/structure.rs"}
+  {:id "vector.generate",
+   :label "Generate vector",
+   :params
+   "{prompt (what to draw, such as \"a settings gear\"; at most 1000 characters), size? (px of its longer side, above 0 to 4096; default 24), stroke? (px: every stroke this wide, requires at least one editable stroke; default: as drawn, scaled with it), svg? (the drawing as SVG markup: imported as given, no model is asked), parent? (a page, or a frame on any page, to put it in; default: the one selected frame, else the current page), x?, y? (its middle in the parent's space; default: the middle of the frame, else of the view)}  the AI model connected in the Agent tab draws the description as SVG; it is imported as a frame of editable vector layers (strokes stay strokes with their weight, caps and joins), sized and placed as one undo step and selected (when on the page shown). Without svg the window asks the model and places the drawing where the command was run (that frame, or that page), whatever is selected or shown when it answers → {sent}; refused when no model is connected, it is connected through a command-line agent (which runs with tools of its own setup) or a vector is already being drawn. With svg → {id, page, shapes (the drawn layers made: paths as vectors, circles and rectangles as those shapes), notes (what the importer couldn't keep)}; refused with the importer's reason when it can't read the markup (an unclosed <svg> included) or the markup is past its limits, and refused when it draws no shapes or holds text or images, which have no editable points",
+   :source "crates/engine/src/cmd/edit/generate_vector.rs"}
   {:id "vector.join",
    :label "Join selection",
    :params "{ids?} (in vector edit mode: joins the selected points)",
@@ -3774,10 +3794,7 @@
    :params
    "{path?, index?}  a new window with a new file, the file at `path`, or open file `index` moved into it",
    :source "crates/engine/src/cmd/view.rs"}],
- :unexpanded
- [{:macro "spec!(<expr>)",
-   :source "crates/engine/src/extensions/plugin_store.rs",
-   :count 2}],
+ :unexpanded [],
  :mcp
  [{:name "list_commands",
    :title "List commands",
@@ -3981,6 +3998,13 @@
    "Wait for new comment events in the attached FigCraft app. Returns pending events immediately; otherwise waits up to `timeoutMs` (default 20000, max 25000). Call it again with the returned `cursor` to keep watching. Headless returns immediately (no other writer). Events carry a sequence number, kind, document and a small payload (for comments, the thread id).",
    :input-schema-source
    "obj(\n                json!({\n                    \"after\": int(\"Return events after this cursor (default 0)\"),\n                    \"timeoutMs\": int(\"Longest wait in milliseconds (default 20000, max 25000)\"),\n                    \"topics\": {\"type\": \"array\", \"items\": {\"type\": \"string\", \"enum\": [\"comments\", \"document\", \"all\"]}, \"description\": \"Event topics (default [\\\"comments\\\"]; document events are not emitted yet)\"},\n                    \"limit\": int(\"Most events to return (default 100, max 1000)\")\n                }),\n                &[],\n            )",
+   :read-only true,
+   :source "crates/mcp/src/tools.rs"}
+  {:name "agent_folders",
+   :title "Agent folders",
+   :description "craft_control::agents::FOLDERS_TOOL_DESCRIPTION",
+   :description-expr true,
+   :input-schema-source "empty()",
    :read-only true,
    :source "crates/mcp/src/tools.rs"}],
  :control

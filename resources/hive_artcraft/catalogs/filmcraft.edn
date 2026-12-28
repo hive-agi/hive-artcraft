@@ -863,6 +863,12 @@
   {:macro "CommandSpec {}",
    :count 1,
    :source "crates/engine/src/media_browser.rs"}
+  {:macro "c()",
+   :count 6,
+   :source "crates/engine/src/media_browser.rs"}
+  {:macro "q()",
+   :count 3,
+   :source "crates/engine/src/media_browser.rs"}
   {:macro "camera_keys!",
    :count 1,
    :source "crates/engine/src/multicam.rs"}
@@ -874,6 +880,7 @@
   {:macro "CommandSpec {}",
    :count 3,
    :source "crates/engine/src/panels.rs"}
+  {:macro "q()", :count 3, :source "crates/engine/src/panels.rs"}
   {:macro "CommandSpec {}",
    :count 1,
    :source "crates/engine/src/paste_media.rs"}
@@ -881,6 +888,12 @@
   {:macro "CommandSpec {}",
    :count 1,
    :source "crates/engine/src/project_manager.rs"}
+  {:macro "c()",
+   :count 22,
+   :source "crates/engine/src/project_panel.rs"}
+  {:macro "q()",
+   :count 6,
+   :source "crates/engine/src/project_panel.rs"}
   {:macro "spec()",
    :count 21,
    :source "crates/engine/src/project_tools.rs"}

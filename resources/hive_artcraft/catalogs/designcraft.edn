@@ -1040,6 +1040,11 @@
    :params
    "{spread?, parent? (a parent's prefix, label or index: its spread instead of `spread`), page (index in the spread), gutter (0 = between the first two columns), position (the gutter's new left edge, spread x)} → {positions (each column's left and right edge from the margin box's left edge), left (where the gutter's left edge went, spread x)} — both guides of the gutter move, keeping its width, and stop at the neighbouring guides and the margins; a document page takes the result as its own columns, a parent page passes it to the pages that follow it; refused while column guides are locked",
    :source "crates/engine/src/cmd/layout/registry.rs"}
+  {:id "layout.numberingOptions",
+   :label "Apply Numbering & Section Options",
+   :params
+   "{page, …the settings as layout.section, chapter?: {…the settings as layout.chapterNumbering}} — the section and the document's chapter numbering in one undo step; if either is refused nothing changes",
+   :source "crates/engine/src/cmd/layout/registry.rs"}
   {:id "layout.overrideParentItems",
    :label "Override All Parent Page Items",
    :params
@@ -1233,6 +1238,11 @@
    :label "Relink to Files",
    :params
    "{files: [{name, base64, path?: the file's path within a chosen folder}], asset?: id} — relink from files handed over by name (the web build's file and folder pickers, which give no path on disk): with `asset`, that graphic from the first file; otherwise each missing graphic from the file whose path ends most like its link (the same name at least, any case), all in one undo step; graphics relinked to a flat raster lose their placements' layer options (as in links.relink), and the relink fails, changing nothing, when a placement can't be reached — a graphic those can't tell apart (two equally likely files, or one file named only like graphics linking to different files) stays missing. A file named like the link keeps the link's path → {relinked, notFound: [names no file matched], ambiguous: [names left missing], failed: [{name, error}: matching files that couldn't be read, their graphics left missing], unused: [files that matched nothing]}",
+   :source "crates/engine/src/cmd/links.rs"}
+  {:id "links.relinkFolder",
+   :label "Relink to Folder…",
+   :params
+   "{dir?: folder to look in (default: each link's own folder), extension?: e.g. \"tif\" (Relink File Extension), assets?: [ids], missingOnly?: bool (default true with `dir`)} → {relinked, notFound: [names], failed: [{name, error}: found files that couldn't be loaded, their graphics left as they were]}; like links.relink, layer options of graphics relinked to a flat raster are cleared, and the whole relink fails when a placement can't be reached",
    :source "crates/engine/src/cmd/links.rs"}
   {:id "links.unembed",
    :label "Unembed Link…",
@@ -2966,6 +2976,11 @@
    :description &app_only,
    :input-schema-source
    "obj(json!({\"path\": string(\"Also write the PNG here\")}), &[])",
+   :source "crates/mcp/src/tools.rs"}
+  {:name "agent_folders",
+   :title "Agent folders",
+   :description "craft_control::agents::FOLDERS_TOOL_DESCRIPTION",
+   :input-schema-source "empty()",
    :source "crates/mcp/src/tools.rs"}
   {:name "select_tool",
    :title "Select tool",

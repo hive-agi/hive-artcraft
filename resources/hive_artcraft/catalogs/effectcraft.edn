@@ -39,6 +39,10 @@
    :params
    "{} → version, command/effect counts, export formats, parity summary",
    :source "crates/engine/src/cmd/query.rs"}
+  {:id "cache.diskStats",
+   :label "Disk Cache Statistics",
+   :params "{}",
+   :source "crates/engine/src/cmd/edit.rs"}
   {:id "camera.analyze",
    :label "Analyze",
    :params
@@ -333,6 +337,11 @@
    :params
    "{index? (from edit.history.list) | id? | steps? (negative = back along the line), expect?: state id (refused when it is not the current state)}",
    :source "crates/engine/src/cmd/edit.rs"}
+  {:id "edit.history.list",
+   :label "History",
+   :params
+   "{} → {states: [{index, id, label, parent, depth, current, line, future}], current, branches}",
+   :source "crates/engine/src/cmd/edit.rs"}
   {:id "edit.label",
    :label "Label",
    :params
@@ -413,6 +422,11 @@
    :params
    "{layer?, effect? | effects?: [uid|name|index]} (default: the selected effects)",
    :source "crates/engine/src/cmd/effect.rs"}
+  {:id "effect.cryptomatteAt",
+   :label "Cryptomatte At",
+   :params
+   "{layer?, effect?: index|uid|name, x, y (effect space), scale?, time?, probeOnly?: bool (don't build the probe)} → {name, hash, layer, selected} | {pending} | null — the Cryptomatte ID under the point",
+   :source "crates/engine/src/cmd/effect.rs"}
   {:id "effect.duplicate",
    :label "Duplicate Effect",
    :params "{layer?, effect}",
@@ -421,6 +435,11 @@
    :label "Edit Dropdown Menu",
    :params "{layer, path?|prop?, items: [string]}",
    :source "crates/engine/src/cmd/essential.rs"}
+  {:id "effect.helpers.list",
+   :label "List Effect Helpers",
+   :params
+   "{} → {helpers: [{program, name, version, loads, running, effects, restarts, error}], blocked: [effect ids]}",
+   :source "crates/engine/src/cmd/effect.rs"}
   {:id "effect.helpers.load",
    :label "Load Plug-ins Through Helper...",
    :params
@@ -430,6 +449,11 @@
    :label "Scan for Effect Helpers",
    :params
    "{retry?} → {paths, helpers, loaded, errors}: starts the effect helpers installed in helpers/ next to the app, helpers/ in the settings folder and EFFECTCRAFT_HELPER_PATH, and adds their effects; retry turns effects that kept stopping their helper back on",
+   :source "crates/engine/src/cmd/effect.rs"}
+  {:id "effect.list",
+   :label "List Effects",
+   :params
+   "{filter?} → [{params: [{id, name, type, default, options?, min?, max?, sliderMin?, sliderMax?, decimals?}]}]; popup indices are zero-based (JSX uses one-based values)",
    :source "crates/engine/src/cmd/effect.rs"}
   {:id "effect.paste",
    :label "Paste Effects",
@@ -449,6 +473,11 @@
    :label "Install Effect Plug-in...",
    :params
    "{path (.wasm plug-in: copied into the Plug-ins folder and loaded on every start) | folder (a plug-in bundle: every .wasm goes into the Plug-ins folder and every .jsx becomes a ScriptUI panel), bundle? (the menu: ask for a folder)}",
+   :source "crates/engine/src/cmd/effect.rs"}
+  {:id "effect.plugins.list",
+   :label "List Effect Plug-ins",
+   :params
+   "{} → {api, wasm, helpers, plugins: [{id, name, category, version, author, source, params, error}]}",
    :source "crates/engine/src/cmd/effect.rs"}
   {:id "effect.plugins.load",
    :label "Load Effect Plug-in...",
@@ -483,6 +512,11 @@
   {:id "effect.toggle",
    :label "Toggle Effect",
    :params "{layer?, effect, value?}",
+   :source "crates/engine/src/cmd/effect.rs"}
+  {:id "effect.warning",
+   :label "Effect Warning",
+   :params
+   "{layer?, effect?: index|uid|name (default: the selected effect), time?} → {effect, warning: string|null} — what Effect Controls warns about (an OCIO config it can't read, transforms it passes through)",
    :source "crates/engine/src/cmd/effect.rs"}
   {:id "essential.addComment",
    :label "Add Comment",
@@ -859,6 +893,11 @@
    :label "Save a Copy As XML...",
    :params "{path: .ecprojx}",
    :source "crates/engine/src/cmd/app_more.rs"}
+  {:id "file.scripts.list",
+   :label "List Scripts",
+   :params
+   "{} → [{name (`Folder/File.jsx` in a subfolder), panel, source: installed|sample|extension}]",
+   :source "crates/engine/src/cmd/scripts.rs"}
   {:id "file.setProxy",
    :label "File...",
    :params "{path, items?|item?}",
@@ -899,6 +938,14 @@
    :label "Clear In and Out",
    :params "{}",
    :source "crates/engine/src/cmd/footage_panel.rs"}
+  {:id "footage.info",
+   :label "Footage Panel State",
+   :params "{}",
+   :source "crates/engine/src/cmd/footage_panel.rs"}
+  {:id "footage.missing",
+   :label "Missing Footage",
+   :params "{} → {missing: [{item, name, path}]}",
+   :source "crates/engine/src/cmd/relink_moved.rs"}
   {:id "footage.open",
    :label "Open in Footage Panel",
    :params "{item: id|name}",
@@ -1243,6 +1290,11 @@
    :label "Center Anchor Point in Layer Content",
    :params "{layers?}",
    :source "crates/engine/src/cmd/layer_menu.rs"}
+  {:id "layer.channels",
+   :label "Layer Channels",
+   :params
+   "{layer?} → {channels: [name], layers: [{name, rgba: [r, g, b, a channel]}]} — a multi-layer OpenEXR layer's channels (EXtractoR's red / green / blue / alpha take these names)",
+   :source "crates/engine/src/cmd/effect.rs"}
   {:id "layer.create",
    :label "Create",
    :params
@@ -1305,6 +1357,11 @@
   {:id "layer.markersLock",
    :label "Lock Markers",
    :params "{layers?, value?}",
+   :source "crates/engine/src/cmd/layer_menu.rs"}
+  {:id "layer.mask.bounds",
+   :label "Mask Bounds",
+   :params
+   "{comp?, layer?, mask?} → {comp, layer, mask, left, top, right, bottom}: the mask path's bounding box at the current time (layer px)",
    :source "crates/engine/src/cmd/layer_menu.rs"}
   {:id "layer.mask.featherFalloff",
    :label "Feather Falloff",
@@ -1625,6 +1682,10 @@
    :label "Inner Shadow",
    :params "{layers?}",
    :source "crates/engine/src/cmd/styles.rs"}
+  {:id "layer.style.list",
+   :label "List Layer Styles",
+   :params "{layer?}",
+   :source "crates/engine/src/cmd/styles.rs"}
   {:id "layer.style.outerGlow",
    :label "Outer Glow",
    :params "{layers?}",
@@ -1817,6 +1878,10 @@
    :params
    "{layer?, mask, segment?, t?: 0..1, point?: [x,y] (layer space), radius? (px, negative = inner), tension? (%)} → {index}",
    :source "crates/engine/src/cmd/mask.rs"}
+  {:id "mask.featherPoint.list",
+   :label "Mask Feather Points",
+   :params "{layer?, mask}",
+   :source "crates/engine/src/cmd/mask.rs"}
   {:id "mask.featherPoint.remove",
    :label "Delete Mask Feather Point",
    :params "{layer?, mask, index? | all?}",
@@ -1960,6 +2025,10 @@
    :label "Paint Options",
    :params
    "{color?, background?, opacity?, flow?, mode?, channels?, durationMode?, customFrames?, eraseMode?, diameter?, angle?, roundness?, hardness?, spacing?, preset?, sizePressure?, minSize?, opacityPressure?, flowPressure?, clonePreset?, cloneSource?, clonePoint?, cloneOffset?, aligned?, lockSourceTime?, cloneTimeShift?, cloneTime?, showOverlay?, overlayOpacity?, overlayDifference?, reset?}",
+   :source "crates/engine/src/cmd/paint.rs"}
+  {:id "paint.presets",
+   :label "Brush Presets",
+   :params "{}",
    :source "crates/engine/src/cmd/paint.rs"}
   {:id "paint.removeStroke",
    :label "Delete Paint Stroke",
@@ -2190,6 +2259,10 @@
    :params
    "{layer?, leader?: uid | name (default: the first selected pin), pins?: [uid | name…] (default: the other selected pins), delay? (s, 0.1), amount? (%, 100), cascade? (true: the k-th nearest pin trails k × delay)}",
    :source "crates/engine/src/cmd/puppet.rs"}
+  {:id "puppet.info",
+   :label "Puppet Mesh Info",
+   :params "{layer?, time? | frame?}",
+   :source "crates/engine/src/cmd/puppet.rs"}
   {:id "puppet.mesh",
    :label "Puppet Mesh Options",
    :params
@@ -2417,6 +2490,11 @@
    :params
    "{} → runs the app.scheduleTask tasks that are due (frontends do it every frame) → {ran, output, errors, next (ms until the next task, or null)}",
    :source "crates/engine/src/cmd/scripts.rs"}
+  {:id "script.settings.get",
+   :label "Get Script Setting",
+   :params
+   "{section, key} → {have, value} (app.settings.haveSetting / getSetting)",
+   :source "crates/engine/src/cmd/scripts.rs"}
   {:id "script.settings.save",
    :label "Save Script Setting",
    :params
@@ -2436,6 +2514,21 @@
    :label "Answer Script File Dialog",
    :params
    "{id? (from scriptui.fileDialogs; default the only one), host?, paths: [path…] | null (cancelled)} → the waiting script goes on with the picked files",
+   :source "crates/engine/src/cmd/scripts.rs"}
+  {:id "scriptui.fileDialogs",
+   :label "Script File Dialogs",
+   :params
+   "{} → [{id, host, kind: open|save|folder, prompt, exts, label, any, many, start, shown}]: the file dialogs scripts wait on (File.openDialog, File.saveDialog, Folder.selectDialog…)",
+   :source "crates/engine/src/cmd/scripts.rs"}
+  {:id "scriptui.get",
+   :label "Script Window Controls",
+   :params
+   "{window?: id | title} → {id, title, kind, root: {id, type, name, text, value, checked, items, selection, bounds, enabled, draw (onDraw paint list), children…}}",
+   :source "crates/engine/src/cmd/scripts.rs"}
+  {:id "scriptui.list",
+   :label "List Script Windows",
+   :params
+   "{} → [{window, title, kind: dialog|palette|window|panel, script, modal, size}]",
    :source "crates/engine/src/cmd/scripts.rs"}
   {:id "scriptui.mouse",
    :label "Mouse Event on Script Window Control",
@@ -2523,6 +2616,11 @@
    :label "Clear Browser Storage",
    :params
    "{what: diskCache|media|projects|autoSaves|all} → {cleared, entries, bytes}",
+   :source "crates/engine/src/system/storage.rs"}
+  {:id "storage.info",
+   :label "Browser Storage",
+   :params
+   "{} → {available, backend, usage, quota, persisted, files: {count, bytes, media, projects, autoSaves}, diskCache: {enabled, entries, bytes, maxBytes, hits, misses, writes, evictions}}",
    :source "crates/engine/src/system/storage.rs"}
   {:id "storage.persist",
    :label "Request Persistent Storage",
@@ -3044,10 +3142,7 @@
    :source "crates/engine/src/cmd/viewer_cmds.rs"}
   {:macro "fast!",
    :count 5,
-   :source "crates/engine/src/cmd/viewer_cmds.rs"}
-  {:macro "never_replaces!",
-   :count 11,
-   :source "crates/engine/src/tests/export_overwrite.rs"}],
+   :source "crates/engine/src/cmd/viewer_cmds.rs"}],
  :mcp
  [{:name "list_commands",
    :description
@@ -3228,7 +3323,12 @@
    :description
    "Inspect the project overview and active composition (null when no composition is active).",
    :bridge-only false,
-   :source "crates/automation/src/tools.rs"}],
+   :source "crates/automation/src/tools.rs"}
+  {:name "agent_folders",
+   :description "craft_control::agents::FOLDERS_TOOL_DESCRIPTION",
+   :bridge-only false,
+   :source "crates/automation/src/tools.rs",
+   :description-expr true}],
  :control
  ["app.quit"
   "engine.commands"

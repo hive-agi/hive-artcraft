@@ -1359,6 +1359,11 @@
    :label "Add to Dictionary",
    :params "{word}",
    :source "crates/engine/src/cmd/spelling.rs"}
+  {:id "review.allowEditRanges",
+   :label "Allow Edit Ranges…",
+   :params
+   "{action?: list (default) | add | modify | delete | unlock, title?, range?, password?, newTitle?, sheet?} → ranges",
+   :source "crates/engine/src/cmd/review.rs"}
   {:id "review.changeSpelling",
    :label "Change",
    :params "{cell, word, to, all?: bool}",

@@ -2731,6 +2731,10 @@
    :description
    "Press Escape: cancel the running command (or clear the selection).",
    :source "crates/mcp/src/tools.rs"}
+  {:name "agent_folders",
+   :source "crates/mcp/src/tools.rs",
+   :description-expr true,
+   :description "craft_control::agents::FOLDERS_TOOL_DESCRIPTION"}
   {:name "screenshot",
    :description "Screenshot the CADCraft window (PNG).",
    :source "crates/mcp/src/tools.rs",

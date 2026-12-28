@@ -1371,10 +1371,19 @@
    :params
    "{text} — the input method's result replaces its composition, as one undo step",
    :source "crates/engine/src/cmd/text.rs"}
+  {:id "text.compose",
+   :label "Compose Text",
+   :params
+   "{text, active?: [start, end]} — an input method's composition (preedit) at the insertion point; empty text cancels it",
+   :source "crates/engine/src/cmd/text.rs"}
   {:id "text.delete",
    :label "Delete Text",
    :params
    "{dir?: backward|forward|wordBackward|wordForward} — the word directions are Ctrl+Backspace/Delete: they work from the start of a selection without deleting it",
+   :source "crates/engine/src/cmd/text.rs"}
+  {:id "text.deleteSurrounding",
+   :label "Delete Surrounding Text",
+   :params "{before, after, bytes?: bool}",
    :source "crates/engine/src/cmd/text.rs"}
   {:id "text.edit",
    :label "Edit Text",
