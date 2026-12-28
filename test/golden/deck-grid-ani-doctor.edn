@@ -10,14 +10,14 @@
  "deckcraft"
  {:app "deckcraft",
   :shape :port,
-  :catalog {:engine 331, :control 50},
+  :catalog {:engine 333, :control 50},
   :port {:port 7983, :source :default},
   :transport :ready,
   :hint "Transport ready; calls go to the running app."},
  "gridcraft"
  {:app "gridcraft",
   :shape :port,
-  :catalog {:engine 390, :control 34},
+  :catalog {:engine 391, :control 34},
   :port {:port 7985, :source :default},
   :transport :ready,
   :hint

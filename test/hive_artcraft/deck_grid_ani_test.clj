@@ -18,11 +18,11 @@
 (def port-apps
   {"deckcraft" {:port 7983 :env "DECKCRAFT_CONTROL_PORT"
                 :revision "fc21937dcc043c6bff4f3e393521539db1ef3edc"
-                :counts {:engine 331 :mcp 27 :control 50}
+                :counts {:engine 333 :mcp 27 :control 50}
                 :clone "../clones-ref/deckcraft" :extract x/extract}
    "gridcraft" {:port 7985 :env "GRIDCRAFT_CONTROL_PORT"
                 :revision "fc9fd456b70041e7beced6d295085b83349c3ea3"
-                :counts {:engine 390 :mcp 22 :control 34}
+                :counts {:engine 391 :mcp 22 :control 34}
                 :clone "../clones-ref/gridcraft" :extract x/extract}})
 
 (def anicraft

@@ -20,11 +20,11 @@
  {:app "figcraft",
   :shape :port,
   :catalog
-  {:engine 805,
+  {:engine 809,
    :control 19,
-   :unexpanded 2,
+   :unexpanded 0,
    :unexpanded-hint
-   "The static catalog does not expand 1 macro/helper sites; query=unexpanded lists them, and the running app's engine.commands control method returns the full registry."},
+   "The static catalog does not expand 0 macro/helper sites; query=unexpanded lists them, and the running app's engine.commands control method returns the full registry."},
   :port {:port 7984, :source :default},
   :transport :ready,
   :hint "Transport ready; calls go to the running app."},

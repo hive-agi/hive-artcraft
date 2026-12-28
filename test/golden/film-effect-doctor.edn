@@ -2,11 +2,11 @@
  {:app "effectcraft",
   :shape :port,
   :catalog
-  {:engine 684,
+  {:engine 705,
    :control 24,
-   :unexpanded 97,
+   :unexpanded 86,
    :unexpanded-hint
-   "The static catalog does not expand 10 macro/helper sites; query=unexpanded lists them, and the running app's engine.commands control method returns the full registry."},
+   "The static catalog does not expand 9 macro/helper sites; query=unexpanded lists them, and the running app's engine.commands control method returns the full registry."},
   :port {:port 9877, :source :default},
   :transport :ready,
   :hint "Transport ready; calls go to the running app."},
@@ -16,9 +16,9 @@
   :catalog
   {:engine 193,
    :control 24,
-   :unexpanded 476,
+   :unexpanded 516,
    :unexpanded-hint
-   "The static catalog does not expand 43 macro/helper sites; query=unexpanded lists them, and the running app's engine.commands control method returns the full registry."},
+   "The static catalog does not expand 48 macro/helper sites; query=unexpanded lists them, and the running app's engine.commands control method returns the full registry."},
   :port {:port 9876, :source :default},
   :transport :ready,
   :hint

@@ -15,8 +15,7 @@
             [hive-artcraft.registry :as registry]
             [hive-artcraft.schema :as schema]
             [hive-artcraft.service :as service]
-            [artcraft-extract :as x]
-            [sound-material-texture-extract :as smt]
+            [rust-macro :as rm]
             [extract-soundcraft :as sound]
             [extract-materialcraft :as material]
             [extract-texturecraft :as texture]))
@@ -30,7 +29,7 @@
                  :execute "engine.execute"}
    "materialcraft" {:port 7988 :env "MATERIALCRAFT_CONTROL_PORT"
                     :revision "a9662f5c829cfb5c1db5639b89b8df1fad73d3a7"
-                    :counts {:engine 137 :mcp 21 :control 23 :unexpanded 0}
+                    :counts {:engine 137 :mcp 21 :control 35 :unexpanded 0}
                     :clone "../clones-ref/materialcraft" :extract material/extract
                     :wrappers #{} :execute "command.run"}
    "texturecraft" {:port 7989 :env "TEXTURECRAFT_CONTROL_PORT"
@@ -92,12 +91,10 @@
       (is (not-any? ctl ["project.open" "mesh.import" "render" "command.batch"])))))
 
 (deftest char-literals-do-not-break-the-scanner
-  (let [t "cmd!(noundo \"a.b\", \"A\", [], None, \"{}\", always, |e, p| f(p.trim_matches('\"'), 'x', '\\'')), cmd!(\"c.d\", \"C\", [], None, \"{}\", always, g::<'a>)"]
-    (testing "the shared scanner reads '\"' as a string opener"
-      (is (thrown-with-msg? Exception #"Unclosed Rust invocation" (x/calls t "cmd!("))))
-    (is (= ["a.b" "c.d"] (map #(x/literal (str/replace-first (first (smt/rust-fields %)) smt/sound-arm ""))
-                              (smt/rust-calls t "cmd!("))))
-    (is (= 7 (count (smt/rust-fields (second (smt/rust-calls t "cmd!("))))))))
+  (let [t "cmd!(noundo \"a.b\", \"A\", [], None, \"{}\", always, |e, p| f(p.trim_matches('\"'), 'x', '\\'')), cmd!(\"c.d\", \"C\", [], None, \"{}\", always, g::<'a>)"
+        bodies (rm/sites t "cmd")]
+    (is (= ["noundo \"a.b\"" "\"c.d\""] (map (comp first rm/fields) bodies)))
+    (is (= 7 (count (rm/fields (second bodies)))))))
 
 (deftest catalogs-reproduce-from-the-clones
   (let [present (filter (fn [[_ {:keys [clone]}]] (.isDirectory (io/file clone))) apps)]

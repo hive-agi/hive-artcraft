@@ -1,14 +1,14 @@
 {"designcraft"
  {:app "designcraft",
   :shape :port,
-  :catalog {:engine 610, :control 31},
+  :catalog {:engine 612, :control 31},
   :port {:port 7981, :source :default},
   :transport :ready,
   :hint "Transport ready; calls go to the running app."},
  "lightcraft"
  {:app "lightcraft",
   :shape :port,
-  :catalog {:engine 442, :control 32},
+  :catalog {:engine 486, :control 32},
   :port {:port 7980, :source :default},
   :transport :ready,
   :hint "Transport ready; calls go to the running app."}}

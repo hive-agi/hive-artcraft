@@ -16,11 +16,11 @@
 (def apps
   {"lightcraft" {:port 7980 :env "LIGHTCRAFT_CONTROL_PORT"
                  :revision "3fce8cc399e982319f362c7d819221fd1b379562"
-                 :counts {:engine 442 :mcp 26 :control 32}
+                 :counts {:engine 486 :mcp 27 :control 32}
                  :clone "../clones-ref/lightcraft"}
    "designcraft" {:port 7981 :env "DESIGNCRAFT_CONTROL_PORT"
                   :revision "e5000ffe675b4e0fc1b992e2ae81367c9e4034f3"
-                  :counts {:engine 610 :mcp 26 :control 31}
+                  :counts {:engine 612 :mcp 27 :control 31}
                   :clone "../clones-ref/designcraft"}})
 
 (defn module [id] (get-in (registry/load-registry) [:ok :by-id id]))
@@ -57,13 +57,15 @@
         (is (every? string? (map :params (:engine ok))))
         (is (some #{"engine.execute"} (:control ok)))))))
 
-(deftest designcraft-noundo-arm-is-extracted
-  (let [engine (:engine (:ok (service/load-catalog (module "designcraft"))))]
-    (is (= 610 (count engine)))
-    ;; rulers.rs declares its commands only through the multi-line `cmd!(noundo` arm.
-    (is (seq (filter #(= "crates/engine/src/cmd/rulers.rs" (:source %)) engine)))
-    (is (= "\"a.b\"" (x/strip-arm "query \"a.b\"") (x/strip-arm "noundo \"a.b\"")
-           (x/strip-arm "noundo\n  \"a.b\"") (x/strip-arm "\"a.b\"")))))
+(deftest commands-of-every-macro-arm-are-in-the-catalogs
+  (let [ids (fn [id] (set (map :id (:engine (:ok (service/load-catalog (module id)))))))]
+    (testing "designcraft: `noundo` (rulers.rs), `on_document_change(..)`"
+      (is (seq (filter #(= "crates/engine/src/cmd/rulers.rs" (:source %))
+                       (:engine (:ok (service/load-catalog (module "designcraft")))))))
+      (is (every? (ids "designcraft") ["links.relinkFolder" "layout.numberingOptions"])))
+    (testing "lightcraft: `read`, the perspective_mode! wrapper, `CommandSpec { .., ..cmd!(..) }`"
+      (is (every? (ids "lightcraft") ["catalog.query" "library.state" "develop.get" "photo.waveform"
+                                      "geometry.upright.auto" "photo.rate"])))))
 
 (deftest catalogs-reproduce-from-the-clones
   (let [present (filter (fn [[_ {:keys [clone]}]] (.isDirectory (io/file clone))) apps)]

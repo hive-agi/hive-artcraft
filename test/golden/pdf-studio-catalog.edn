@@ -1,9 +1,9 @@
 {"pdfcraft"
  {:app "pdfcraft",
   :revision "1955e5635f37405e001a086eb00f06762d3296a7",
-  :engine 233,
-  :mcp 180,
-  :control 11},
+  :engine 237,
+  :mcp 217,
+  :control 27},
  "studio"
  {:app "studio",
   :revision "07ebde1454d4bc99f0d9add90618fb4d871f6b1d",

@@ -1,7 +1,7 @@
 {"materialcraft"
  {:app "materialcraft",
   :shape :port,
-  :catalog {:engine 137, :control 23},
+  :catalog {:engine 137, :control 35},
   :port {:port 7988, :source :default},
   :transport :ready,
   :hint

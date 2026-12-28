@@ -212,7 +212,7 @@
   (is (m/validate schema/Catalog studio-catalog))
   (is (= "1955e5635f37405e001a086eb00f06762d3296a7" (:reference-revision pdf-catalog)))
   (is (= "07ebde1454d4bc99f0d9add90618fb4d871f6b1d" (:reference-revision studio-catalog)))
-  (is (= {:engine 233 :mcp 180 :control 11} (update-vals (select-keys pdf-catalog [:engine :mcp :control]) count)))
+  (is (= {:engine 237 :mcp 217 :control 27} (update-vals (select-keys pdf-catalog [:engine :mcp :control]) count)))
   (is (= {:engine 67 :mcp 0 :control 0} (update-vals (select-keys studio-catalog [:engine :mcp :control]) count)))
   (is (apply distinct? (map :id (:engine pdf-catalog))))
   (is (apply distinct? (map :id (:engine studio-catalog))))
