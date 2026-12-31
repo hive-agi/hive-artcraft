@@ -19,15 +19,17 @@
 
 (def apps
   {"filmcraft" {:port 9876 :env "FILMCRAFT_CONTROL_PORT"
-                :revision "93a88a839aae370740b09434fdec410abb8c24ca"
-                :counts {:engine 192 :mcp 17 :control 24 :unexpanded 447}
+                :revision "b2853f13f27f3bafdaf96666f9c5f121bf98f7df"
+                :counts {:engine 193 :mcp 17 :control 24 :unexpanded 516}
                 :clone "../clones-ref/filmcraft" :extract film/extract
-                :wrappers #{"align_cmd!" "arrange_cmd!" "label_cmd!" "spec()"}}
+                :wrappers #{"align_cmd!" "arrange_cmd!" "label_cmd!" "spec()" "CommandSpec {}"
+                            "camera_keys!" "query()" "sc!" "tt!" "c()" "q()"}}
    "effectcraft" {:port 9877 :env "EFFECTCRAFT_CONTROL_PORT"
-                  :revision "4c38f78307e21a07021333c8a109e6fc49d66c3b"
-                  :counts {:engine 680 :mcp 36 :control 24 :unexpanded 98}
+                  :revision "f34b176a0ced3c852ecc5be9addffcfdbbdc1573"
+                  :counts {:engine 705 :mcp 37 :control 24 :unexpanded 86}
                   :clone "../clones-ref/effectcraft" :extract effect/extract
-                  :wrappers #{"style_cmd!" "view_cmd!" "fe!" "res!"}}})
+                  :wrappers #{"style_cmd!" "view_cmd!" "fe!" "res!" "CommandSpec {}"
+                              "chan!" "fast!" "spec()"}}})
 
 (defn module [id] (get-in (registry/load-registry) [:ok :by-id id]))
 
@@ -70,9 +72,13 @@
           (is (every? (set (map :macro (:unexpanded c))) wrappers)))))))
 
 (deftest effectcraft-vector-shortcut-arm-is-extracted
-  (let [t "cmd!(\"time.next\", \"Next\", [\"Edit\"], [\"PageDown\", \"Cmd+ArrowRight\"], \"{}\", has_comp, |s, p| next(s, p))"]
-    (is (= [{:id "time.next" :label "Next" :params "{}" :source "x.rs"}]
-           (fe/engine-entries "x.rs" t)))))
+  (let [macro (str "macro_rules! cmd { ($id:literal, $label:literal, [$($m:literal),*], [$sc:literal, $($alt:literal),+], $params:literal, $en:expr, $run:expr) => { x }; }"
+                   " macro_rules! query { ($id:literal, $label:literal, $params:literal, $run:expr) => { x }; }")
+        t (str "cmd!(\"time.next\", \"Next\", [\"Edit\"], [\"PageDown\", \"Cmd+ArrowRight\"], \"{}\", has_comp, |s, p| next(s, p)),"
+               " crate::query!(\"puppet.info\", \"Info\", \"{layer?}\", info)")]
+    (is (= [{:id "time.next" :label "Next" :params "{}" :source "x.rs"}
+            {:id "puppet.info" :label "Info" :params "{layer?}" :source "x.rs"}]
+           (fe/engine-entries [["cmd.rs" macro] ["x.rs" t]])))))
 
 (deftest catalogs-reproduce-from-the-clones
   (let [present (filter (fn [[_ {:keys [clone]}]] (.isDirectory (io/file clone))) apps)]

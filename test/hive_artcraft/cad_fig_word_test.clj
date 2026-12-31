@@ -21,19 +21,19 @@
 
 (def apps
   {"cadcraft" {:port 7982 :env "CADCRAFT_CONTROL_PORT"
-               :revision "16341b665fa358d6fa1847e4f2325b5a5b0ec037"
-               :counts {:engine 439 :mcp 15 :control 26 :unexpanded 18}
+               :revision "298515c692d8e90ad93683275c3fbb76b3a4a687"
+               :counts {:engine 477 :mcp 16 :control 26 :unexpanded 18}
                :clone "../clones-ref/cadcraft" :extract cad/extract
                :wrappers #{"gc!" "dc!"}
                :token-ref {:scheme :env :name "CADCRAFT_CONTROL_TOKEN"}}
    "figcraft" {:port 7984 :env "FIGCRAFT_CONTROL_PORT"
-               :revision "da2792cb4aaa4d14ecd84929297e804eeb67669f"
-               :counts {:engine 649 :mcp 19 :control 18 :unexpanded 0}
+               :revision "8484515ecdaaeb1da86e4a452cad52b4d9bd5857"
+               :counts {:engine 809 :mcp 27 :control 19 :unexpanded 0}
                :clone "../clones-ref/figcraft" :extract fig/extract
                :wrappers #{}}
    "wordcraft" {:port 7986 :env "WORDCRAFT_CONTROL_PORT"
-                :revision "1a56d041defe28f0d35de501ba7e40268a549d26"
-                :counts {:engine 674 :mcp 18 :control 19 :unexpanded 0}
+                :revision "e059dd7ec2d5477a367195d7789ad085a39a8368"
+                :counts {:engine 686 :mcp 19 :control 29 :unexpanded 0}
                 :clone "../clones-ref/wordcraft" :extract word/extract
                 :wrappers #{}}})
 
@@ -90,7 +90,8 @@
              (:engine (with-redefs [cfw/rs-files (constantly [["x.rs" t]])] (cfw/builder-engine "." "." 4)))))))
   (testing "FigCraft spec! macro"
     (is (= [{:id "align.left" :label "Align left" :params "{ids?}" :source "x.rs"}]
-           (:engine (with-redefs [cfw/rs-files (constantly [["x.rs" "spec!(\"align.left\", \"Align left\", \"{ids?}\", true, |s, p| left(s, p))"]])]
+           (:engine (with-redefs [cfw/rs-files (constantly [["cmd.rs" "macro_rules! spec { ($id:expr, $label:expr, $params:expr, $hist:expr, $run:expr) => { x }; }"]
+                                                              ["x.rs" "spec!(\"align.left\", \"Align left\", \"{ids?}\", true, |s, p| left(s, p))"]])]
                       (cfw/spec-macro-engine "." ".")))))))
 
 (deftest catalogs-reproduce-from-the-clones

@@ -40,17 +40,19 @@
   (let [v (x/literal s)] (when (and (str/starts-with? s "\"") (string? v)) v)))
 
 (defn- helper-entries
-  "Commands built by the file's `c(` helper; field order comes from the closure signature."
+  "Commands built by the file's `c(` helper; field order comes from the closure signature. Throws on
+   a `c(\"..` call that does not have the signature's fields."
   [text]
   (when-let [[_ sig] (re-find helper-re text)]
     (let [names (mapv str/trim (str/split sig #","))
           at (fn [k] (.indexOf ^java.util.List names k))]
       (for [end (positions #"(?<![A-Za-z0-9_.:])c\(" text)
             :let [parts (x/fields (balanced text (dec end) \( \)))
-                  id (string-literal (first parts))]
-            :when (and id (str/includes? id ".") (<= (count names) (count parts)))]
-        {:id id :label (str (string-literal (nth parts (at "label"))))
-         :params (str (string-literal (nth parts (at "params"))))}))))
+                  id (string-literal (first parts))]]
+        (if (and id (<= (count names) (count parts)))
+          {:id id :label (str (string-literal (nth parts (at "label"))))
+           :params (str (string-literal (nth parts (at "params"))))}
+          (throw (ex-info (str "Unknown `c(..)` call: " (first parts)) {:fields parts})))))))
 
 (defn- struct-entries
   "Commands written as `CommandSpec { id: \"...\", label: ..., params: ..., ... }` literals."
@@ -65,18 +67,13 @@
     {:id id :label (str (some-> (get kv "label") string-literal))
      :params (str (some-> (get kv "params") string-literal))}))
 
-(defn- test-file? [^java.io.File f]
-  (let [n (.getName f)] (or (str/includes? n "_tests") (str/starts-with? n "tests"))))
-
 (defn engine [root]
-  (->> (file-seq (io/file root "crates/engine/src"))
-       (filter #(and (.isFile ^java.io.File %) (str/ends-with? (.getName ^java.io.File %) ".rs")
-                     (not (test-file? %))))
-       (sort-by #(.getPath ^java.io.File %))
-       (mapcat (fn [^java.io.File file]
-                 (let [text (slurp file)]
-                   (map #(assoc % :source (str "crates/engine/src/" (.getName file)))
-                        (concat (helper-entries text) (struct-entries text))))))
+  (->> (x/source-files root "crates/engine/src")
+       (mapcat (fn [[path text]]
+                 (doseq [[_ nm] (re-seq #"let (\w+) = \|[^|]*\|\s*CommandSpec" text)]
+                   (when-not (= "c" nm)
+                     (throw (ex-info (str "Unknown command helper `" nm "` in " path) {:source path}))))
+                 (map #(assoc % :source path) (concat (helper-entries text) (struct-entries text)))))
        (sort-by :id) vec))
 
 (def tool-re

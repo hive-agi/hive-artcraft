@@ -1,4 +1,4 @@
-{:reference-revision "47ef1ec411d53e98a31c576d80a1d0e20ef5eb04",
+{:reference-revision "e5000ffe675b4e0fc1b992e2ae81367c9e4034f3",
  :engine
  [{:id "anchor.create",
    :label "New Hyperlink Destination…",
@@ -9,10 +9,20 @@
    :label "Text Anchors",
    :params "{} → [{id, name, story, pos, page}]",
    :source "crates/engine/src/cmd/xref.rs"}
+  {:id "anchored.contentTransform",
+   :label "Transform Anchored Image Content",
+   :params
+   "{story?, index? (default: selected anchored object), dx?, dy?, scale?} — move or scale graphic content while keeping its anchored frame unchanged",
+   :source "crates/engine/src/cmd/anchored.rs"}
   {:id "anchored.insert",
    :label "Insert Anchored Object…",
    :params
    "{ids, story?, pos? (default: the text insertion point), position?: inline|aboveLine|custom, yOffset?, align?: left|center|right, spaceBefore?, spaceAfter?, xRelative? | yRelative?: anchor|textFrame|columnEdge|pageMargin|pageEdge, xOffset?, objectPoint? | refPoint?: 0..8, keepWithinColumn?, spineRelative? (custom: the settings describe a left-hand page and mirror on a right-hand page)} — moves the items into the text",
+   :source "crates/engine/src/cmd/anchored.rs"}
+  {:id "anchored.linkCaption",
+   :label "Link Anchored Caption",
+   :params
+   "{image: item id, caption?: item id|null} — explicitly link or unlink a graphic and a text-frame caption in the same text scope",
    :source "crates/engine/src/cmd/anchored.rs"}
   {:id "anchored.list",
    :label "Anchored Objects",
@@ -21,12 +31,22 @@
   {:id "anchored.options",
    :label "Anchored Object Options…",
    :params
-   "{story?, index? (default: the object at the insertion point), position?: inline|aboveLine|custom, yOffset?, align?: left|center|right, spaceBefore?, spaceAfter?, xRelative? | yRelative?: anchor|textFrame|columnEdge|pageMargin|pageEdge, xOffset?, objectPoint? | refPoint?: 0..8, keepWithinColumn?, spineRelative? (custom: the settings describe a left-hand page and mirror on a right-hand page)}",
+   "{story?, index? (default: the selected anchored object, else the one at the insertion point), position?: inline|aboveLine|custom, yOffset?, align?: left|center|right, spaceBefore?, spaceAfter?, xRelative? | yRelative?: anchor|textFrame|columnEdge|pageMargin|pageEdge, xOffset?, objectPoint? | refPoint?: 0..8, keepWithinColumn?, spineRelative? (custom: the settings describe a left-hand page and mirror on a right-hand page)}",
    :source "crates/engine/src/cmd/anchored.rs"}
   {:id "anchored.release",
    :label "Release",
    :params
-   "{story?, index? (default: the object at the insertion point)} — puts the object back on the page where it is now and removes it from the text",
+   "{story?, index? (default: the selected anchored object, else the one at the insertion point)} — puts the object back on the page where it is now and removes it from the text",
+   :source "crates/engine/src/cmd/anchored.rs"}
+  {:id "anchored.resize",
+   :label "Resize Anchored Object",
+   :params
+   "{story?, index? (default: the selected anchored object), from: rect, to: rect (the object's bounds before and after, in its own space: [x0, y0, x1, y1]), content?: bool (scale its content with it; default: the frame alone resizes and crops it from the sides that moved)} — the text then places it again and reflows around it",
+   :source "crates/engine/src/cmd/anchored.rs"}
+  {:id "anchored.select",
+   :label "Select Anchored Object",
+   :params
+   "{story, index} — selects the anchored object as an object (the Selection tool clicking it); Delete removes it from the text, anchored.resize / options / release act on it",
    :source "crates/engine/src/cmd/anchored.rs"}
   {:id "app.links",
    :label "Community & Project Links",
@@ -69,12 +89,17 @@
   {:id "book.exportPdf",
    :label "Export Book to PDF…",
    :params
-   "{path?} — every document in order as one PDF → {path, bytes, pages} (no path: {base64, …})",
+   "{path?, pages?: \"1-3,5\" or [n] (counted through the book, in book order), …the options of file.exportPdf (bleed, marks, spreads, flatten, compressImages, title; standard, tagged, media, author, created, view, pageLayout, fullScreen, bookmarksPanel and advanceSeconds only when the pages come from one chapter)} — every document in order as one PDF; refused while numberingNeedsUpdate is set (reordered, or an Entire Book table of contents not yet saved: Update Numbering or save it first) and while the Book has an Entire Book table of contents that is out of date, see book.tocFreshness → {path, bytes, pages, warnings} (no path: {base64, …})",
    :source "crates/engine/src/cmd/book.rs"}
   {:id "book.list",
    :label "Book",
    :params
-   "{} → {path, styleSource, documents: [{path, pages, firstPage}]}",
+   "{} → {path, styleSource, numberingNeedsUpdate, documents: [{path (as the book stores it), file (resolved against the book's folder; the stored path when it can't be resolved), pages, firstPage}]}",
+   :source "crates/engine/src/cmd/book.rs"}
+  {:id "book.move",
+   :label "Move Book Document",
+   :params
+   "{from, to} — zero-based indices; to is the final index after removal (0..document count). Saves only the manifest; then Update Numbering and TOC",
    :source "crates/engine/src/cmd/book.rs"}
   {:id "book.new",
    :label "New Book",
@@ -84,10 +109,25 @@
    :label "Open Book",
    :params "{path} → {documents}",
    :source "crates/engine/src/cmd/book.rs"}
+  {:id "book.openDocument",
+   :label "Open Book Document",
+   :params
+   "{index} — open the chapter at this zero-based Book index, resolving its path relative to the Book file",
+   :source "crates/engine/src/cmd/book.rs"}
+  {:id "book.outsideFolder",
+   :label "Chapters Outside the Book's Folder",
+   :params
+   "{command?: \"book.paginate\"|\"book.syncStyles\"|\"book.refreshToc\"} — the chapters outside the book's own folder that update may rewrite, links resolved, to ask about first (default book.paginate, which rewrites only those whose numbering changes; book.refreshToc and an Entire Book toc.generate or toc.update may rewrite them all) → {chapters}",
+   :source "crates/engine/src/cmd/book.rs"}
   {:id "book.paginate",
    :label "Update Numbering",
    :params
-   "{} — each document starts numbering where the previous one ended, and takes its chapter number (automatic: one more than the previous document's; same as previous; or its own start) (files are saved) → {pages, chapters}",
+   "{allowOutside?: bool} — each document starts numbering where the previous one ended, and takes its chapter number (automatic: one more than the previous document's; same as previous; or its own start), and the Book's numberingNeedsUpdate flag is cleared (files are saved; chapters outside the book's folder only with allowOutside, see book.outsideFolder) → {pages, chapters, outsideFolder}",
+   :source "crates/engine/src/cmd/book.rs"}
+  {:id "book.refreshToc",
+   :label "Refresh Table of Contents",
+   :params
+   "{allowOutside?: bool} — close all Book documents first; stabilize one configured Entire Book TOC and Book numbering in at most four passes, then save (chapters outside the book's folder only with allowOutside, see book.outsideFolder) → {story, entries, tocs: [{story, entries}], passes, fresh, pendingSave, history}",
    :source "crates/engine/src/cmd/book.rs"}
   {:id "book.remove",
    :label "Remove Document",
@@ -100,7 +140,12 @@
   {:id "book.syncStyles",
    :label "Synchronize Book",
    :params
-   "{} — paragraph and character styles and swatches of the style source go into every document (by name)",
+   "{allowOutside?: bool} — paragraph and character styles and swatches of the style source go into every document (by name) (chapters outside the book's folder only with allowOutside, see book.outsideFolder) → {synced, outsideFolder}",
+   :source "crates/engine/src/cmd/book.rs"}
+  {:id "book.tocFreshness",
+   :label "Book Table of Contents Freshness",
+   :params
+   "{check?: bool} → {configured, fresh, reason?}; read-only validation of saved Book TOC sources, numbering and content. configured is false with fresh false and a reason when the Book could not be checked for an Entire Book table (an unreadable chapter, or a size limit). With check false it only looks for an Entire Book table and returns {configured} without fresh when there is one",
    :source "crates/engine/src/cmd/book.rs"}
   {:id "bookmark.add",
    :label "New Bookmark",
@@ -174,7 +219,7 @@
   {:id "color.sample",
    :label "Sample Color (Eyedropper)",
    :params
-   "{at: [x,y] (spread coords), spread?, target?: fill|stroke, ids?, matchFrom?: id} → {color: \"#rrggbb\", swatch, from: image id} — the Eyedropper on a placed image: the image's colour at the point (an unnamed colour) fills the selected text, else the selected objects. With no opaque image pixel there, `matchFrom` gives the object whose attributes apply instead (object.matchAttributes)",
+   "{at: [x,y] (spread coords), spread?, target?: fill|stroke, ids?, matchFrom?: id} → {color: \"#rrggbb\", swatch, from: image id} — the Eyedropper on a placed image: the colour the page shows at the point as the canvas draws it in Normal view (an unnamed colour; Preview mode and Proof Colors are not followed, so non-printing objects over the image are sampled too) fills the selected text, else the selected objects. With no opaque image pixel there, `matchFrom` gives the object whose attributes apply instead (object.matchAttributes)",
    :source "crates/engine/src/cmd/style.rs"}
   {:id "color.settings",
    :label "Color Settings",
@@ -275,6 +320,10 @@
    :label "History",
    :params "{}",
    :source "crates/engine/src/cmd/inspect.rs"}
+  {:id "document.history.states",
+   :label "History States",
+   :params "{}",
+   :source "crates/engine/src/cmd/history.rs"}
   {:id "document.inspect",
    :label "Inspect Document",
    :params
@@ -320,15 +369,32 @@
    :label "Duplicate",
    :params "{}",
    :source "crates/engine/src/cmd/edit.rs"}
+  {:id "edit.history.clear",
+   :label "Clear History",
+   :params "{}",
+   :source "crates/engine/src/cmd/history.rs"}
+  {:id "edit.history.delete",
+   :label "Delete History State",
+   :params
+   "{index: integer from 1 (the state to delete; it and every later state go; the starting state 0 can't be deleted)}",
+   :source "crates/engine/src/cmd/history.rs"}
+  {:id "edit.history.go",
+   :label "Go to History State",
+   :params "{index: integer}",
+   :source "crates/engine/src/cmd/history.rs"}
+  {:id "edit.history.newDocument",
+   :label "New Document from History State",
+   :params "{index?: integer (default: the current state)}",
+   :source "crates/engine/src/cmd/history.rs"}
   {:id "edit.paste",
    :label "Paste",
    :params
-   "{inPlace?: bool, spread?: index (0), text?: the system clipboard's text (pastes it unless it is what was copied here; with no insertion point it becomes a new text frame), at?: [x, y] (spread coords: the new text frame's centre)}",
+   "{inPlace?: bool, spread?: index (0), text?: the system clipboard's text (left out when the caller takes objects from it; formatted when it is the text copied here; with no insertion point it becomes a new text frame), at?: [x, y] (spread coords: the new text frame's centre)}",
    :source "crates/engine/src/cmd/edit.rs"}
   {:id "edit.pasteImage",
    :label "Paste Image",
    :params
-   "{base64: an image file (PNG/JPEG/GIF/WebP/TIFF/BMP) as base64, name?: its name in the Links panel ending in an image extension (default \"Pasted image.png\"), spread?, at?: [x, y] (spread coords of the image's center; default the first page's center)} → {id, asset} — embedded; a selected empty frame takes the image, otherwise a new frame holds it at the size File › Place gives it (the resolution stored in the file, or one point per pixel when the file stores none) and at most 60% of the page width",
+   "{base64: an image file (PNG/JPEG/GIF/WebP/TIFF/BMP) or a PDF or EPS as base64, name?: its name in the Links panel ending in an image extension (.pdf or .eps for a PDF or EPS; default \"Pasted image.png\"), spread?, at?: [x, y] (spread coords of the image's center; default the first page's center)} → {id, asset} — embedded; a selected empty frame takes the image, otherwise a new frame holds it at the size File › Place gives it (the resolution stored in the file, or one point per pixel when the file stores none) and at most 60% of the page width",
    :source "crates/engine/src/cmd/paste_image.rs"}
   {:id "edit.pasteInPlace",
    :label "Paste in Place",
@@ -366,7 +432,7 @@
   {:id "edit.stepAndRepeat",
    :label "Step and Repeat…",
    :params
-   "{count?: 1..1000, dx?, dy?, rows?, columns?, ids?} — copies of the selection (or ids) offset by (dx, dy); with rows/columns, a grid of at most 1000 cells, and at most 1000 item copies including group contents → {created, ids: the copies}",
+   "{count?: 1..1000, dx?, dy?, rows?, columns?, ids?} — copies of the selection (or ids) offset by (dx, dy); a selected ruler guide is copied by `dx` when vertical and by `dy` when horizontal (the other offset is ignored, each distance once so a grid never stacks two copies on one spot, copies stay within 1000000 pt of the spread origin) → {created, guides: [{spread: {kind, index}, page, index}]}; with rows/columns, a grid of at most 1000 cells, and at most 1000 item copies including group contents → {created, ids: the copies}",
    :source "crates/engine/src/cmd/object.rs"}
   {:id "edit.transparencyBlendSpace",
    :label "Transparency Blend Space",
@@ -442,17 +508,27 @@
   {:id "file.exportIdml",
    :label "Export IDML…",
    :params
-   "{path?, embedImages?: true} — writes an IDML package to `path`, or returns {base64} without a path; `warnings` names each image written as a link because the embedded-image limit was reached",
+   "{path?, embedImages?: true} — writes an IDML package to `path`, or returns {base64} without a path; `warnings` names each image written as a link because the embedded-image limit was reached, and each Bounding Box crop of a PDF that can't be read, written with only its size, and says when hyphenation exceptions are not written. An own-file path refuses with onDiskChanged if the disk contents changed, or diskVersionUnavailable when verification is unavailable; use a different path to keep the edits",
    :source "crates/engine/src/cmd/interchange.rs"}
+  {:id "file.exportJpeg",
+   :label "Export JPEG…",
+   :params
+   "{path?: \"page.jpg\" (several images become page-1.jpg, page-2.jpg, …; a spread, page-2-3.jpg), pages?: \"1-3,5\" | [1,3] (1-based positions; default all), spreads?: bool (one image per spread the pages are on, rather than one per page), ppi?: number (72..=1200; default 300), quality?: int (1..=100; default 85), colorSpace?: rgb|cmyk|gray (default rgb; cmyk converts to the working CMYK space of the colour settings and embeds its profile when it has one; converted from the RGB rendering, so a 100% K black comes out as a rich black), bleed?: bool (include the document bleed)} → {files: [{path, page, pages, bytes, width, height}], pages, warnings} (no path: {images: [{page, pages, base64, …}], pages, warnings}); the file records the ppi as its print resolution",
+   :source "crates/engine/src/cmd/export/registry.rs"}
   {:id "file.exportPdf",
    :label "Export PDF…",
    :params
-   "{path?, pages?: \"1-3,5\" | [1,3] (1-based positions: \"1\" is the first page, which ui.render and app.export take as page 0; default all), flatten?: high|medium|low|ppi (Transparency Flattener: spreads with transparency are rasterised; with standard x1a, the resolution complex transparent regions are rasterized at: high 300, medium 150, low 72, default 300), spreads?: bool, fullScreen?: bool, bookmarksPanel?: bool, pageLayout?: single|continuous|twoUp|twoUpCover|twoUpContinuous, view?: fitPage|fitWidth|actual, advanceSeconds?: number (interactive PDF), bleed?: bool (document bleed), marks?: bool | {crop?, bleed?, pageInfo?, weight?, offset?}, standard?: \"none\"|\"x4\"|\"x1a\"|\"a2b\" (x1a: PDF/X-1a:2003, the PDF/X-4 file flattened in its inks by craft-prepress: no transparency, only CMYK, gray and spot color), compressImages?: bool, tagged?: bool (structure tree: stories as paragraphs, figures with alt text), media?: bool (interactive: embed placed video and sound), title?, author?, created?: int (creation date in Unix seconds; default now, for reproducible files)} → {path, bytes, pages, warnings} (no path: {base64, …})",
+   "{path?, pages?: \"1-3,5\" | [1,3] (1-based positions: \"1\" is the first page, which ui.render and app.export take as page 0; default all), flatten?: high|medium|low|ppi (Transparency Flattener: spreads with transparency are rasterised; with standard x1a, the resolution complex transparent regions are rasterized at: high 300, medium 150, low 72, default 300), spreads?: bool, fullScreen?: bool, bookmarksPanel?: bool, pageLayout?: single|continuous|twoUp|twoUpCover|twoUpContinuous, view?: fitPage|fitWidth|actual, advanceSeconds?: number (interactive PDF), bleed?: bool (document bleed), marks?: bool | {crop?, bleed?, pageInfo?, weight?, offset?}, standard?: \"none\"|\"x4\"|\"x1a\"|\"a2b\" (x1a: PDF/X-1a:2003, the PDF/X-4 file flattened in its inks by craft-prepress: no transparency, only CMYK, gray and spot color), compressImages?: bool (legacy: colour and grey classes whose compression is auto are JPEG, at their quality when they name one, else 90; never a CMYK raster), compression?: {color?, gray?: {downsample?: none|bicubic|average|subsample, ppi?: 9–2400 (target), abovePpi?: 9–2400 (images above it are downsampled; default 1.5× ppi), compression?: auto|zip|jpeg (auto: a JPEG stays JPEG, other images lossless), quality?: maximum|high|medium|low|minimum (JPEG 95|80|60|40|20)}, mono?: {downsample?, ppi?, abovePpi?, compression?: zip (monochrome images are always written lossless, including a black-and-white JPEG the class downsamples)}, compressText?: bool (default true)} (Compression, craft-pdf's settings model; default no downsampling, auto; jpeg2000, none and the CCITT and run-length codecs are refused; the effective resolution is pixels over the widest width the image is drawn at; a JPEG is re-encoded only when downsampled or converted into the Output destination; a CMYK raster (a placed CMYK TIFF, Photoshop file or JPEG, or an image converted into the destination) is written as CMYK JPEG when it is opaque and the colour class's compression is jpeg, or auto with a JPEG source, else lossless, and a CMYK JPEG neither downsampled nor converted into another profile is passed through; transparent and monochrome images stay lossless), output?: {conversion?: none|destination|preserveNumbers (destination: RGB becomes the destination CMYK, and working-space CMYK is converted when the destination is another profile, and a CMYK JPEG with its own CMYK profile is converted from it unless it is the destination; preserveNumbers keeps CMYK numbers; rendering intent and black point compensation from color.settings), destination?: a CMYK profile name from color.settings (default, or \"Document CMYK\": the working CMYK; load a file with color.loadProfile first), or \"sRGB IEC61966-2.1\" (either conversion: colours, spot colours, CMYK images, gradients and blending in sRGB, with no CMYK and no CMYK profile in the file, except what placed PDF and SVG content brings, which keeps its own colours; left out with a warning in PDF/X)} (Output, craft-pdf's settings model; a converting export blends in the destination and, in PDF/X, names it as the output intent; PDF/A stays RGB; profiles, outputIntent, outputCondition, outputConditionId, registry and trapped are refused unless left at their defaults), tagged?: bool (structure tree: stories as paragraphs, figures with alt text), media?: bool (interactive: embed placed video and sound), title?, author?, created?: int (creation date in Unix seconds; default now, for reproducible files)} → {path, bytes, pages, warnings} (no path: {base64, …})",
+   :source "crates/engine/src/cmd/export/registry.rs"}
+  {:id "file.exportPng",
+   :label "Export PNG…",
+   :params
+   "{path?: \"page.png\" (several images become page-1.png, page-2.png, …; a spread, page-2-3.png), pages?: \"1-3,5\" | [1,3] (1-based positions; default all), spreads?: bool (one image per spread the pages are on, rather than one per page), ppi?: number (72..=1200; default 300), colorSpace?: rgb|gray (default rgb), transparent?: bool (no canvas or paper fill, so the PNG's alpha is the artwork's), bleed?: bool (include the document bleed)} → {files: [{path, page, pages, bytes, width, height}], pages, warnings} (no path: {images: [{page, pages, base64, …}], pages, warnings}); the file records the ppi as its print resolution",
    :source "crates/engine/src/cmd/export/registry.rs"}
   {:id "file.exportPptx",
    :label "Export PowerPoint…",
    :params
-   "{path?, pages?: \"1-3,5\" | [1,3] (1-based positions; default all), lineBreaks?: keep|reflow (keep: DesignCraft's lines, spacing and leading; reflow: one box per frame, PowerPoint sets the lines), rasterize?: bool (default true: objects PowerPoint can't show — placed PDF/EPS, type on a path, some effects — go in as 300 ppi images), embedFonts?: bool (default true: the TrueType fonts whose licences allow it), title?, author?} — every page as a slide of editable shapes, pictures, text boxes and tables → {path, bytes, slides, warnings} (no path: {base64, …})",
+   "{path?, pages?: \"1-3,5\" | [1,3] (1-based positions; default all), lineBreaks?: keep|reflow (keep: DesignCraft's lines, spacing and leading; reflow: one box per frame, PowerPoint sets the lines), rasterize?: bool (default true: objects PowerPoint can't show — placed PDF/EPS, type on a path, some effects — go in as 300 ppi images), embedFonts?: bool (default false, as PowerPoint's own save does; true embeds the TrueType fonts whose licences allow it), title?, author?} — every page as a slide of editable shapes, pictures, text boxes and tables → {path, bytes, slides, warnings} (no path: {base64, …})",
    :source "crates/engine/src/cmd/export/registry.rs"}
   {:id "file.exportPresets",
    :label "Export Presets",
@@ -469,6 +545,16 @@
    :params
    "{path?} — the tagged content in reading order → {path, bytes} (no path: {text})",
    :source "crates/engine/src/cmd/xml.rs"}
+  {:id "file.flattenerPreview",
+   :label "Flattener Preview",
+   :params
+   "{flatten?: high|medium|low|ppi (as file.exportPdf; default medium), page?: 1-based page position (default: every spread)} — what Export PDF's transparency flattener rasterises → {ppi, spreads: [{spread, whole (every page an image, for transparent parent items), regions: [{x, y, width, height}] (pt, spread), transparent: [ids], affected: [ids] (drawn into the regions)}]}; parent items are listed by their ids on the parent; an object on a layer that doesn't print makes no region (export's image of it doesn't print), though export's warning counts it",
+   :source "crates/engine/src/cmd/prepress.rs"}
+  {:id "file.idmlLosses",
+   :label "IDML Losses",
+   :params
+   "{} → {editorialNotes, endnotes, hyphenationExceptions}: what saving the document as IDML would lose (editorial notes and hyphenation exceptions aren't written; endnotes become plain text in the endnote frame). A `.idml` save refuses while any is non-zero, unless allowLoss",
+   :source "crates/engine/src/cmd/file/registry.rs"}
   {:id "file.importXml",
    :label "Import XML…",
    :params
@@ -486,7 +572,7 @@
   {:id "file.new",
    :label "Document…",
    :params
-   "{preset?: \"Letter\"|\"A4\"|… or a saved preset (file.savePreset), intent?: print|web|mobile, units?: points|picas|millimeters|…, width?, height?, pages?, startPage?, facingPages?, columns?, gutter?, margins?: number|{top,bottom,inside,outside}, bleed?, slug?: n | [top, bottom, inside, outside], title?, primaryTextFrame?: bool}",
+   "{preset?: \"Letter\"|\"A4\"|… or a saved preset (file.savePreset), intent?: print|web|mobile, units?: points|picas|inches|inchesDecimal|millimeters|centimeters|ciceros|agates|pixels|q|ha (ruler units only; anything else is refused), width? (pt), height? (pt), pages?, startPage?, facingPages?, binding?: leftToRight|rightToLeft (anything else is refused), columns?, gutter? (pt), margins?: number|{top,bottom,inside,outside} (pt), bleed?, slug?: n | [top, bottom, inside, outside] (pt), title?, primaryTextFrame?: bool} — all size parameters (width, height, gutter, margins, bleed, slug) are in points (72 pt = 1 in, 72/25.4 pt = 1 mm); `units` sets the document's ruler units only",
    :source "crates/engine/src/cmd/file/registry.rs"}
   {:id "file.newSample",
    :label "Sample Document",
@@ -507,6 +593,11 @@
    :params
    "{path | base64, name?} — opens an IDML package, or an InDesign document or template (.indd, .indt: converted to IDML first; its conversion warnings join `warnings`), as a new document (linked images are read next to the file or from its Links/ folder; the fonts in a `Document Fonts` folder beside it load first) → {index, documentFonts, warnings: conversion warnings, package parts missing, font files skipped, GREP styles whose pattern can't compile}",
    :source "crates/engine/src/cmd/interchange.rs"}
+  {:id "file.openPackage",
+   :label "Open Package",
+   :params
+   "{files: [{path, base64}]} — a package folder handed over as files (the web build can't look beside a file): opens its document (DesignCraft, IDML or InDesign; the one nearest the top) with the fonts of the `Document Fonts` folder beside it, for that document alone (as file.open loads them beside a file). A zip of a package given to file.openBytes opens the same way → {index, document: its path, documentFonts: faces loaded, warnings}",
+   :source "crates/engine/src/cmd/file/registry.rs"}
   {:id "file.openRecent",
    :label "Open Recent File",
    :params
@@ -515,28 +606,37 @@
   {:id "file.package",
    :label "Package…",
    :params
-   "{dir: folder to create, idml?: true, pdf?: false|true|{…options of file.exportPdf}, instructions?: text} — the document (its placed files relinked to Links/), Links/, the font files that draw its text in Document Fonts/ (fallback fonts included; unless their licence restricts it), an IDML copy (linking the files in Links/, nothing embedded), an optional PDF and a report → {dir, files, report, warnings: link and PDF export warnings}",
+   "{dir: folder to create, idml?: true, pdf?: false|true|{…options of file.exportPdf}, instructions?: text} — the document (its placed files relinked to Links/), Links/, the font files that draw its text in Document Fonts/ (fallback fonts included; unless their licence restricts it), an IDML copy (linking the files in Links/, nothing embedded), an optional PDF and a report → {dir, files, report, warnings: link and PDF export warnings, and each Bounding Box crop of a PDF that can't be read, which the IDML copy writes with only its size}",
    :source "crates/engine/src/cmd/package.rs"}
   {:id "file.place",
    :label "Place…",
    :params
-   "{path?|base64?, name?, embed? (keep the file's bytes in the document; default: a graphic placed from a path links to its file, base64 bytes and the web always embed), frame?: id (place into), spread?, x?, y?, width?: finite number > 0 (null: absent), height? (video/audio), pdfPage?: n (1-based, Image Import Options), pdfCrop?: crop|art|trim|bleed|media|contentVisible|contentAll (the box the graphic shows; `width` is the whole page's), loadCursor? (with no frame to fill and no x/y, an image loads into the place cursor, as File › Place), append? (with loadCursor: queue the image after those already loaded instead of replacing them), layoutPage?: n (IDML / .designcraft: that page's objects as a group), page?, rect?: [x0,y0,x1,y1] (text: a new frame there), autoflow? (threads one frame per page column from the first frame on, adding pages until the text fits), removeStyles?, styleMap?: {imported name: document style}, styleConflicts?: useExisting|redefine|autoRename, link? (keep the file linked in the Links panel; default: the linkTextFiles preference)} — places an image into `frame` when given; otherwise any explicit x/y/spread/width creates a new frame; otherwise uses the selected empty or graphic frame, or creates a new frame; text files (.txt, .docx, .rtf, .md) and Excel workbooks (.xlsx, as a table) go into the insertion point, the selected frame or a new frame on `page`/`rect`",
+   "{path?|base64?, name?, embed? (keep the file's bytes in the document; default: a graphic placed from a path links to its file, base64 bytes and the web always embed), frame?: id (place into), spread?, x?, y?, width?: finite number > 0 (null: absent), height? (video/audio), pdfPage?: n (1-based, Image Import Options), pdfCrop?: crop|art|trim|bleed|media|contentVisible|contentAll (the box the graphic shows; `width` is the whole page's), loadCursor? (with no frame to fill and no x/y, an image loads into the place cursor, as File › Place), append? (with loadCursor: queue the image after those already loaded instead of replacing them), layoutPage?: n (IDML / .designcraft: that page's objects as a group), page?, rect?: [x0,y0,x1,y1] (text: a new frame there), autoflow? (threads one frame per page column from the first frame on, adding pages until the text fits), removeStyles?, styleMap?: {imported name: document style}, styleConflicts?: useExisting|redefine|autoRename, link? (keep the file linked in the Links panel; default: the linkTextFiles preference)} — places an image into `frame` when given; otherwise any explicit x/y/spread/width creates a new frame; otherwise uses the selected empty or graphic frame, or creates a new frame; text files (.txt, .docx, .rtf, .md) and spreadsheets (.xlsx, .xls, .ods, as a table) go into the insertion point, the selected frame or a new frame on `page`/`rect`",
    :source "crates/engine/src/cmd/file/registry.rs"}
   {:id "file.presets",
    :label "Document Presets",
    :params
-   "{} → the built-in presets [{name, intent, width, height, units}], then the saved ones (with `saved: true`)",
+   "{} → the built-in presets [{name, intent, width, height, units}] (width and height in pt; units is the ruler unit), then the saved ones (with `saved: true` and their `binding`: leftToRight|rightToLeft)",
    :source "crates/engine/src/cmd/file/registry.rs"}
   {:id "file.print",
    :label "Print…",
    :params
-   "{printer?, copies?: 1, pages?: \"1-3,5\", layouts?: [layout names] (their pages; instead of `pages`), separateJobs?: bool (a print job per layout, titled after it), dryRun?: bool (export and preview submission without printing), …the PDF settings of file.exportPdf (the PDF it writes is what prints)} → {printer, copies, pages, command, bytes, warnings, jobs}",
+   "{printer?, copies?: 1, collate?: true, duplex?: \"default\"|\"off\"|\"longEdge\"|\"shortEdge\", scaling?: \"shrinkToFit\"|\"exact\", grayscale?: false (convert pages to Rec.709 gray and request monochrome), media?: a paper key from file.printerMedia for the selected CUPS queue, sequence?: \"all\"|\"odd\"|\"even\" (1-based page positions; cannot be combined with `spreads`), reverseOrder?: false, driverOptions?: {ppdKey: value} (CUPS PPD options; refused on non-CUPS backends), pages?: \"1-3,5\", layouts?: [layout names] (their pages; instead of `pages`), separateJobs?: bool (a print job per layout, titled after it), dryRun?: bool (export and preview submission without printing or grayscale conversion), …the PDF settings of file.exportPdf (the PDF it writes is what prints)} → {printer, copies, pages, command, bytes, warnings, jobs, submissions: [{title, receipt}]}",
    :source "crates/engine/src/cmd/print.rs"}
   {:id "file.printBooklet",
    :label "Print Booklet…",
    :params
-   "{path?, type?: saddleStitch|twoUpConsecutive, spaceBetween? (pt)} — printer spreads as PDF (pages imposed in booklet order) → {path, bytes, sheets} (no path: {base64, …})",
+   "{path?, type?: saddleStitch|twoUpConsecutive, spaceBetween? (pt), paper?: preset name (layout.pageSize presets) or [w, h] (pt), orientation?: portrait|landscape, print?: bool (send it to a printer instead of returning or writing it; not with `path`), printer?, copies?, collate?, duplex?: \"auto\"|\"default\"|\"off\"|\"longEdge\"|\"shortEdge\" (auto, the default: two-sided, flipping on the short edge of a landscape sheet and the long edge of a portrait one), scaling?, grayscale?, driverOptions? (as file.print), dryRun?: bool (build and preview the print job, submit nothing)} — printer spreads as PDF (pages imposed in booklet order); with `paper`, each sheet is that size (orientation default: the spread's), spreads scaled down to fit and centred → {path, bytes, sheets} (no path: {base64, …}); with `print`: {printer, copies, sheets, bytes, command, warnings}",
    :source "crates/engine/src/cmd/export/registry.rs"}
+  {:id "file.printerMedia",
+   :label "Printer Paper Sizes",
+   :params "{printer} → {sizes: [{key, label}], default}",
+   :source "crates/engine/src/cmd/print.rs"}
+  {:id "file.printerOptions",
+   :label "Printer Options",
+   :params
+   "{printer: name} → {printer, options: [{key, label, group, default, choices: [{value, label}]}]} (CUPS PPD job options; empty on other platforms)",
+   :source "crates/engine/src/cmd/print.rs"}
   {:id "file.printers",
    :label "Printers",
    :params "{} → {printers: [names], default}",
@@ -564,7 +664,7 @@
   {:id "file.recovery.save",
    :label "Save Recovery Data",
    :params
-   "{dir?, background?} — write every unsaved document to the recovery folder (the app does this on a timer; `background` queues the writes and returns at once) → {saved} or {queued}",
+   "{dir?, background?} — write the unsaved documents that changed since their last checkpoint to the recovery folder (the app does this on a timer; `background` queues the writes and returns at once) → {saved} or {queued}; each counts the documents written or queued by this call, so it is 0 when every unsaved document's checkpoint is already current",
    :source "crates/engine/src/cmd/file/registry.rs"}
   {:id "file.revert",
    :label "Revert",
@@ -573,17 +673,17 @@
   {:id "file.save",
    :label "Save",
    :params
-   "{path?} — a `path` without the .designcraft extension gets it → {path: the file written, bytes}",
+   "{path?, allowLoss?} — a `.idml` path is written as IDML (images embedded; refused when IDML can't keep some of the document, see file.idmlLosses, unless allowLoss); any other `path` without the .designcraft extension gets it → {path: the file written, bytes, warnings}; own-file writes refuse with onDiskChanged if disk contents changed, or diskVersionUnavailable when verification is unavailable. Save As to a different path keeps the edits",
    :source "crates/engine/src/cmd/file/registry.rs"}
   {:id "file.saveACopy",
    :label "Save a Copy…",
    :params
-   "{path, embedLinks?: copy every linked file in (fails when one is missing or changed)} — writes the document without changing which file it is or its unsaved state; a path without the .designcraft extension gets it → {path: the file written, bytes, warnings}",
+   "{path, embedLinks?: copy every linked file in (fails when one is missing or changed), allowLoss?} — writes the document without changing which file it is or its unsaved state; a `.idml` path is written as IDML (refused when IDML can't keep some of the document, unless allowLoss), any other without the .designcraft extension gets it → {path: the file written, bytes, warnings}; own-file writes refuse with onDiskChanged if disk contents changed, or diskVersionUnavailable when verification is unavailable. Save As to a different path keeps the edits",
    :source "crates/engine/src/cmd/file/registry.rs"}
   {:id "file.saveAs",
    :label "Save As…",
    :params
-   "{path} — a path without the .designcraft extension gets it → {path: the file written, bytes}",
+   "{path, allowLoss?} — a `.idml` path is written as IDML (images embedded; refused when IDML can't keep some of the document, see file.idmlLosses, unless allowLoss); any other path without the .designcraft extension gets it → {path: the file written, bytes, warnings}; own-file writes refuse with onDiskChanged if disk contents changed, or diskVersionUnavailable when verification is unavailable. Save As to a different path keeps the edits",
    :source "crates/engine/src/cmd/file/registry.rs"}
   {:id "file.saveExportPreset",
    :label "Save Export Preset",
@@ -593,7 +693,7 @@
   {:id "file.savePreset",
    :label "Save Document Preset",
    :params
-   "{name, …the settings as file.new} — kept with the preferences; `file.new {preset: name}` uses it. A saved preset of that name is replaced; built-in names are refused",
+   "{name, …the settings as file.new} — sizes in points, `units` sets ruler units; kept with the preferences; `file.new {preset: name}` uses it. A saved preset of that name is replaced; built-in names are refused",
    :source "crates/engine/src/cmd/file/registry.rs"}
   {:id "file.serialize",
    :label "Serialize",
@@ -603,7 +703,7 @@
   {:id "find.change",
    :label "Change All",
    :params
-   "{find, change, grep?, caseSensitive?, wholeWord?, scope?, story?, findFormat?: {charStyle?, paraStyle?, chars?: resolved character attributes} (Find Format: only text with it all through; with an empty find, each stretch of text with it), first?: bool (change only the first match), found?: bool (Change: only the text Find Next found, while it is selected and still a match; it stays selected, and Find Next goes on after it in the same domain), attrs?: {character attributes applied to changed text}, charStyle?: a character style applied to it, paraStyle?: a paragraph style applied to its paragraphs} → {count} — attrs, charStyle and paraStyle are the Change Format: with one and an empty change, the found text stays and is only formatted; with no find, change is literal text",
+   "{find (text metacharacters ^p paragraph return, ^n forced line break, ^t tab, ^^ literal caret…; GREP escapes \\r, \\n, \\t, ~ codes), change (text metacharacters or GREP \\r, \\n, \\t, ~ codes, $0–$9), grep?, caseSensitive?, wholeWord?, scope?, story?, findFormat?: {charStyle?, paraStyle?, chars?: resolved character attributes} (Find Format: only text with it all through; with an empty find, each stretch of text with it), first?: bool (change only the first match), found?: bool (Change: only the text Find Next found, while it is selected and still a match; it stays selected, and Find Next goes on after it in the same domain), attrs?: {character attributes applied to changed text}, charStyle?: a character style applied to it, paraStyle?: a paragraph style applied to its paragraphs} → {count} — attrs, charStyle and paraStyle are the Change Format: with one and an empty change, the found text stays and is only formatted; with no find, change is literal text",
    :source "crates/engine/src/cmd/find.rs"}
   {:id "find.changeObjects",
    :label "Change All (Object)",
@@ -613,12 +713,12 @@
   {:id "find.find",
    :label "Find",
    :params
-   "{find, grep?: bool, caseSensitive?: bool, wholeWord?: bool, scope?: document|story|selection, story?, findFormat?: {charStyle?, paraStyle?, chars?: resolved character attributes} (Find Format: only text with it all through; with an empty find, each stretch of text with it), change?|first?|found?|attrs?|charStyle?|paraStyle?: ignored (find.change takes them; one request serves all three Find/Change commands)} → matches [{story, start, end, text, cell?: {table, row, col}}] (document scope also searches table cells; start/end then index the cell's text)",
+   "{find (text metacharacters ^p paragraph return, ^n forced line break, ^t tab, ^^ literal caret…; GREP escapes \\r, \\n, \\t, ~ codes), grep?: bool, caseSensitive?: bool (default: true with grep, else false), wholeWord?: bool, scope?: document|story|selection, story?, findFormat?: {charStyle?, paraStyle?, chars?: resolved character attributes} (Find Format: only text with it all through; with an empty find, each stretch of text with it), change?|first?|found?|attrs?|charStyle?|paraStyle?: ignored (find.change takes them; one request serves all three Find/Change commands)} → matches [{story, start, end, text, cell?: {table, row, col}}] (document scope also searches table cells and footnotes; start/end then index the cell's or footnote's text; a footnote match has cell {table: 18446744073709551615, row: footnote id, col: 0})",
    :source "crates/engine/src/cmd/find.rs"}
   {:id "find.next",
    :label "Find Next",
    :params
-   "{find, grep?, caseSensitive?, wholeWord?, scope?: document|story|selection, story?, findFormat?: {charStyle?, paraStyle?, chars?: resolved character attributes} (Find Format: only text with it all through; with an empty find, each stretch of text with it), change?|first?|found?|attrs?|charStyle?|paraStyle?: ignored (find.change takes them; one request serves all three Find/Change commands)} — Selection starts at its original beginning; later calls advance within the scope",
+   "{find (text metacharacters ^p paragraph return, ^n forced line break, ^t tab, ^^ literal caret…; GREP escapes \\r, \\n, \\t, ~ codes), grep?, caseSensitive?, wholeWord?, scope?: document|story|selection, story?, findFormat?: {charStyle?, paraStyle?, chars?: resolved character attributes} (Find Format: only text with it all through; with an empty find, each stretch of text with it), change?|first?|found?|attrs?|charStyle?|paraStyle?: ignored (find.change takes them; one request serves all three Find/Change commands)} — Selection starts at its original beginning; later calls advance within the scope",
    :source "crates/engine/src/cmd/find.rs"}
   {:id "find.objects",
    :label "Find Object",
@@ -653,8 +753,13 @@
   {:id "font.list",
    :label "Fonts in Document",
    :params
-   "{} → [{family, style, characters, missing, styleMissing, source: bundled|installed|document|added (null when missing), matchStatus: exact|styleSubstitute|missing, resolvedFamily, resolvedStyle, replacementFamily, replacementStyle, fsType, restrictedLicence, bitmapOnly, noSubsetting, editable, previewPrint (the OS/2 fsType embedding bits of the face that sets the text and what they mean; null when missing or the face has no OS/2 table)}] (missing first)",
+   "{} → [{family, style, characters, inStylesOnly (true when only paragraph, character or composite styles no text uses name it; characters 0), missing, styleMissing, source: bundled|installed|document|added (null when missing), matchStatus: exact|styleSubstitute|missing, resolvedFamily, resolvedStyle, replacementFamily, replacementStyle, fsType, restrictedLicence, bitmapOnly, noSubsetting, editable, previewPrint (the OS/2 fsType embedding bits of the face that sets the text and what they mean; null when missing or the face has no OS/2 table)}] (missing first)",
    :source "crates/engine/src/cmd/fonts.rs"}
+  {:id "font.loadDocumentFonts",
+   :label "Load Document Fonts",
+   :params
+   "{files: [{path, base64}], index?} — the font files (.ttf, .otf, .ttc, .otc) of a folder handed over become the own fonts of document `index` (default: the active one; it stays active), in place of any it had: those in a `Document Fonts` folder among the files, else all of them. For a document opened by itself in a browser, which can't look beside it. Not an edit. When no font among them loads, an error naming why each was skipped, and the document keeps the fonts it had → {documentFonts: faces loaded, warnings: files skipped}",
+   :source "crates/engine/src/cmd/file/registry.rs"}
   {:id "font.reload",
    :label "Reload Fonts",
    :params
@@ -682,12 +787,12 @@
   {:id "footnote.list",
    :label "Footnotes",
    :params
-   "{story?} → [{story, id, index, anchor, text}] in story order",
+   "{story?} → [{story, id, index, anchor, text, page, bounds}] in story order. page is the 0-based absolute page the footnote is laid out on and bounds its area [x0, y0, x1, y1] in spread coordinates, as the PDF export draws it; both are null while the footnote isn't laid out (its reference is overset, or its frame is anchored in text), and page is null on a parent page or the pasteboard",
    :source "crates/engine/src/cmd/notes.rs"}
   {:id "footnote.options",
    :label "Document Footnote Options…",
    :params
-   "{style?: arabic|upperRoman|lowerRoman|upperLetters|lowerLetters|symbols|kanji, startAt?, restart?: never|page|spread|section, prefix?, suffix?, affixIn?: none|reference|text|both, refPosition?: superscript|subscript|normal|otSuperscript, refCharStyle?, paraStyle?, separator?, spaceBefore?, spaceBetween?, firstBaseline?: ascent|capHeight|leading|xHeight|emboxHeight|fixed, firstBaselineMin?, spanColumns?, rule?: {on, weight, color, tint, width, offset, leftIndent}} → the options (no params: just read them)",
+   "{style?: arabic|upperRoman|lowerRoman|upperLetters|lowerLetters|symbols|kanji, startAt?, restart?: never|page|spread|section, prefix?, suffix?, affixIn?: none|reference|text|both, refPosition?: superscript|subscript|normal|otSuperscript, refCharStyle?, paraStyle?, separator?, spaceBefore?, spaceBetween?, firstBaseline?: ascent|capHeight|leading|xHeight|emboxHeight|fixed, firstBaselineMin?, spanColumns?, rule?: {on, weight, color, tint, width, offset, leftIndent}, customMarks?: {marks: [{text, charStyle?}] (at most 64, each at most 32 characters; the character style goes on top of the reference's), after?: double|repeat|counter|numbers (what follows the last mark)} | null (the marks the user defines, used instead of `style`; null: back to `style`)} → the options (no params: just read them)",
    :source "crates/engine/src/cmd/notes.rs"}
   {:id "footnote.setText",
    :label "Set Footnote Text",
@@ -709,7 +814,7 @@
   {:id "frame.create",
    :label "Create Frame",
    :params
-   "{spread?: index | {kind: doc|parent, index} (a parent spread: index into `parents` of document.inspect), rect: [x0,y0,x1,y1] (spread coords), shape?: rectangle|ellipse|polygon, content?: graphic|text|unassigned, sides?: 6, starInset?: 0–100 (%), text?: string, caret?: bool, vertical?: bool (text: a new vertical story)}",
+   "{spread?: index | {kind: doc|parent, index} (a parent spread: index into `parents` of document.inspect), rect: [x0,y0,x1,y1] (spread coords), shape?: rectangle|ellipse|polygon, content?: graphic|text|unassigned, sides?: 6, starInset?: 0–100 (%), text?: string, caret?: bool, vertical?: bool (text: a new vertical story)}. A graphic frame takes the default graphic frame style; a text frame takes the default text frame style, with its Text Frame General Options and paragraph style",
    :source "crates/engine/src/cmd/object.rs"}
   {:id "frame.grid",
    :label "Gridify",
@@ -806,7 +911,7 @@
   {:id "index.addReference",
    :label "New Page Reference…",
    :params
-   "{topics?: [level 1..4] | topic?: \"Level 1 > Level 2\" (default: the selected text), sort?: [keys], range?: currentPage|toEndOfStory|suppressPageRange|nextParagraphs|see|seeAlso, paragraphs?: n, target?: topic for see/seeAlso} — a marker at the insertion point",
+   "{topic?: \"Level 1 > Level 2\" (default: the selected text), topics?: [level 1..4] (takes precedence over topic when supplied as an array), sort?: \"key 1 > key 2\" or [keys] (sort each level as this instead of its text), range?: currentPage|toEndOfStory|suppressPageRange|nextParagraphs|see|seeAlso, paragraphs?: n, target?: topic for see/seeAlso} — a marker at the insertion point",
    :source "crates/engine/src/cmd/index.rs"}
   {:id "index.generate",
    :label "Generate Index…",
@@ -815,7 +920,7 @@
    :source "crates/engine/src/cmd/index.rs"}
   {:id "index.list",
    :label "Index Page References",
-   :params "{} → [{story, pos, topics, range, page}]",
+   :params "{} → [{story, pos, topics, sort, range, page}]",
    :source "crates/engine/src/cmd/index.rs"}
   {:id "index.update",
    :label "Update Index",
@@ -834,7 +939,7 @@
   {:id "ink.separations",
    :label "Separations Preview",
    :params
-   "{page?: 1-based page position (default 1; its spread is separated), dpi?: 9–300 (default 72), inkLimit?: percent, standard?: none|x4|a2b, compressImages?: bool, flatten?: high|medium|low|ppi (as file.exportPdf)} — the spread exported as Export PDF prints it and separated → {spread, dpi, width, height, conversion, inks: [{name, spot, max, mean, area} (percent)], unseparated: [spot names past 32], maxTotal, maxTotalAt?: [x, y] (pt, spread), overLimit?: {limit, pixels, regions: [{x, y, width, height}] (pt, spread)}, warnings}",
+   "{page?: 1-based page position (default 1; its spread is separated), dpi?: 9–300 (default 72; lowered to fit 4 megapixels and 8192 pixels a side per plate, as for an A5 page or larger at 300; `dpi` then gives the value used, and a warning says so when it is more than 0.1 dpi lower), inkLimit?: percent, standard?: none|x4|a2b, compressImages?: bool, flatten?: high|medium|low|ppi (as file.exportPdf)} — the spread exported as Export PDF prints it and separated → {spread, dpi, width, height, conversion, inks: [{name, spot, max, mean, area} (percent)], unseparated: [spot names past 32], maxTotal, maxTotalAt?: [x, y] (pt, spread), overLimit?: {limit, pixels, regions: [{x, y, width, height}] (pt, spread)}, warnings}",
    :source "crates/engine/src/cmd/prepress.rs"}
   {:id "layer.activate",
    :label "Set Active Layer",
@@ -880,6 +985,11 @@
    :params
    "{id, name?, color?: [r,g,b] | layer colour name (\"Light Blue\", \"Red\", …), visible?, locked?, printable?, showGuides?, lockGuides?, suppressWrapWhenHidden?} — names are unique and not empty",
    :source "crates/engine/src/cmd/layout/registry.rs"}
+  {:id "layout.adjust",
+   :label "Adjust Layout…",
+   :params
+   "{width?: pt, height?: pt, autoAdjustMargins?: bool, margins?: n | {top, bottom, inside, outside}, bleed?: n | [top, bottom, inside, outside] (each edge 0–720 pt), adjustFontSize?: bool, fontSizeLimits?: bool (default: on when minFontSize or maxFontSize is sent), minFontSize?: pt (default 6 when limits are on), maxFontSize?: pt (default 324 when limits are on), adjustLockedContent?: bool} — the flags take true or false → the document setup",
+   :source "crates/engine/src/cmd/layout/registry.rs"}
   {:id "layout.alternate.delete",
    :label "Delete Alternate Layout",
    :params
@@ -918,12 +1028,12 @@
   {:id "layout.documentSetup",
    :label "Document Setup…",
    :params
-   "{width?, height?, pages?: count, startPage?: n, facingPages?, binding?: leftToRight|rightToLeft, intent?: print|web|mobile, margins?: n | {top, bottom, inside, outside} (every page and parent page), bleed?, slug?: n | [top, bottom, inside, outside], adjustLayout?: bool (objects follow the new page size and margins)} → the document setup (margins: the first page's)",
+   "{width?, height?, pages?: count, startPage?: n, facingPages?, binding?: leftToRight|rightToLeft, intent?: print|web|mobile, margins?: n | {top, bottom, inside, outside} (every page and parent page), bleed?, slug?: n | [top, bottom, inside, outside], adjustLayout?: bool (unlocked objects and ruler guides follow the new page size and margins; locked items, items on locked layers and locked guides keep their size and their place on the page)} → the document setup (margins: the first page's)",
    :source "crates/engine/src/cmd/layout/registry.rs"}
   {:id "layout.marginsAndColumns",
    :label "Margins and Columns…",
    :params
-   "{pages?: [index] (default all), margins?: number|{top,bottom,inside,outside}, columns?, gutter?, adjustLayout?: bool (objects follow the margins), parent? (a parent's prefix, label or index)} — document pages take these as their own margins; with `parent` the parent's pages change instead (`pages` then indexes them), and so do the document pages without their own",
+   "{pages?: [index] (default all), margins?: number|{top,bottom,inside,outside}, columns?, gutter?, adjustLayout?: bool (unlocked objects and ruler guides follow the margins; locked items, items on locked layers and locked guides keep their size and their place on the page), parent? (a parent's prefix, label or index)} — document pages take these as their own margins; with `parent` the parent's pages change instead (`pages` then indexes them), and so do the document pages without their own",
    :source "crates/engine/src/cmd/layout/registry.rs"}
   {:id "layout.moveColumnGuide",
    :label "Move Column Guide",
@@ -938,7 +1048,7 @@
   {:id "layout.overrideParentItems",
    :label "Override All Parent Page Items",
    :params
-   "{page (0-based), ids?: parent items (default: all on the page's parent page)} → {ids} the page's editable copies",
+   "{page (0-based), ids?: parent items (default: all that show on the page)} → {ids} the page's editable copies",
    :source "crates/engine/src/cmd/overrides.rs"}
   {:id "layout.pageOptions",
    :label "Page Options",
@@ -953,8 +1063,13 @@
   {:id "layout.pages.applyParent",
    :label "Apply Parent to Pages…",
    :params
-   "{pages: [0-based page indices], parent: id|\"A-Parent\"|\"A\"|null (null or \"[None]\" clears)} → {applied: how many pages took the parent}",
+   "{pages: [0-based page indices] | 1-based range string (\"1-5, 8\", \"8-\", \"all\"), parent: id|\"A-Parent\"|\"A\"|null (null or \"[None]\" clears)} → {applied: how many pages took the parent}",
    :source "crates/engine/src/cmd/layout/registry.rs"}
+  {:id "layout.pages.copyFromDocument",
+   :label "Copy Pages from Document",
+   :params
+   "{document: index of the open document they come from (not this one), pages: [0-based page indices of that document] | 1-based range string, before?: 0-based page index (0: at the start), after?: 0-based page index (neither: at the end)} → {page: the first copy (0-based), pages: how many} — as `layout.pages.moveToDocument` brings them",
+   :source "crates/engine/src/cmd/layout/other_document.rs"}
   {:id "layout.pages.delete",
    :label "Delete Pages",
    :params
@@ -963,7 +1078,7 @@
   {:id "layout.pages.duplicateSpread",
    :label "Duplicate Spread",
    :params
-   "{spread, atEnd?: bool (Duplicate Spread at End of Document; the Pages panel's New Page button takes a dropped page there), to?: page index the copied pages move to in the same undo step (the Pages panel's Alt-drag)} → {page: the copy's first page (0-based)} — the spread's pages (size, margins, columns, guides, liquid rule) and items",
+   "{spread, atEnd?: bool (Duplicate Spread at End of Document; the Pages panel's New Page button takes a dropped page there), to?: page index the copied pages move to in the same undo step (the Pages panel's Alt-drag)} or {spreads: [0-based spread indices], atEnd?: bool (Duplicate Spreads at End of Document)} → {page: the copy's first page (0-based)} — the spread's pages (size, margins, columns, guides, liquid rule) and items",
    :source "crates/engine/src/cmd/layout/registry.rs"}
   {:id "layout.pages.insert",
    :label "Insert Pages…",
@@ -972,7 +1087,18 @@
    :source "crates/engine/src/cmd/layout/registry.rs"}
   {:id "layout.pages.move",
    :label "Move Pages…",
-   :params "{from, to}",
+   :params
+   "{from, to} or {pages: [0-based page indices], before?: 0..=pageCount, after?: 0-based page index, to?: final start index}",
+   :source "crates/engine/src/cmd/layout/registry.rs"}
+  {:id "layout.pages.moveToDocument",
+   :label "Move Pages to Document…",
+   :params
+   "{pages: [0-based page indices] | 1-based range string (\"1-3, 5\", \"all\"), document: index of the open document they go to (not this one), before?: 0-based page index of that document (0: at the start), after?: 0-based page index of that document (neither: at the end), deleteAfterMoving?: bool (default true; false copies them)} → {document, page: the first of them there (0-based), pages: how many} — with their objects, and the styles, swatches, graphics, layers and parents those use that the other document lacks (one of the same name there is used as it is); an undo step in each document",
+   :source "crates/engine/src/cmd/layout/other_document.rs"}
+  {:id "layout.pages.splitSpread",
+   :label "Split Spread into Single Pages",
+   :params
+   "{spread?: 0-based, page?: 1-based page (its spread, instead of `spread`)} → {spreads} — every page of the spread becomes a spread of its own, keeping its side, margins, objects and ruler guides; facing pages stay on, and the new spreads stop shuffling. PDF export of pages then has the bleed on all four sides",
    :source "crates/engine/src/cmd/layout/registry.rs"}
   {:id "layout.pages.toSpread",
    :label "Add Page to Spread",
@@ -1002,12 +1128,12 @@
   {:id "layout.parents.new",
    :label "New Parent…",
    :params
-   "{prefix?: 1–4 characters without `-` (default: the next free letter), name?: \"Parent\", basedOn?: id|\"A-Parent\"|\"A\"|null} → {id, prefix}",
+   "{prefix?: 1–4 characters without `-` (default: the next free letter), name?: \"Parent\", basedOn?: id|\"A-Parent\"|\"A\"|null, pages?: 1–10, preset?: page size name, width?: points, height?: points, orientation?: portrait|landscape (applied after width/height: it puts the shorter side as width for portrait, as height for landscape, so it can swap them)} → {id, prefix}",
    :source "crates/engine/src/cmd/layout/registry.rs"}
   {:id "layout.parents.options",
    :label "Parent Options…",
    :params
-   "{parent: id|\"B-Parent\"|\"B\", prefix?: 1–4 characters without `-`, name?, basedOn?: id|\"A-Parent\"|\"A\"|null (= [None])} — rename the parent; with a base it shows the base's items under its own, and so do the pages that use it → {parent, prefix, name, basedOn}",
+   "{parent: id|\"B-Parent\"|\"B\", prefix?: 1–4 characters without `-`, name?, basedOn?: id|\"A-Parent\"|\"A\"|null (= [None]), pages?: 1–10, preset?: page size name, width?: points, height?: points, orientation?: portrait|landscape (applied after width/height: it puts the shorter side as width for portrait, as height for landscape, so it can swap them)} — edit a parent spread's name, base, page count, size and orientation → {parent, prefix, name, basedOn}",
    :source "crates/engine/src/cmd/layout/registry.rs"}
   {:id "layout.removeOverrides",
    :label "Remove All Local Overrides",
@@ -1081,7 +1207,7 @@
   {:id "links.copyTo",
    :label "Copy Link(s) To…",
    :params
-   "{dir, assets?: [asset ids] (default: all)} — write the placed files to `dir` and relink to the copies → {copied}",
+   "{dir, assets?: [asset ids] (default: all)} — write the placed files to `dir` and relink to the copies → {copied, files: [path]}",
    :source "crates/engine/src/cmd/package.rs"}
   {:id "links.embed",
    :label "Embed Link",
@@ -1096,7 +1222,7 @@
   {:id "links.list",
    :label "Links",
    :params
-   "{} → [{asset, name, path, storage: linked|embedded (where a save keeps the bytes), status: ok|modified|missing|embedded|checking (a linked file still being hashed), refused?: why a missing link isn't followed (a path on another computer, a device), pixels, pdfCrop (placed PDFs: the box shown), uses: [{id, page, ppi}]}], then linked text files: [{story, name, path, status (also tooLarge: unchanged size, too big to check), edited (the story was changed in the layout), uses: [{id, page}]}]",
+   "{} → [{asset, name, path, storage: linked|embedded (where a save keeps the bytes), status: ok|modified|missing|embedded|checking (a linked file still being hashed), refused?: why a missing link isn't followed (a path on another computer, a device), pixels, pdfCrop (placed PDFs: the box shown), pdfPage (placed PDFs: the page shown, 1-based), uses: [{id, page, pageIndex (0-based, for ordering by page), ppi, layers?: [{name, visible}] when the placement overrides the file's layer visibility (Object Layer Options)}]}], then linked text files: [{story, name, path, status (also tooLarge: unchanged size, too big to check), edited (the story was changed in the layout), uses: [{id, page, pageIndex}]}]",
    :source "crates/engine/src/cmd/links.rs"}
   {:id "links.progress",
    :label "Link Checks",
@@ -1106,12 +1232,17 @@
   {:id "links.relink",
    :label "Relink…",
    :params
-   "{asset | story, path} — use another file for every placement of the graphic (keeps the selected PDF page; error if missing), or import another text file into the linked story",
+   "{asset | story, path} — use another file for every placement of the graphic (keeps the selected PDF page; error if missing). A relink to a flat raster (TIFF, JPEG, PNG, GIF, WebP, BMP, by the file's bytes) clears the placements' layer options, and fails, changing nothing, when a placement of the graphic nests too deeply in the document to be reached. Or import another text file into the linked story",
+   :source "crates/engine/src/cmd/links.rs"}
+  {:id "links.relinkFiles",
+   :label "Relink to Files",
+   :params
+   "{files: [{name, base64, path?: the file's path within a chosen folder}], asset?: id} — relink from files handed over by name (the web build's file and folder pickers, which give no path on disk): with `asset`, that graphic from the first file; otherwise each missing graphic from the file whose path ends most like its link (the same name at least, any case), all in one undo step; graphics relinked to a flat raster lose their placements' layer options (as in links.relink), and the relink fails, changing nothing, when a placement can't be reached — a graphic those can't tell apart (two equally likely files, or one file named only like graphics linking to different files) stays missing. A file named like the link keeps the link's path → {relinked, notFound: [names no file matched], ambiguous: [names left missing], failed: [{name, error}: matching files that couldn't be read, their graphics left missing], unused: [files that matched nothing]}",
    :source "crates/engine/src/cmd/links.rs"}
   {:id "links.relinkFolder",
    :label "Relink to Folder…",
    :params
-   "{dir?: folder to look in (default: each link's own folder), extension?: e.g. \"tif\" (Relink File Extension), assets?: [ids], missingOnly?: bool (default true with `dir`)} → {relinked, notFound: [names]}",
+   "{dir?: folder to look in (default: each link's own folder), extension?: e.g. \"tif\" (Relink File Extension), assets?: [ids], missingOnly?: bool (default true with `dir`)} → {relinked, notFound: [names], failed: [{name, error}: found files that couldn't be loaded, their graphics left as they were]}; like links.relink, layer options of graphics relinked to a flat raster are cleared, and the whole relink fails when a placement can't be reached",
    :source "crates/engine/src/cmd/links.rs"}
   {:id "links.unembed",
    :label "Unembed Link…",
@@ -1295,7 +1426,7 @@
   {:id "object.distribute",
    :label "Distribute",
    :params
-   "{axis: horizontal|vertical, by?: centers|spacing, spacing?: points, ids?}",
+   "{axis: horizontal|vertical, by?: centers|spacing, edge?: top|vcenter|bottom|left|hcenter|right (Distribute Objects: that line of each object; `axis` follows from it), spacing?: points (with edge, the lines this far apart; without edge, the gaps between objects), to?: selection|keyObject|margins|page|spread (default: keyObject while a key object is set), ids?} → without spacing, evenly between the outermost objects, which stay put (the key object moves like any other), or across the margins, page or spread (two objects are enough then); with spacing, from the key object (to: keyObject), which stays put, else from the first object (margins, page and spread then play no part). Locked objects count but stay put; an error when one would have to move to the margins, page or spread, or around the key object",
    :source "crates/engine/src/cmd/object.rs"}
   {:id "object.dropShadow",
    :label "Drop Shadow",
@@ -1328,7 +1459,7 @@
   {:id "object.fit",
    :label "Fitting",
    :params
-   "{mode: fillProportionally (preserves aspect ratio, covers frame, clips overflow)|fitProportionally (preserves aspect ratio, shows whole image, may leave empty space)|fitContentToFrame (stretches content to frame)|centerContent (keeps current size, positions at fitting alignment)|fitFrameToContent (resizes frame to content), axis?: both|height|width (frame-local sides Fit Frame to Content moves; default both), ids?} — locked objects and objects on locked layers are left as they are",
+   "{mode: fillProportionally (preserves aspect ratio, covers frame, clips overflow)|fitProportionally (preserves aspect ratio, shows whole image, may leave empty space)|fitContentToFrame (stretches content to frame)|centerContent (keeps current size, positions at fitting alignment)|fitFrameToContent (resizes frame to content), axis?: both|height|width (frame-local sides Fit Frame to Content moves; default both), ref?: 0..8 (reference point 0..=8, row-major from top-left, kept fixed when fitting text frames; default follows vertical justification and the text's alignment), ids?} — locked objects and objects on locked layers are left as they are",
    :source "crates/engine/src/cmd/object.rs"}
   {:id "object.fittingOptions",
    :label "Frame Fitting Options…",
@@ -1390,7 +1521,7 @@
   {:id "object.matchAttributes",
    :label "Apply Attributes (Eyedropper)",
    :params
-   "{from: id, ids?} — copy fill, stroke, corners, opacity, effects, wrap",
+   "{from: id, ids?, target?: fill|stroke} — copy fill, stroke, corners, opacity, effects, wrap; with text selected, no ids or id and no objects selected, the text takes from's fill colour (its stroke colour with target stroke)",
    :source "crates/engine/src/cmd/object.rs"}
   {:id "object.opacity",
    :label "Opacity",
@@ -1410,6 +1541,16 @@
    :label "Object Layers",
    :params
    "{id?} → [{name, visible, default}] — the layers of the selected placed PDF",
+   :source "crates/engine/src/cmd/pdflayers.rs"}
+  {:id "object.pdfPage",
+   :label "Placed PDF Page…",
+   :params
+   "{ids?, page: n (1-based), crop?: crop|art|trim|bleed|media|contentVisible|contentAll (default: keep the current one)} — show another page (or artboard) of the selected placed PDFs, in place of the one shown",
+   :source "crates/engine/src/cmd/pdflayers.rs"}
+  {:id "object.pdfPageInfo",
+   :label "Placed PDF Page",
+   :params
+   "{id?} → {id, page (1-based), pages, crop, artboards (the file is an .ai)} — the page shown by the placed PDF",
    :source "crates/engine/src/cmd/pdflayers.rs"}
   {:id "object.primaryTextFrame",
    :label "Primary Text Frame",
@@ -1432,7 +1573,7 @@
   {:id "object.reorder",
    :label "Reorder Objects",
    :params
-   "{ids?, above?: id | below?: id | index?: n (0 = top of the layer), layer?} — moves the objects (siblings on one spread) in the stacking order: in front of `above` or behind `below` (onto that object's layer), or to `index` in `layer` counted from the top (default: the first object's layer, index 0). Group members stay in their group. Leaves the document (and undo history) alone when nothing would change.",
+   "{ids?, above?: id | below?: id | index?: n (0 = top of the layer), layer?, extract?: bool} — moves the objects (siblings on one spread) in the stacking order: in front of `above` or behind `below` (onto that object's layer), or to `index` in `layer` counted from the top (default: the first object's layer, index 0). Group members stay in their group unless `extract` explicitly moves them from ordinary groups to the spread, preserving spread-space transforms and text stories. Leaves the document (and undo history) alone when nothing would change.",
    :source "crates/engine/src/cmd/object.rs"}
   {:id "object.satin",
    :label "Satin",
@@ -1464,7 +1605,7 @@
   {:id "object.stroke",
    :label "Stroke",
    :params
-   "{swatch?, tint?: 0–1, weight?: 0–1000 pt, align?: center|inside|outside, type?: {kind: solid|dashed|dotted|thickThin|thinThick|thinThin|thickThick|thinThickThin|thickThinThick|wavy|hashed|stripes|style, pattern?: [dash, gap, …] (dashed: required, points), bands?: [[start, width], …] (stripes: required, fractions of stroke weight), name?: string (style: required, document stroke style name)} (other kinds take no extra fields; unknown type fields are errors), cap?: butt|round|projecting, join?: miter|round|bevel, miterLimit?: 1–500, start?, end?: none|simple|simpleWide|triangle|triangleWide|barbed|curved|circle|circleSolid|square|squareSolid|bar, gapSwatch?, gapTint?: 0–1, gapOverprint?: bool, ids?} (a value out of range or not listed is an error)",
+   "{swatch?, tint?: 0–1, weight?: 0–1000 pt, align?: center|inside|outside, type?: {kind: solid|dashed|dotted|thickThin|thinThick|thinThin|thickThick|thinThickThin|thickThinThick|wavy|hashed|stripes|style, pattern?: [dash, gap, …] (dashed: required, 1 to 64 lengths in points, each 0 or 0.1 to 10000, not all 0), bands?: [[start, width], …] (stripes: required, 1 to 64 bands as fractions of stroke weight, width above 0, ending inside 0–1), name?: string (style: required, a stroke style of the document)} (other kinds take no extra fields; unknown type fields are errors), cap?: butt|round|projecting, join?: miter|round|bevel, miterLimit?: 1–500, start?, end?: none|simple|simpleWide|triangle|triangleWide|barbed|curved|circle|circleSolid|square|squareSolid|bar, gapSwatch?, gapTint?: 0–1, gapOverprint?: bool, ids?} (a value out of range or not listed is an error). With nothing selected: the stroke of new shapes",
    :source "crates/engine/src/cmd/object.rs"}
   {:id "object.swapFillStroke",
    :label "Swap Fill and Stroke",
@@ -1479,8 +1620,13 @@
   {:id "object.textWrap",
    :label "Text Wrap",
    :params
-   "{mode?: none|boundingBox|contour|jumpObject|jumpToNextColumn (boundingBox when absent, unless side, contour, insideEdges or threshold is given; null or those: each object's own, unchanged), offset?: number|[t,l,b,r] (a null side keeps each object's own), invert?: bool, side?: bothSides|leftSide|rightSide|towardsSpine|awayFromSpine|largestArea, contour?: boundingBox|graphicFrame|sameAsClipping|alphaChannel, insideEdges?: bool (alphaChannel: text may enter transparent holes), content?: bool (the placed graphic instead of its frame; default: whether the selection is the frame's content), threshold?: 0..254 (alphaChannel: pixels more opaque count; default 25), ids?}; offset or contour drops an imported custom wrap boundary",
+   "{mode?: none|boundingBox|contour|jumpObject|jumpToNextColumn (boundingBox when absent, unless side, contour, contourPath, insideEdges or threshold is given; null or those: each object's own, unchanged), offset?: number|[t,l,b,r] (a null side keeps each object's own), invert?: bool, side?: bothSides|leftSide|rightSide|towardsSpine|awayFromSpine|largestArea, contour?: boundingBox|graphicFrame|sameAsClipping|alphaChannel|detectEdges|photoshopPath (Image Path: a path saved in a PSD, JPEG or TIFF image), contourPath?: string (photoshopPath: the saved path's name; empty: the image's clipping path, else its first path), insideEdges?: bool (alphaChannel, detectEdges: text may enter transparent or light holes), content?: bool (the placed graphic instead of its frame; default: whether the selection is the frame's content), threshold?: 0..254 (alphaChannel: pixels more opaque count; detectEdges: pixels darker than 255 − threshold over white count; default 25), ids?}; offset or contour drops a custom wrap boundary (imported, or a user-modified path), and so does contourPath on an Image Path wrap (other wraps keep their boundary and path name); another mode drops a user-modified path; returns {changed, warnings}: warnings say why an Image Path contour follows the frame: the linked image isn't loaded, its paths can't be read, it has no saved paths or none of that name, or the path has no closed shape or is too complex to follow",
    :source "crates/engine/src/cmd/object.rs"}
+  {:id "object.textWrapPath",
+   :label "Text Wrap Outline",
+   :params
+   "{id, content?: bool (prefer the placed graphic's wrap; default the frame's, or the graphic's when only it wraps), path?: [{anchors: [{p, in?, out?}], closed?: bool}] (spread coords) | null} — without path, reports the outline the wrap follows → {custom: bool (a user-modified path), mode, subpaths: [{closed, anchors: [{p, in, out}]}]} (spread coords; anchor indices as the anchor commands with `wrap: true` take them); a path sets it as the wrap's user-modified outline; null drops it, so the wrap follows its contour type again",
+   :source "crates/engine/src/cmd/wrap_path.rs"}
   {:id "object.transparencyGroup",
    :label "Group Transparency",
    :params
@@ -1506,7 +1652,7 @@
   {:id "path.addAnchor",
    :label "Add Anchor Point",
    :params
-   "{id, at: [x,y] (spread coords; the nearest point on the path), tolerance?: pt (default 4)} → {subpath, anchor}",
+   "{id, at: [x,y] (spread coords; the nearest point on the path), tolerance?: pt (default 4), wrap?: bool (on the object's text wrap outline instead), content?: bool (with wrap: prefer the placed graphic's wrap)} → {subpath, anchor}",
    :source "crates/engine/src/cmd/anchors.rs"}
   {:id "path.appendAnchor",
    :label "Add Anchor",
@@ -1535,12 +1681,12 @@
   {:id "path.deleteAnchor",
    :label "Delete Anchor Point",
    :params
-   "{id, subpath, anchor} — removes the point (and the object when no path is left)",
+   "{id, subpath, anchor, wrap?: bool (a point of the object's text wrap outline instead), content?: bool (with wrap: prefer the placed graphic's wrap)} — removes the point (and the object when no path is left; a wrap outline with no point left turns the wrap off)",
    :source "crates/engine/src/cmd/anchors.rs"}
   {:id "path.deletePoints",
    :label "Delete Points",
    :params
-   "{points?: [[id, subpath, index]]} — the Direct Selection tool's selected points by default, in one undo step (Properties › Quick Actions › Delete Point(s)); a subpath left with one point goes, and an object with none is removed → {deleted, removed: [id]}",
+   "{points?: [[id, subpath, index]], wrap?: bool (points of the objects' text wrap outlines), content?: bool (with wrap: prefer the placed graphic's wrap; default: whether the selection is the frame's content)} — the Direct Selection tool's selected points by default (its selected wrap outline points when no path point is selected), in one undo step (Properties › Quick Actions › Delete Point(s)); a subpath left with one point goes, and an object with none is removed → {deleted, removed: [id]}",
    :source "crates/engine/src/cmd/anchors.rs"}
   {:id "path.erase",
    :label "Erase",
@@ -1555,7 +1701,7 @@
   {:id "path.moveAnchors",
    :label "Move Anchors",
    :params
-   "{id, anchors: [[subpath, index]], dx, dy, handle?: in|out} | {points: [[id, subpath, index, dx?, dy?]], dx?, dy?} (anchors of several paths, as Direct Selection drags them: one step; a point's own dx, dy win over the shared ones) — spread space",
+   "{id, anchors: [[subpath, index]], dx, dy, handle?: in|out, wrap?: bool, content?: bool} | {points: [[id, subpath, index, dx?, dy?]], dx?, dy?, wrap?: bool, content?: bool} (anchors of several paths, as Direct Selection drags them: one step; a point's own dx, dy win over the shared ones) — spread space; with wrap, the anchors of the objects' text wrap outlines (as object.textWrapPath lists them), which the first edit makes a user-modified path; content prefers a placed graphic's wrap",
    :source "crates/engine/src/cmd/object.rs"}
   {:id "path.reverse",
    :label "Reverse Path",
@@ -1584,7 +1730,7 @@
   {:id "place.contactSheet",
    :label "Place Contact Sheet",
    :params
-   "{columns?: 3, rows?: 4, gutter?: 6, margin?: 36} — place all loaded images on new pages",
+   "{columns?: 3, rows?: 4, gutter?: 6, columnGutter?, rowGutter?, margin?: 36} — place all loaded images on new pages",
    :source "crates/engine/src/cmd/file/registry.rs"}
   {:id "place.cycle",
    :label "Cycle Loaded Images",
@@ -1598,7 +1744,7 @@
   {:id "place.grid",
    :label "Place Image Grid",
    :params
-   "{spread?, rect: [x0,y0,x1,y1], columns?: 1, rows?: 1, gutter?: 6} — place queued images in row order",
+   "{spread?, rect: [x0,y0,x1,y1], columns?: 1, rows?: 1, gutter?: 6, columnGutter?, rowGutter?} — place queued images in row order",
    :source "crates/engine/src/cmd/file/registry.rs"}
   {:id "place.load",
    :label "Load Place Cursor",
@@ -1618,12 +1764,12 @@
   {:id "preflight.run",
    :label "Preflight Document",
    :params
-   "{minPpi?: 150} → issues [{severity, kind, message, item?, page?}]",
+   "{minPpi?: 150, inkLimit?: percent (total ink; each spread is separated at 72 dpi as ink.separations does)} → issues [{severity, kind, message, item?, page?}]",
    :source "crates/engine/src/cmd/preflight.rs"}
   {:id "prefs.set",
    :label "Preferences",
    :params
-   "{showHiddenCharacters?, typographersQuotes?, polygonSides?, starInset?, scaleStrokes?, dimensionsIncludeStroke?, transformationsAreTotals?, absolutePageNumbers?, highlightHj?, highlightKeeps?, highlightCustomTracking?, highlightSubstitutedFonts?, richBlackOutput?, favoriteFonts?: [family], recentFonts?: [family], showFontNamesInEnglish?, smartTextReflow?, autocorrect?, autocorrectList?: [[word, correction]], showAddedText?, showNoteAnchors?, cjkFeatures?: bool|null (CJK-only menu items and dialogs shown; null follows the interface language), linkTextFiles? (Create Links When Placing Text Files), recoveryMinutes?, recentFilesMax?: 0–100, defaultUnits?: {horizontalUnits?, verticalUnits?, rulerOrigin?, keyboardIncrement? (pt), kerningIncrement? (1/1000 em)} (Units & Increments of new documents)} → all application preferences",
+   "{showHiddenCharacters?, typographersQuotes?, polygonSides?, starInset?, scaleStrokes?, dimensionsIncludeStroke?, transformationsAreTotals?, absolutePageNumbers?, highlightHj?, highlightKeeps?, highlightCustomTracking?, highlightSubstitutedFonts?, richBlackOutput?, favoriteFonts?: [family], recentFonts?: [family], showFontNamesInEnglish?, smartTextReflow?, autocorrect?, autocorrectList?: [[word, correction]], showAddedText?, showNoteAnchors?, cjkFeatures?: bool|null (CJK-only menu items and dialogs shown; null follows the interface language), rtlFeatures?: bool|null (right-to-left controls shown; null follows the interface language), linkTextFiles? (Create Links When Placing Text Files), recoveryMinutes?, recentFilesMax?: 0–100, saveFormat?: designcraft|idml (Save documents as), defaultUnits?: {horizontalUnits?, verticalUnits?, rulerOrigin?, keyboardIncrement? (pt), kerningIncrement? (1/1000 em)} (Units & Increments of new documents)} → all application preferences",
    :source "crates/engine/src/cmd/prefs.rs"}
   {:id "script.run",
    :label "Run Script",
@@ -1671,7 +1817,7 @@
   {:id "selection.set",
    :label "Select",
    :params
-   "{ids: [id], add?: bool, content?: bool, anchors?: [[id, subpath, index]] (Direct Selection: the selected anchor points; their paths are selected too)}",
+   "{ids: [id], add?: bool, content?: bool, anchors?: [[id, subpath, index]] (Direct Selection: the selected anchor points; their paths are selected too), wrapAnchors?: [[id, subpath, index]] (Direct Selection: the selected points of the objects' text wrap outlines, as object.textWrapPath lists them; the objects are selected too)}",
    :source "crates/engine/src/cmd/edit.rs"}
   {:id "selection.toggle",
    :label "Toggle Selection",
@@ -1691,18 +1837,34 @@
    :label "Add to Dictionary",
    :params "{word}",
    :source "crates/engine/src/cmd/spelling.rs"}
+  {:id "spelling.at",
+   :label "Spelling at Caret",
+   :params
+   "{story, at} → {language, tag, checked, issue}: the language of the word at byte offset `at` (else of the character at `at`, else before it), whether it has a dictionary, and the misspelling around `at` with its suggestions, or null; null for generated text",
+   :source "crates/engine/src/cmd/spelling.rs"}
   {:id "spelling.change",
    :label "Change",
-   :params "{story, start, end, to}",
+   :params
+   "{story, start, end, to, word?} — `word`: the text expected at start..end; refused when it differs",
    :source "crates/engine/src/cmd/spelling.rs"}
   {:id "spelling.check",
    :label "Check Spelling…",
    :params
-   "{story?, suggestions?: true} → [{story, start, end, word, suggestions}]",
+   "{story?, suggestions?: true} → [{story, start, end, word, suggestions, kind, message, language, tag}]: `language` is the proofing language's code (`en`, `fr`: no dialect); `tag` is the run's BCP-47 tag, as `spelling.at` and `spelling.status` give it (null for English with no tag)",
+   :source "crates/engine/src/cmd/spelling.rs"}
+  {:id "spelling.ignoreWord",
+   :label "Ignore All",
+   :params
+   "{word} — ignore the word everywhere until the app closes (not saved in the document)",
    :source "crates/engine/src/cmd/spelling.rs"}
   {:id "spelling.setWords",
    :label "User Dictionary",
    :params "{words: [word]} — replace the document's user dictionary",
+   :source "crates/engine/src/cmd/spelling.rs"}
+  {:id "spelling.status",
+   :label "Spelling Dictionaries",
+   :params
+   "{} → {languages: [{language, tag, checked}]} for the languages the document's text uses; text in an unchecked language has no marks, which doesn't mean it is correct",
    :source "crates/engine/src/cmd/spelling.rs"}
   {:id "spelling.words",
    :label "User Dictionary Words",
@@ -1756,7 +1918,7 @@
   {:id "story.setDirection",
    :label "Story Column Direction",
    :params
-   "{story?, frame?: a text frame of the story, direction: leftToRight|rightToLeft} — column progression, independent of paragraph direction",
+   "{story?, frame?: a text frame of the story (default: the stories of the selection), direction: leftToRight|rightToLeft} — column progression, independent of paragraph direction",
    :source "crates/engine/src/cmd/text.rs"}
   {:id "story.setText",
    :label "Set Story Text",
@@ -1782,7 +1944,7 @@
   {:id "strokeStyle.new",
    :label "New Stroke Style…",
    :params
-   "{name, type: stripes|dash|dot, bands?: [[start, width] (fractions of the weight)], pattern?: [dash, gap, …] (pt)} — apply with object.stroke {type: {kind: \"style\", name}}",
+   "{name, type: stripes|dash|dot, bands?: [[start, width] (fractions of the weight)] (stripes: 1 to 64 bands, width above 0, ending inside 0–1), pattern?: [dash, gap, …] (pt)} — apply with object.stroke {type: {kind: \"style\", name}}",
    :source "crates/engine/src/cmd/strokes.rs"}
   {:id "style.breakLink",
    :label "Break Link to Style",
@@ -1799,19 +1961,30 @@
    :params
    "{name, fromSelection?: bool (the target cell's look), fill?, tint?, insets?: n|[t,l,b,r], vj?: top|center|bottom|justify, firstBaseline?: ascent|capHeight|leading|xHeight|fixed|emboxHeight, firstBaselineMin?: pt, stroke?: {weight?, color?, tint?, type?, gapColor?, gapTint?} (all four edges; values as table.setCell's stroke), paragraphStyle?, basedOn?: cell style name, story?, table?, rows?: [a, b] | row?, cols?: [a, b] | col? (the target cells; default: the selection)} → {name}",
    :source "crates/engine/src/cmd/table/registry.rs"}
+  {:id "style.cell.delete",
+   :label "Delete Cell Style",
+   :params
+   "{name, replaceWith?: cell style (default [None], which keeps the cells' look)} — its cells, the table styles naming it and the styles based on it take the replacement",
+   :source "crates/engine/src/cmd/table/registry.rs"}
+  {:id "style.cell.duplicate",
+   :label "Duplicate Cell Style",
+   :params
+   "{name, to?: name of the copy (default \"<name> copy\"; made unique)} → {name}",
+   :source "crates/engine/src/cmd/table/registry.rs"}
   {:id "style.cell.edit",
    :label "Cell Style Options…",
    :params
-   "{name, …same as style.cell.create} — cells using the style follow",
+   "{name, rename?: new name (every use follows), basedOn?: a cell style that doesn't descend from this one, fill?, tint?, insets?: n|[t,l,b,r], vj?: top|center|bottom|justify, firstBaseline?, firstBaselineMin?, stroke?: {weight?, color?, tint?, type?, gapColor?, gapTint?}, paragraphStyle?} → {name} — cells using the style follow (a rename alone leaves their overrides); [None] can't be edited",
    :source "crates/engine/src/cmd/table/registry.rs"}
   {:id "style.character.apply",
    :label "Apply Character Style",
-   :params "{name}",
+   :params
+   "{name, clearOverrides?: bool} — with a text selection or frames, applies the style; with only a caret, no edit is made: the style is kept for the next typed text",
    :source "crates/engine/src/cmd/style.rs"}
   {:id "style.character.create",
    :label "New Character Style…",
    :params
-   "{name, basedOn?: style | \"[None]\", chars?: {character attributes, as type.char names them: fontFamily, fontStyle, size, leading, tracking, fill, …}, fromSelection?: bool (default false)} — if true, capture the first selected character's style/local overrides (caret: typing format), then overlay chars (null unsets); only explicit fill names are validated; paragraph formatting stays inherited; no text target: chars only → {name} (made unique)",
+   "{name, basedOn?: style | \"[None]\", chars?: {character attributes, as type.char names them: fontFamily, fontStyle, size, leading, tracking, fill, …}, fromSelection?: bool (default false), shortcut?: chord text such as \"Cmd+Alt+1\" (Cmd is Ctrl off macOS; needs Cmd or Ctrl, or a function key; a chord that edits text, such as Ctrl+K or Cmd+Left, is refused; a key the keymap can't read is refused, and so is a chord another paragraph or character style holds, Cmd and Ctrl counting as one; \"\" clears)} — if true, capture the first selected character's style/local overrides (caret: typing format), then overlay chars (null unsets); only explicit fill names are validated; paragraph formatting stays inherited; no text target: chars only → {name} (made unique)",
    :source "crates/engine/src/cmd/style.rs"}
   {:id "style.character.delete",
    :label "Delete Character Style",
@@ -1820,7 +1993,7 @@
   {:id "style.character.edit",
    :label "Character Style Options…",
    :params
-   "{name, rename?, basedOn?: style | \"[None]\" | null, chars?: {character attribute (as type.char names them: fontFamily, fontStyle, size, …): value | null (no longer set)}} — renaming updates every use",
+   "{name, rename?, basedOn?: style | \"[None]\" | null, chars?: {character attribute (as type.char names them: fontFamily, fontStyle, size, …): value | null (no longer set)}, shortcut?: chord text such as \"Cmd+Alt+1\" (Cmd is Ctrl off macOS; needs Cmd or Ctrl, or a function key; a chord that edits text, such as Ctrl+K or Cmd+Left, is refused; a key the keymap can't read is refused, and so is a chord another paragraph or character style holds, Cmd and Ctrl counting as one; \"\" clears)} — renaming updates every use",
    :source "crates/engine/src/cmd/style.rs"}
   {:id "style.character.redefine",
    :label "Redefine Character Style",
@@ -1848,17 +2021,18 @@
    :source "crates/engine/src/cmd/style.rs"}
   {:id "style.list",
    :label "List Styles",
-   :params "{} → paragraph and character style names",
+   :params
+   "{} → {paragraph, character, object, cell, table: style names; shortcuts: {paragraph, character: {style name: chord}}}",
    :source "crates/engine/src/cmd/style.rs"}
   {:id "style.load",
    :label "Load Styles…",
    :params
-   "{path | base64, name?: the file's name (`.idml` reads IDML), paragraph?: [name], character?: [name], conflicts?: redefine|useExisting|autoRename} — paragraph and character styles of another document (.designcraft or .idml): all of a kind, or the named ones (`[]`: none). The styles, swatches and lists they name come along where this document has none. A style this document defines differently under the same name takes the loaded definition (redefine, the default), stays as it is (useExisting), or the loaded one gets a new name (autoRename) → {paragraph: {added, replaced, renamed: {name: new name}}, character: {…}, swatches: [name]}",
+   "{path | base64, name?: the file's name (`.idml` reads IDML), paragraph?: [name], character?: [name], conflicts?: redefine|useExisting|autoRename} — paragraph and character styles of another document (.designcraft or .idml): all of a kind, or the named ones (`[]`: none). The styles, swatches and lists they name come along where this document has none. A style this document defines differently under the same name takes the loaded definition (redefine, the default), stays as it is (useExisting), or the loaded one gets a new name (autoRename) → {paragraph: {added, replaced, renamed: {name: new name}}, character: {…}, swatches: [name], warnings?: [what the import of an .idml file could not keep of the paragraph styles loaded, such as a bullet glyph of a font that is not available], shortcutsDropped?: [a loaded style's shortcut that was not kept, with the reason: another style holds the chord, or it is not one a style may hold]} — a shortcut isn't part of a style's definition: a style that differs only by it is the same, and a replaced style whose loaded copy has no shortcut keeps its own",
    :source "crates/engine/src/cmd/load_styles.rs"}
   {:id "style.load.list",
    :label "List Styles in File",
    :params
-   "{path | base64, name?} → {paragraph: [{name, conflict}], character: [{name, conflict}]} — the styles `style.load` would bring; `conflict`: this document defines a style of that name differently",
+   "{path | base64, name?} → {paragraph: [{name, conflict}], character: [{name, conflict}]} — the styles `style.load` would bring; `conflict`: this document defines a style of that name differently (shortcuts aside)",
    :source "crates/engine/src/cmd/load_styles.rs"}
   {:id "style.object.apply",
    :label "Apply Object Style",
@@ -1875,6 +2049,16 @@
    :params
    "{name, fromSelection?: true (fill, stroke, corners, effects and text frame options of the first selected item), fill?: swatch | {swatch?, tint?}, stroke?: {swatch?, weight?, tint?, type?, …} (swatches must exist; tint and gapTint 0–1; unknown fill, stroke and stroke type keys are refused), corners?: {shape?, size?} | {corners: [{shape, size}] ×4}, paragraphStyle?: a paragraph style (null: none; the text of a frame the style is applied to takes it), applyNextStyle?: bool (each paragraph after the first takes the Next Style of the one before), textFrame?: {columns? (1–40), columnsKind?, gutter?, columnWidth?, balanceColumns?, inset?: [top, left, bottom, right] | one number for all four, verticalJustification?: top|center|bottom|justify, vjParagraphSpacingLimit?, ignoreWrap?} | null (Text Frame General Options, named as `document.inspect` names text frame options; lengths 0–15552 pt; other keys are refused; a frame keeps its baseline, auto-size and column rule settings; null: the style sets none), effects?: {dropShadow?, feather?, innerShadow?, outerGlow?, innerGlow?, bevel?, satin?, gradientFeather?, directionalFeather?}, dropShadow?: {on?, color?, opacity? (0–1), angle?, globalLight?, distance?, size?, spread?}, feather?: width, innerShadow?, outerGlow?, innerGlow?, bevel?, satin?, gradientFeather?, directionalFeather?} → {name} (made unique)",
    :source "crates/engine/src/cmd/style.rs"}
+  {:id "style.object.delete",
+   :label "Delete Object Style…",
+   :params
+   "{name, replaceWith?: an object style (default [None]: items keep their look and have no style; otherwise they take the style's settings)} — built-in styles (names in [brackets]) can't be deleted; styles based on it take its own base style; a default frame style naming it falls back to the replacement (or the built-in default for [None]) → {name, replacedWith, restyled}",
+   :source "crates/engine/src/cmd/style.rs"}
+  {:id "style.object.duplicate",
+   :label "Duplicate Object Style",
+   :params
+   "{name, to?: the copy's name (default \"<name> copy\", made unique; not a [built-in] name)} — [None] can't be duplicated → {name}",
+   :source "crates/engine/src/cmd/style.rs"}
   {:id "style.object.edit",
    :label "Object Style Options…",
    :params
@@ -1887,7 +2071,7 @@
   {:id "style.paragraph.create",
    :label "New Paragraph Style…",
    :params
-   "{name, basedOn?, nextStyle?, para?: {paragraph attributes, as type.para names them: align, leftIndent, firstLineIndent, spaceBefore, spaceAfter, ignoreOpticalMargin, …; startAt?: null = continue numbering; grepStyles?: [{style, pattern}]: a pattern that can't compile is an error}, chars?: {character attributes, as type.char names them: fontFamily, fontStyle, size, leading, tracking, fill, …}, fromSelection?: bool}",
+   "{name, basedOn?, nextStyle?, para?: {paragraph attributes, as type.para names them: align, leftIndent, firstLineIndent, spaceBefore, spaceAfter, ignoreOpticalMargin, …; startAt?: null = continue numbering; grepStyles?: [{style, pattern}]: a pattern that can't compile is an error}, chars?: {character attributes, as type.char names them: fontFamily, fontStyle, size, leading, tracking, fill, …}, fromSelection?: bool, shortcut?: chord text such as \"Cmd+Alt+1\" (Cmd is Ctrl off macOS; needs Cmd or Ctrl, or a function key; a chord that edits text, such as Ctrl+K or Cmd+Left, is refused; a key the keymap can't read is refused, and so is a chord another paragraph or character style holds, Cmd and Ctrl counting as one; \"\" clears)}",
    :source "crates/engine/src/cmd/style.rs"}
   {:id "style.paragraph.delete",
    :label "Delete Paragraph Style",
@@ -1896,7 +2080,7 @@
   {:id "style.paragraph.edit",
    :label "Paragraph Style Options…",
    :params
-   "{name, rename?, basedOn?, nextStyle?: style | null ([Same style]), resetToBase?: bool (Reset To Base: the style sets nothing of its own; `para`/`chars` then apply over its Based On), para?: {paragraph attributes, as type.para names them: align, leftIndent, spaceBefore, ignoreOpticalMargin, …; ruleAbove?/ruleBelow?: only the named rule fields change; startAt?: null = continue numbering; kinsoku?: set | null (default rules); a grepStyles pattern that can't compile is an error}, chars?: {character attributes, as type.char names them: fontFamily, fontStyle, size, leading, tracking, fill, …}}",
+   "{name, rename?, basedOn?, nextStyle?: style | null ([Same style]), resetToBase?: bool (Reset To Base: the style sets nothing of its own; `para`/`chars` then apply over its Based On), para?: {paragraph attributes, as type.para names them: align, leftIndent, spaceBefore, ignoreOpticalMargin, …; ruleAbove?/ruleBelow?: only the named rule fields change; startAt?: null = continue numbering; kinsoku?: set | null (default rules); a grepStyles pattern that can't compile is an error}, chars?: {character attributes, as type.char names them: fontFamily, fontStyle, size, leading, tracking, fill, …}, shortcut?: chord text such as \"Cmd+Alt+1\" (Cmd is Ctrl off macOS; needs Cmd or Ctrl, or a function key; a chord that edits text, such as Ctrl+K or Cmd+Left, is refused; a key the keymap can't read is refused, and so is a chord another paragraph or character style holds, Cmd and Ctrl counting as one; \"\" clears)}",
    :source "crates/engine/src/cmd/style.rs"}
   {:id "style.paragraph.redefine",
    :label "Redefine Paragraph Style",
@@ -1913,10 +2097,20 @@
    :params
    "{name, basedOn?: table style name, header?, body?, footer?, leftColumn?, rightColumn?: cell style names, border?: {weight?, color?, tint?, type?, gapColor?, gapTint?}, altRows?: {first, firstColor, next, nextColor}, spaceBefore?, spaceAfter?} → {name}",
    :source "crates/engine/src/cmd/table/registry.rs"}
+  {:id "style.table.delete",
+   :label "Delete Table Style",
+   :params
+   "{name, replaceWith?: table style (default [Basic Table], which keeps the tables' look)} — its tables and the styles based on it take the replacement",
+   :source "crates/engine/src/cmd/table/registry.rs"}
+  {:id "style.table.duplicate",
+   :label "Duplicate Table Style",
+   :params
+   "{name, to?: name of the copy (default \"<name> copy\"; made unique)} → {name}",
+   :source "crates/engine/src/cmd/table/registry.rs"}
   {:id "style.table.edit",
    :label "Table Style Options…",
    :params
-   "{name, …same as style.table.create} — tables using the style follow",
+   "{name, rename?: new name (every use follows), basedOn?: a table style that doesn't descend from this one, header?, body?, footer?, leftColumn?, rightColumn?: cell style names, headerSameAsBody?, footerSameAsBody?, leftColumnSameAsBody?, rightColumnSameAsBody?: bool (the region takes the body's cell style), border?: {weight?, color?, tint?, type?, gapColor?, gapTint?}, altRows?: {first, firstColor, next, nextColor}, spaceBefore?, spaceAfter?} → {name} — tables using the style follow (a rename alone leaves their overrides)",
    :source "crates/engine/src/cmd/table/registry.rs"}
   {:id "swatch.addColorTheme",
    :label "Color Theme…",
@@ -2038,6 +2232,11 @@
    :params
    "{story?, table?, rows?: [a,b] | row?, cols?: [a,b] | col?, cells?: bool (false leaves out the cells)} → rows, columns, cells (text, spans, fill), options. Supplied `story` and `table` values must be nonnegative integer IDs. When a table ID occurs in multiple stories, supply `story` with `table`.",
    :source "crates/engine/src/cmd/table/registry.rs"}
+  {:id "table.getCellDiagonal",
+   :label "Get Cell Diagonal Lines",
+   :params
+   "{story?, table?, rows?, cols?} → {lines, weight, color, tint, type, gapColor, gapTint, inFront} of the target cells' diagonal lines (a value that differs between them is null), with story, table, rows: [a, b] and cols: [a, b] naming the target cells",
+   :source "crates/engine/src/cmd/table/registry.rs"}
   {:id "table.getCellStroke",
    :label "Get Cell Stroke",
    :params
@@ -2051,7 +2250,7 @@
   {:id "table.insert",
    :label "Create Table",
    :params
-   "{rows?: body rows (4, at most 500), cols? | columns? (4, at most 200), headerRows? (0), footerRows? (0, each at most 100), tableStyle?: name, width?} — at the text insertion point, styled in the same step",
+   "{rows?: body rows (4, at most 500), cols? | columns? (4, at most 200), headerRows? (0), footerRows? (0, each at most 100), tableStyle?: name, width?, direction?: leftToRight|rightToLeft (default: the direction of the paragraph at the insertion point)} — at the text insertion point, styled in the same step",
    :source "crates/engine/src/cmd/table/registry.rs"}
   {:id "table.insertColumn",
    :label "Insert Column",
@@ -2124,7 +2323,7 @@
   {:id "table.select",
    :label "Select Cells",
    :params
-   "{story?, table?, rows?: [a,b] | row?, cols?: [a,b] | col?, what?: cell|row|column|table}",
+   "{story?, table?, frame?, rows?: [a,b] | row?, cols?: [a,b] | col?, what?: cell|row|column|table}",
    :source "crates/engine/src/cmd/table/registry.rs"}
   {:id "table.selectColumn",
    :label "Select Column",
@@ -2144,7 +2343,7 @@
   {:id "table.setCell",
    :label "Cell Options",
    :params
-   "{fill?: swatch, tint?: 0..1, insets?: n | [t,l,b,r], vj? | verticalJustification?: top|center|bottom|justify, firstBaseline?: ascent|capHeight|leading|xHeight|fixed|emboxHeight, firstBaselineMin?: pt, rotation?: 0|90|180|270 (Cell Options › Text › Rotation; kept and written back to IDML, composed horizontally for now), text?, stroke?: {weight?, color?: swatch, tint?: 0..1, type?: solid|dashed|dotted|thickThin|thinThick|thinThin|thickThick|thinThickThin|thickThinThick|wavy|hashed | {kind:…}, gapColor?: swatch, gapTint?: 0..1, edges?: name | [names] (all|outer|inner|top|left|bottom|right|innerHorizontal|innerVertical; default all)}, story?, table?, rows?: [a, b] | row?, cols?: [a, b] | col? (the target cells; default: the selection)} — top/left/bottom/right are the target range's outer sides, innerHorizontal/innerVertical the lines between its rows/columns",
+   "{fill?: swatch, tint?: 0..1, insets?: n | [t,l,b,r], vj? | verticalJustification?: top|center|bottom|justify, firstBaseline?: ascent|capHeight|leading|xHeight|fixed|emboxHeight, firstBaselineMin?: pt, rotation?: 0|90|180|270 (Cell Options › Text › Rotation; kept and written back to IDML, composed horizontally for now), text?, stroke?: {weight?, color?: swatch, tint?: 0..1, type?: solid|dashed|dotted|thickThin|thinThick|thinThin|thickThick|thinThickThin|thickThinThick|wavy|hashed | {kind:…}, gapColor?: swatch, gapTint?: 0..1, edges?: name | [names] (all|outer|inner|top|left|bottom|right|innerHorizontal|innerVertical; default all)}, diagonal?: {lines?: none|topLeft|topRight|crossed (Cell Options › Diagonal Lines: top left to bottom right, top right to bottom left, or both), weight?, color?, tint?, type?, gapColor?, gapTint? (as stroke), inFront?: bool (true: Diagonal In Front, false: Content In Front)}, story?, table?, rows?: [a, b] | row?, cols?: [a, b] | col? (the target cells; default: the selection)} — top/left/bottom/right are the target range's outer sides, innerHorizontal/innerVertical the lines between its rows/columns",
    :source "crates/engine/src/cmd/table/registry.rs"}
   {:id "table.setColumnWidth",
    :label "Column Width",
@@ -2271,16 +2470,37 @@
   {:id "toc.entries",
    :label "Table of Contents Entries",
    :params
-   "{entries | styles} → [{level, text, page}] without changing the document",
+   "{entries | styles, scope?: \"currentDocument\"|\"entireBook\"} → [{level, text, page, document?}] without changing the document",
    :source "crates/engine/src/cmd/toc.rs"}
   {:id "toc.generate",
    :label "Table of Contents…",
    :params
-   "{entries: [{style, level?: 1 (1-9), entryStyle?: paragraph style of its entries (default \"TOC Level n\"), pageNumber?: \"after\"|\"before\"|\"none\", separator?: text between entry and number (default a tab), pageNumberStyle?: character style of the page number, separatorStyle?: character style of the separator, sort?: bool (Sort Entries in Alphabetical Order: among their siblings, each with the entries under it)}] | styles: [names] (levels 1, 2, …), title?: \"Contents\", titleStyle?: paragraph style of the title (default \"TOC Title\"), pageNumbers?: true, createBookmarks?: bool (generate PDF bookmarks; keeps the existing setting when omitted, which is off for a new table), replace?: true (regenerate the existing table of contents in place; false makes a new frame), page?: 1-based page for a new frame (its margins), rect?: [x0,y0,x1,y1] (spread coords)} → {story, entries}",
+   "{style?: saved TOC style to start from (the other params override its settings; `entries`/`styles` may then be left out), entries: [{style, level?: 1 (1-9), entryStyle?: paragraph style of its entries (default \"TOC Level n\"), pageNumber?: \"after\"|\"before\"|\"none\", separator?: text between entry and number (default a tab), pageNumberStyle?: character style of the page number, separatorStyle?: character style of the separator, sort?: bool (Sort Entries in Alphabetical Order: among their siblings, each with the entries under it)}] | styles: [names] (levels 1, 2, …), title?: \"Contents\", titleStyle?: paragraph style of the title (default \"TOC Title\"), pageNumbers?: true, scope?: \"currentDocument\"|\"entireBook\" (Book order; bounded stabilization for Generate/Update; one Entire Book table per book), createBookmarks?: bool (generate PDF bookmarks, Current Document only: Entire Book destinations span documents; keeps the setting of the style, else of the table it regenerates, when omitted, which is off for a new table), allowOutside?: bool (Entire Book: may rewrite chapters outside the book's folder, see book.outsideFolder), replace?: true (regenerate in place the table of contents of the same scope made from the same TOC style, or without `style` from no style: the one the selection is in, else the first; false, or no such table, makes a new frame), page?: 1-based page for a new frame (its margins; a new Entire Book table with no `rect` takes that page's empty primary text frame instead), rect?: [x0,y0,x1,y1] (spread coords)} → {story, entries}; an Entire Book table also returns tocs: [{story, entries}], passes, fresh, pendingSave (the TOC document must be saved) and history",
+   :source "crates/engine/src/cmd/toc.rs"}
+  {:id "toc.sourceStyles",
+   :label "Table of Contents Source Styles",
+   :params
+   "{scope?: \"currentDocument\"|\"entireBook\"} → {styles, bookAvailable, bookError?} the paragraph styles a table of contents can list: those of this document, with bookAvailable and bookError saying whether it is a chapter of the open book; with scope entireBook, those of every chapter in the book instead, or an error (no result) when the document is not a chapter of the open book or a chapter can't be read",
+   :source "crates/engine/src/cmd/toc.rs"}
+  {:id "toc.style.delete",
+   :label "Delete TOC Style",
+   :params
+   "{name} — delete a saved TOC style; tables of contents made from it keep their settings and no longer name a style → {name, styles: count}",
+   :source "crates/engine/src/cmd/toc.rs"}
+  {:id "toc.style.save",
+   :label "Save TOC Style",
+   :params
+   "{name: 1-256 characters (replaces a saved style of that name), entries | styles, title?: \"Contents\", titleStyle?, pageNumbers?: true, scope?: \"currentDocument\"|\"entireBook\", createBookmarks?: false (Current Document only)} — the settings `toc.generate` takes, saved as a TOC style → {name, styles: count}",
+   :source "crates/engine/src/cmd/toc.rs"}
+  {:id "toc.styles",
+   :label "TOC Styles",
+   :params
+   "{} → [{name, title, titleStyle?, entries, pageNumbers, createBookmarks?, scope?, idmlIncludeBookDocuments?}] the saved TOC styles",
    :source "crates/engine/src/cmd/toc.rs"}
   {:id "toc.update",
    :label "Update Table of Contents",
-   :params "{} — regenerate the existing table of contents",
+   :params
+   "{allowOutside?: bool (Entire Book: may rewrite chapters outside the book's folder, see book.outsideFolder)} — regenerate the table of contents the selection is in, else every table of contents (an Entire Book one through bounded Book stabilization, which also returns passes, fresh, pendingSave and history) → {story, entries (of the first), tocs: [{story, entries}]}",
    :source "crates/engine/src/cmd/toc.rs"}
   {:id "tool.list",
    :label "List Tools",
@@ -2308,7 +2528,7 @@
   {:id "transform.flip",
    :label "Flip",
    :params
-   "{axis: horizontal|vertical, ref?: 0..8 (reference point of the selection bounds, default 4: centre), ids?}",
+   "{axis: horizontal|vertical, ref?: 0..8 (reference point of the selection bounds, default 4: centre; with one object or group, 4 is the object's own centre, not its bounding box's), ids?}",
    :source "crates/engine/src/cmd/object.rs"}
   {:id "transform.info",
    :label "Transform Values",
@@ -2323,12 +2543,12 @@
   {:id "transform.resize",
    :label "Resize",
    :params
-   "{from: rect, to: rect, content?: bool (scale content), distribute?: bool (Live Distribute: objects keep their size, their centres spread with the bounds), ids?}",
+   "{from: rect, to: rect, content?: bool (scale content), distribute?: bool (Live Distribute: objects keep their size, their centres spread with the bounds), own?: bool (from and to are in each object's own space, before its rotation: a turned object resizes along its own axes), ids?}",
    :source "crates/engine/src/cmd/object.rs"}
   {:id "transform.rotate",
    :label "Rotate",
    :params
-   "{angle (degrees, CCW), ref?: 0..8 (reference point of the selection bounds, default 4: centre), ids?}",
+   "{angle (degrees, CCW), ref?: 0..8 (reference point of the selection bounds, default 4: centre; with one object or group, 4 is the object's own centre, not its bounding box's), ids?}",
    :source "crates/engine/src/cmd/object.rs"}
   {:id "transform.scale",
    :label "Scale",
@@ -2342,7 +2562,7 @@
   {:id "transform.shear",
    :label "Shear",
    :params
-   "{angle (degrees), ref?: 0..8 (reference point of the selection bounds, default 4: centre), ids?}",
+   "{angle (degrees), axis?: horizontal|vertical (default horizontal: points slide sideways), ref?: 0..8 (reference point of the selection bounds, default 4: centre; with one object or group, 4 is the object's own centre, not its bounding box's), origin?: [x, y] (spread coords: the point that stays, overriding ref; the Free Transform tool passes the middle of the edge across from the dragged handle, or the selection's centre with Alt held), own?: bool (the axis and origin are in each object's own space, for a turned object; without origin, ref is a point of each object's own box), ids?}",
    :source "crates/engine/src/cmd/object.rs"}
   {:id "type.align",
    :label "Align",
@@ -2383,7 +2603,7 @@
   {:id "type.char",
    :label "Character Formatting",
    :params
-   "{attrs: {fontFamily?, fontStyle?, size?, leading?: {kind:auto}|{kind:points,value}, tracking?, kerning?, hScale?, vScale?, baselineShift?, fill?, capitalization?, underline?, …}} → null, or, after a fontFamily or fontStyle change, {warnings} naming each font the text now resolves to that isn't available (still applied; a substitute draws the text)",
+   "{attrs: {fontFamily?, fontStyle?, size?, leading?: {kind:auto}|{kind:points,value}, tracking?, kerning?, hScale?, vScale?, baselineShift?, fill?, strokeWeight? (pt, 0..800), capitalization?, underline?, …}} → null, or, after a fontFamily or fontStyle change, {warnings} naming each font the text now resolves to that isn't available (still applied; a substitute draws the text)",
    :source "crates/engine/src/cmd/text.rs"}
   {:id "type.createOutlines",
    :label "Create Outlines",
@@ -2432,6 +2652,11 @@
    :params
    "{steps?: n (default 1; negative tightens), amount?: 1/1000 em (in place of steps × the document's kerningIncrement)} — with a caret, the manual kerning between the characters at the caret (from the pair's manual value, else 0); with a selection, the tracking of the selected text",
    :source "crates/engine/src/cmd/text.rs"}
+  {:id "type.leadingStep",
+   :label "Leading Step",
+   :params
+   "{amount?: points (default 2; negative tightens)} — the leading of the selected text, in points; starting from the resolved value (size × the paragraph's Auto Leading percentage) when it was Auto",
+   :source "crates/engine/src/cmd/text.rs"}
   {:id "type.onPath",
    :label "Type on a Path",
    :params
@@ -2450,7 +2675,7 @@
   {:id "type.para",
    :label "Paragraph Formatting",
    :params
-   "{attrs: {align?, leftIndent?, rightIndent?, spaceBefore?, spaceAfter?, sameParaStyleSpacing? (pt, each 0..15552), firstLineIndent?, lastLineIndent? (pt, each -15552..15552), wordSpaceMin?/wordSpaceDesired?/wordSpaceMax? (0..10, 1 = 100%), letterSpaceMin?/…Desired?/…Max? (-1..5), glyphScaleMin?/…Desired?/…Max? (0.5..2) (each row Minimum ≤ Desired ≤ Maximum), autoLeading? (0..5 of the type size), singleWordJustify?: left|center|right|fullyJustified, dropCapLines?, dropCapChars?, dropCapStyle?, dropCapAlignLeft?, dropCapScaleDescenders?, hyphenate?: bool (default true), composer?, opticalMargin?: bool (hang at each character's own size; a story with story.options opticalMargin overrides it), ignoreOpticalMargin?: bool (no hang in the paragraph), tabs?, ruleAbove?/ruleBelow?: {on?, weight?, color?, tint?, columnWidth?, offset?, leftIndent?, rightIndent?} (only the named rule fields change), …}}",
+   "{mirrorAlign?: bool (with a direction in attrs that differs from a paragraph's own and no align, the paragraph's alignment mirrors too: left and right swap, and left-justified and right-justified swap), attrs: {align?, leftIndent?, rightIndent?, spaceBefore?, spaceAfter?, sameParaStyleSpacing? (pt, each 0..15552), firstLineIndent?, lastLineIndent? (pt, each -15552..15552), wordSpaceMin?/wordSpaceDesired?/wordSpaceMax? (0..10, 1 = 100%), letterSpaceMin?/…Desired?/…Max? (-1..5), glyphScaleMin?/…Desired?/…Max? (0.5..2) (each row Minimum ≤ Desired ≤ Maximum), autoLeading? (0..5 of the type size), singleWordJustify?: left|center|right|fullyJustified, dropCapLines?, dropCapChars?, dropCapStyle?, dropCapAlignLeft?, dropCapScaleDescenders?, hyphenate?: bool (default true), composer?, opticalMargin?: bool (hang at each character's own size; a story with story.options opticalMargin overrides it), ignoreOpticalMargin?: bool (no hang in the paragraph), tabs?, ruleAbove?/ruleBelow?: {on?, weight?, color?, tint?, columnWidth?, offset?, leftIndent?, rightIndent?} (only the named rule fields change), …}}",
    :source "crates/engine/src/cmd/text.rs"}
   {:id "type.pathOptions",
    :label "Type on a Path Options…",
@@ -2475,12 +2700,12 @@
   {:id "type.ruby",
    :label "Ruby",
    :params
-   "{text?, type?: group|perCharacter, alignment?: left|center|right|fullJustify|jis|equalAki|oneAki, position?: aboveRight|belowLeft, xOffset?, yOffset? (pt), font?, fontStyle? (\"\" = the text's), size? (pt; null = half the text size), xScale?, yScale? (%), openTypePro?: bool, autoTcyDigits?: 0-9, autoTcyIncludeRoman?: bool, autoTcyAutoScale?: bool, overhang?: none|oneRuby|halfRuby|oneChar|halfChar|noLimit, parentSpacing?: noAdjustment|bothSides|aki121|equalAki|fullJustify, autoAlign?: bool, autoScaling?: bool, scalingPercent? (%), fill?, stroke? (swatch; \"\" = the text's), fillTint?, strokeTint? (%; null = the text's), strokeWeight? (pt; null = the text's), overprintFill?, overprintStroke?: auto|on|off} — the reading set over the selected text and how it is placed; empty text removes it. Per-character ruby separates the readings with U+3000",
+   "{text?, type?: group|perCharacter, alignment?: left|center|right|fullJustify|jis|equalAki|oneAki, position?: aboveRight|belowLeft, xOffset?, yOffset? (pt), font?, fontStyle? (\"\" = the text's), size? (pt; null = half the text size), xScale?, yScale? (%), openTypePro?: bool, autoTcyDigits?: 0-9, autoTcyIncludeRoman?: bool, autoTcyAutoScale?: bool, overhang?: none|oneRuby|halfRuby|oneChar|halfChar|noLimit, parentSpacing?: noAdjustment|bothSides|aki121|equalAki|fullJustify, autoAlign?: bool, autoScaling?: bool, adjustLeading?: bool, scalingPercent? (%), fill?, stroke? (swatch; \"\" = the text's), fillTint?, strokeTint? (%; null = the text's), strokeWeight? (pt; null = the text's), overprintFill?, overprintStroke?: auto|on|off} — the reading set over the selected text and how it is placed; empty text removes it. Per-character ruby separates the readings with U+3000",
    :source "crates/engine/src/cmd/text.rs"}
   {:id "type.selectionAttrs",
    :label "Selection Attributes",
    :params
-   "{mixed?: bool} → resolved character/paragraph attributes at the text selection; `ownChars`: what the text has of its own over its paragraph (its character style's attributes and its overrides, what a character style made from the selection sets); with mixed, paraMixed lists the paragraph attributes that differ across the selected paragraphs; the selection's start as `selectedText` (one line, up to 60 characters); `storyOptions` {opticalMargin, opticalMarginSize} of the stories story.options would change (null where they differ)",
+   "{mixed?: bool} → resolved character/paragraph attributes at the text selection; `ownChars`: what the text has of its own over its paragraph (its character style's attributes and its overrides, what a character style made from the selection sets); with mixed, paraMixed lists the paragraph attributes that differ across the selected paragraphs; the selection's start as `selectedText` (one line, up to 60 characters); `rightToLeftText`: whether the paragraph at the selection's start (in any selected frame) holds right-to-left (Arabic, Hebrew, …) letters; `storyOptions` {opticalMargin, opticalMarginSize, direction, vertical} of the selected stories (null where they differ)",
    :source "crates/engine/src/cmd/text.rs"}
   {:id "type.shatai",
    :label "Shatai",
@@ -2674,7 +2899,7 @@
   {:name "execute",
    :title "Execute command",
    :description
-   "\"Run any DesignCraft command by id with JSON params (ids and params from list_commands). Examples: \\\n             {\\\"command\\\":\\\"frame.create\\\",\\\"params\\\":{\\\"rect\\\":[36,36,576,300],\\\"content\\\":\\\"text\\\",\\\"text\\\":\\\"Hello\\\"}} → {id, story}; \\\n             {\\\"command\\\":\\\"type.char\\\",\\\"params\\\":{\\\"size\\\":24}}; {\\\"command\\\":\\\"edit.undo\\\"}. Coordinates are points in spread space. \\\n             In the desktop app the UI-only commands (view.*, window.*, help.*, edit.dynamicSpelling, and app.* except app.links, \\\n             which works everywhere) work too.\"",
+   "\"Run any DesignCraft command by id with JSON params (ids and params from list_commands). Examples: \\\n             {\\\"command\\\":\\\"frame.create\\\",\\\"params\\\":{\\\"rect\\\":[36,36,576,300],\\\"content\\\":\\\"text\\\",\\\"text\\\":\\\"Hello\\\"}} → {id, story}; \\\n             {\\\"command\\\":\\\"type.char\\\",\\\"params\\\":{\\\"size\\\":24}}; {\\\"command\\\":\\\"edit.undo\\\"}. All lengths and coordinates are in points \\\n             (72 pt = 1 in, 72/25.4 pt = 1 mm) in spread space. In the desktop app the UI-only commands (view.*, window.*, help.*, \\\n             edit.dynamicSpelling, and app.* except app.links, which works everywhere) work too.\"",
    :input-schema-source
    "obj(json!({\"command\": string(\"Command id, e.g. frame.create\"), \"params\": params_schema()}), &[\"command\"])",
    :source "crates/mcp/src/tools.rs"}
@@ -2708,9 +2933,9 @@
   {:name "new_document",
    :title "New document",
    :description
-   "\"Create a new document and make it active. Sizes are in points (72 pt = 1 in). sample:true opens the multi-page \\\n             magazine sample instead.\"",
+   "\"Create a new document and make it active. All size parameters (width, height, gutter, margins, bleed, slug) are in \\\n             points (72 pt = 1 in, 72/25.4 pt = 1 mm); `units` sets the document's ruler units only. sample:true opens the \\\n             multi-page magazine sample instead.\"",
    :input-schema-source
-   "obj(\n                json!({\n                    \"preset\": string(\"Page size preset, e.g. \\\"Letter\\\", \\\"A4\\\", \\\"Tabloid\\\"\"),\n                    \"width\": num(\"Page width (pt)\"),\n                    \"height\": num(\"Page height (pt)\"),\n                    \"pages\": {\"type\": \"integer\", \"minimum\": 1, \"description\": \"Number of pages\"},\n                    \"facingPages\": boolean(\"Facing pages (spreads)\"),\n                    \"columns\": {\"type\": \"integer\", \"minimum\": 1, \"description\": \"Column count\"},\n                    \"gutter\": num(\"Column gutter (pt)\"),\n                    \"margins\": {\"description\": \"Uniform margin (pt) or {top, bottom, inside, outside}\", \"anyOf\": [{\"type\": \"number\"}, {\"type\": \"object\"}]},\n                    \"bleed\": {\"description\": \"Bleed on all sides (pt) or [top, bottom, inside, outside]\", \"anyOf\": [{\"type\": \"number\"}, {\"type\": \"array\", \"items\": {\"type\": \"number\"}}]},\n                    \"title\": string(\"Document title\"),\n                    \"intent\": {\"type\": \"string\", \"enum\": [\"print\", \"web\", \"mobile\"], \"description\": \"Document intent\"},\n                    \"units\": string(\"Ruler units, e.g. \\\"points\\\", \\\"picas\\\", \\\"millimeters\\\"\"),\n                    \"startPage\": {\"type\": \"integer\", \"minimum\": 1, \"description\": \"Number of the first page\"},\n                    \"slug\": {\"description\": \"Slug on all sides (pt) or [top, bottom, inside, outside]\", \"anyOf\": [{\"type\": \"number\"}, {\"type\": \"array\", \"items\": {\"type\": \"number\"}}]},\n                    \"primaryTextFrame\": boolean(\"Put a primary text frame on the parent page\"),\n                    \"sample\": boolean(\"Open the sample magazine instead\"),\n                }),\n                &[],\n            )",
+   "obj(\n                json!({\n                    \"preset\": string(\"Page size preset, e.g. \\\"Letter\\\", \\\"A4\\\", \\\"Tabloid\\\"\"),\n                    \"width\": num(\"Page width (pt)\"),\n                    \"height\": num(\"Page height (pt)\"),\n                    \"pages\": {\"type\": \"integer\", \"minimum\": 1, \"description\": \"Number of pages\"},\n                    \"facingPages\": boolean(\"Facing pages (spreads)\"),\n                    \"binding\": {\"type\": \"string\", \"enum\": [\"leftToRight\", \"rightToLeft\"], \"description\": \"Binding: rightToLeft for Hebrew and Arabic books (page 1 a left page, spreads right to left)\"},\n                    \"columns\": {\"type\": \"integer\", \"minimum\": 1, \"description\": \"Column count\"},\n                    \"gutter\": num(\"Column gutter (pt)\"),\n                    \"margins\": {\"description\": \"Uniform margin (pt) or {top, bottom, inside, outside}\", \"anyOf\": [{\"type\": \"number\"}, {\"type\": \"object\"}]},\n                    \"bleed\": {\"description\": \"Bleed on all sides (pt) or [top, bottom, inside, outside]\", \"anyOf\": [{\"type\": \"number\"}, {\"type\": \"array\", \"items\": {\"type\": \"number\"}}]},\n                    \"title\": string(\"Document title\"),\n                    \"intent\": {\"type\": \"string\", \"enum\": [\"print\", \"web\", \"mobile\"], \"description\": \"Document intent\"},\n                    \"units\": {\"type\": \"string\", \"enum\": designcraft_geom::Unit::ALL, \"description\": \"Document ruler units only (does not convert width, height, gutter, margins, bleed, or slug, which are always in points)\"},\n                    \"startPage\": {\"type\": \"integer\", \"minimum\": 1, \"description\": \"Number of the first page\"},\n                    \"slug\": {\"description\": \"Slug on all sides (pt) or [top, bottom, inside, outside]\", \"anyOf\": [{\"type\": \"number\"}, {\"type\": \"array\", \"items\": {\"type\": \"number\"}}]},\n                    \"primaryTextFrame\": boolean(\"Put a primary text frame on the parent page\"),\n                    \"sample\": boolean(\"Open the sample magazine instead\"),\n                }),\n                &[],\n            )",
    :source "crates/mcp/src/tools.rs"}
   {:name "open_document",
    :title "Open document",
@@ -2728,7 +2953,7 @@
   {:name "place_image",
    :title "Place image",
    :description
-   "\"Place an image (PNG, JPEG, WebP, GIF, TIFF) from a file `path` or `base64` data. It goes into `frame` (or the selected \\\n             empty/graphic frame), otherwise into a new frame at x, y (default: the page's top-left margin) with an optional width.\"",
+   "\"Place an image (PNG, JPEG, WebP, GIF, TIFF, PDF, AI with PDF compatibility, EPS (TIFF preview or simple rectangles)) from a file `path` or `base64` data. \\\n             AI files without PDF compatibility are not supported. EPS files render their TIFF preview when present, or simple rectangle drawings (e.g. QR codes); other EPS files show a grey placeholder. \\\n             It goes into `frame` (or the selected empty/graphic frame), otherwise into a new frame at x, y (default: the page's top-left margin) with an optional width.\"",
    :input-schema-source
    "obj(\n                json!({\n                    \"path\": string(\"Image file path\"),\n                    \"base64\": string(\"Image bytes, base64 (alternative to path)\"),\n                    \"name\": string(\"Name for base64 images\"),\n                    \"frame\": int(\"Frame id to place into\"),\n                    \"spread\": int(\"Spread index for a new frame (default 0)\"),\n                    \"x\": num(\"Left of the new frame (spread pt)\"),\n                    \"y\": num(\"Top of the new frame (spread pt)\"),\n                    \"width\": num(\"Width of the new frame (pt); height follows the aspect ratio\"),\n                }),\n                &[],\n            )",
    :source "crates/mcp/src/tools.rs"}
@@ -2751,6 +2976,11 @@
    :description &app_only,
    :input-schema-source
    "obj(json!({\"path\": string(\"Also write the PNG here\")}), &[])",
+   :source "crates/mcp/src/tools.rs"}
+  {:name "agent_folders",
+   :title "Agent folders",
+   :description "craft_control::agents::FOLDERS_TOOL_DESCRIPTION",
+   :input-schema-source "empty()",
    :source "crates/mcp/src/tools.rs"}
   {:name "select_tool",
    :title "Select tool",
@@ -2813,7 +3043,7 @@
    :title "Set UI state",
    :description &app_only,
    :input-schema-source
-   "obj(\n                json!({\n                    \"panel\": string(\"Panel: properties, pages, layers, swatches, paragraphStyles, characterStyles, stroke, character, paragraph, textWrap, links\"),\n                    \"brightness\": {\"type\": \"string\", \"enum\": [\"dark\", \"mediumDark\", \"mediumLight\", \"light\"]},\n                    \"rulers\": {\"type\": \"boolean\"}, \"guides\": {\"type\": \"boolean\"}, \"frameEdges\": {\"type\": \"boolean\"},\n                    \"baselineGrid\": {\"type\": \"boolean\"}, \"documentGrid\": {\"type\": \"boolean\"}, \"textThreads\": {\"type\": \"boolean\"},\n                    \"status\": string(\"Status bar text\"),\n                    \"controlBar\": boolean(\"Show the Control bar\"),\n                    \"closePanel\": boolean(\"Close the panel that is showing\"),\n                    \"dockExpanded\": boolean(\"Expand the panel dock (false: icons only)\"),\n                    \"screenMode\": {\"type\": \"string\", \"enum\": [\"normal\", \"preview\", \"bleed\", \"slug\", \"presentation\"]},\n                    \"zoom\": num(\"1.0 = 100%\"),\n                    \"page\": {\"type\": \"integer\", \"minimum\": 1, \"description\": \"Go to page (1-based)\"},\n                    \"fit\": {\"type\": \"string\", \"enum\": [\"page\", \"spread\"]},\n                }),\n                &[],\n            )",
+   "obj(\n                json!({\n                    \"panel\": string(\"Panel: properties, pages, layers, swatches, paragraphStyles, characterStyles, stroke, character, paragraph, textWrap, links\"),\n                    \"brightness\": {\"type\": \"string\", \"enum\": [\"dark\", \"mediumDark\", \"mediumLight\", \"light\", \"highContrast\"],\n                        \"description\": \"An earlier interface level: picks its suite theme, mode and contrast\"},\n                    \"theme\": string(\"Interface theme id (ui_inspect → appearance.themes), for both modes if it has both variants\"),\n                    \"appearanceMode\": {\"type\": \"string\", \"enum\": [\"light\", \"dark\", \"system\"]},\n                    \"contrast\": {\"type\": \"string\", \"enum\": [\"standard\", \"high\", \"system\"], \"description\": \"Interface contrast: for DesignCraft alone while it sets its own contrast or scope is app, else for every Craft app\"},\n                    \"motion\": {\"type\": \"string\", \"enum\": [\"full\", \"reduced\", \"system\"], \"description\": \"Interface motion: for DesignCraft alone while it sets its own motion or scope is app, else for every Craft app\"},\n                    \"scope\": {\"type\": \"string\", \"enum\": [\"suite\", \"app\"],\n                        \"description\": \"Whose theme, mode, contrast, motion and brightness level change: every Craft app's (suite) or DesignCraft's alone (app). Default for theme, mode and level: app while DesignCraft has its own choice, else suite; for contrast and motion: app while DesignCraft sets that field itself, else suite\"},\n                    \"rulers\": {\"type\": \"boolean\"}, \"guides\": {\"type\": \"boolean\"}, \"frameEdges\": {\"type\": \"boolean\"},\n                    \"baselineGrid\": {\"type\": \"boolean\"}, \"documentGrid\": {\"type\": \"boolean\"}, \"textThreads\": {\"type\": \"boolean\"},\n                    \"linkBadge\": boolean(\"Show the badge on linked graphics' frames (View › Extras › Show/Hide Link Badge)\"),\n                    \"status\": string(\"Status bar text\"),\n                    \"controlBar\": boolean(\"Show the Control bar\"),\n                    \"controlBarDock\": {\"type\": \"string\", \"enum\": [\"top\", \"bottom\"], \"description\": \"Dock the Control bar at the top or bottom of the window\"},\n                    \"closePanel\": boolean(\"Close the panel that is showing\"),\n                    \"dockExpanded\": boolean(\"Expand the panel dock (false: icons only)\"),\n                    \"screenMode\": {\"type\": \"string\", \"enum\": [\"normal\", \"preview\", \"bleed\", \"slug\", \"presentation\"]},\n                    \"zoom\": num(\"1.0 = 100%\"),\n                    \"page\": {\"type\": \"integer\", \"minimum\": 1, \"description\": \"Go to page (1-based)\"},\n                    \"fit\": {\"type\": \"string\", \"enum\": [\"page\", \"spread\"]},\n                }),\n                &[],\n            )",
    :source "crates/mcp/src/tools.rs"}
   {:name "dialog_set",
    :title "Set dialog field",
@@ -2832,7 +3062,8 @@
    :input-schema-source "empty()",
    :source "crates/mcp/src/tools.rs"}],
  :control
- ["app.export"
+ ["agent.folders"
+  "app.export"
   "app.open"
   "app.quit"
   "app.save"
