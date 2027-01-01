@@ -1,5 +1,14 @@
 # hive-artcraft
 
+<!-- hive-badges -->
+
+[![Clojars Project](https://img.shields.io/clojars/v/io.github.hive-agi/hive-artcraft.svg)](https://clojars.org/io.github.hive-agi/hive-artcraft)
+[![cljdoc](https://cljdoc.org/badge/io.github.hive-agi/hive-artcraft)](https://cljdoc.org/d/io.github.hive-agi/hive-artcraft/CURRENT)
+[![release](https://github.com/hive-agi/hive-artcraft/actions/workflows/release.yml/badge.svg)](https://github.com/hive-agi/hive-artcraft/actions/workflows/release.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
+
+<!-- /hive-badges -->
+
 ![hive · artcraft: eight Crafting Apps under one verb, drawn live in VectorCraft through artcraft](docs/img/showcase.png)
 
 One hive addon, `hive.artcraft`, with **one verb, `artcraft`**, for every ArtCraft "Crafting App"
